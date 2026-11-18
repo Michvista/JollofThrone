@@ -1,17 +1,21 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   View,
   Text,
   StyleSheet,
   ScrollView,
   Pressable,
+  Modal,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { SafeScreen } from '../src/components/layout/SafeScreen';
 import { CountryCard } from '../src/components/ui/CountryCard';
+import { Button } from '../src/components/ui/Button';
 import { ALL_COUNTRIES } from '../src/data/countries';
+import { Country, Dish } from '../src/types/Country';
 import { useUnlockedCountries } from '../src/hooks/storage/useUnlockedCountries';
 import { useBestScores } from '../src/hooks/storage/useBestScores';
+import { useCookbook } from '../src/hooks/storage/useCookbook';
 import { TYPOGRAPHY } from '../src/constants/typography';
 import { LAYOUT } from '../src/constants/layout';
 import { COLORS } from '../src/constants/colors';
@@ -20,11 +24,21 @@ export default function WorldMapScreen() {
   const router = useRouter();
   const { unlockedIds, isUnlocked } = useUnlockedCountries();
   const { getBestScore } = useBestScores();
+  const { isRecipeCollected } = useCookbook();
 
-  const handleSelectCountry = (countryId: string) => {
+  const [selectedCountry, setSelectedCountry] = useState<Country | null>(null);
+
+  const handleSelectCountry = (country: Country) => {
+    setSelectedCountry(country);
+  };
+
+  const handleStartDish = (dishIndex: number) => {
+    if (!selectedCountry) return;
+    const cid = selectedCountry.id;
+    setSelectedCountry(null);
     router.push({
       pathname: '/game',
-      params: { countryId, dishIndex: '0' },
+      params: { countryId: cid, dishIndex: dishIndex.toString() },
     });
   };
 
@@ -60,7 +74,7 @@ export default function WorldMapScreen() {
 
         <Text style={styles.title}>WEST AFRICA ARENA</Text>
         <Text style={styles.subtitle}>
-          Select a kitchen to defend your culinary pride
+          32 Culinary Battles Across 16 Nations
         </Text>
 
         <View style={styles.progressContainer}>
@@ -78,7 +92,7 @@ export default function WorldMapScreen() {
         </View>
       </View>
 
-      {/* 2-Column Grid using ScrollView (NOT FlatList as per Section 6 rule) */}
+      {/* 2-Column Grid using ScrollView */}
       <ScrollView
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
@@ -94,12 +108,109 @@ export default function WorldMapScreen() {
                 country={country}
                 isUnlocked={unlocked}
                 bestScore={bestScore}
-                onPress={() => handleSelectCountry(country.id)}
+                onPress={() => handleSelectCountry(country)}
               />
             );
           })}
         </View>
       </ScrollView>
+
+      {/* Dish Selection Modal */}
+      {selectedCountry && (
+        <Modal
+          transparent
+          animationType="fade"
+          visible={true}
+          onRequestClose={() => setSelectedCountry(null)}
+        >
+          <Pressable
+            style={styles.modalBackdrop}
+            onPress={() => setSelectedCountry(null)}
+          >
+            <Pressable
+              style={[
+                styles.modalContent,
+                { borderColor: selectedCountry.palette.primary },
+              ]}
+              onPress={(e) => e.stopPropagation()}
+            >
+              <View style={styles.modalHeader}>
+                <Text style={styles.modalFlag}>{selectedCountry.flag}</Text>
+                <View style={styles.modalTitleBlock}>
+                  <Text
+                    style={[
+                      styles.modalCountryName,
+                      { color: selectedCountry.palette.primary },
+                    ]}
+                  >
+                    {selectedCountry.name}
+                  </Text>
+                  <Text style={styles.modalCapital}>
+                    Capital: {selectedCountry.capital} • Level {selectedCountry.difficulty}
+                  </Text>
+                </View>
+              </View>
+
+              <Text style={styles.modalInstruction}>
+                CHOOSE YOUR CULINARY CHALLENGE:
+              </Text>
+
+              <View style={styles.dishesList}>
+                {selectedCountry.dishes.map((dish: Dish, idx: number) => {
+                  const isDishMastered = isRecipeCollected(selectedCountry.id, dish.name);
+
+                  return (
+                    <Pressable
+                      key={dish.name}
+                      onPress={() => handleStartDish(idx)}
+                      style={[
+                        styles.dishCard,
+                        {
+                          borderColor:
+                            idx === 0
+                              ? selectedCountry.palette.primary
+                              : selectedCountry.palette.secondary,
+                        },
+                      ]}
+                    >
+                      <View style={styles.dishCardHeader}>
+                        <Text style={styles.dishCardEmoji}>
+                          {dish.cultureCard.emoji}
+                        </Text>
+                        <View style={styles.dishCardMeta}>
+                          <Text style={styles.dishLevelTag}>
+                            {idx === 0 ? 'DISH 1: NATIONAL STAPLE' : 'DISH 2: HERITAGE SPECIALTY'}
+                          </Text>
+                          <Text style={styles.dishCardTitle}>{dish.name}</Text>
+                          {dish.nativeName && (
+                            <Text style={styles.dishCardNative}>
+                              ({dish.nativeName})
+                            </Text>
+                          )}
+                        </View>
+                        {isDishMastered && (
+                          <Text style={styles.masteredBadge}>⭐ WON</Text>
+                        )}
+                      </View>
+                      <Text style={styles.dishCardFact} numberOfLines={2}>
+                        {dish.cultureCard.body}
+                      </Text>
+                    </Pressable>
+                  );
+                })}
+              </View>
+
+              <Button
+                title="CANCEL"
+                variant="ghost"
+                color="#9B9B8F"
+                onPress={() => setSelectedCountry(null)}
+                style={styles.cancelBtn}
+              />
+            </Pressable>
+          </Pressable>
+        </Modal>
+      )}
     </SafeScreen>
   );
 }
@@ -181,5 +292,107 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
     justifyContent: 'space-between',
+  },
+  modalBackdrop: {
+    flex: 1,
+    backgroundColor: 'rgba(0, 0, 0, 0.82)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: LAYOUT.spacingL,
+  },
+  modalContent: {
+    width: '100%',
+    maxWidth: 420,
+    backgroundColor: COLORS.surfaceHigh,
+    borderRadius: LAYOUT.radiusLarge,
+    padding: LAYOUT.spacingL,
+    borderWidth: 2,
+    ...LAYOUT.shadowCard,
+  },
+  modalHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: LAYOUT.spacingM,
+  },
+  modalFlag: {
+    fontSize: 48,
+    marginRight: 12,
+  },
+  modalTitleBlock: {
+    flex: 1,
+  },
+  modalCountryName: {
+    ...TYPOGRAPHY.titleMedium,
+    fontSize: 22,
+  },
+  modalCapital: {
+    ...TYPOGRAPHY.label,
+    color: '#9B9B8F',
+    fontSize: 12,
+    marginTop: 2,
+  },
+  modalInstruction: {
+    ...TYPOGRAPHY.labelUpper,
+    color: '#F5D142',
+    fontSize: 11,
+    letterSpacing: 1,
+    marginBottom: LAYOUT.spacingS,
+  },
+  dishesList: {
+    gap: 12,
+    marginBottom: LAYOUT.spacingM,
+  },
+  dishCard: {
+    backgroundColor: COLORS.surface,
+    borderRadius: LAYOUT.radiusMed,
+    padding: LAYOUT.spacingM,
+    borderWidth: 1.5,
+  },
+  dishCardHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 6,
+  },
+  dishCardEmoji: {
+    fontSize: 28,
+    marginRight: 10,
+  },
+  dishCardMeta: {
+    flex: 1,
+  },
+  dishLevelTag: {
+    ...TYPOGRAPHY.labelUpper,
+    color: '#F5D142',
+    fontSize: 9,
+  },
+  dishCardTitle: {
+    ...TYPOGRAPHY.titleMedium,
+    fontSize: 16,
+    color: '#FFFFFF',
+  },
+  dishCardNative: {
+    ...TYPOGRAPHY.dishNameSmall,
+    color: '#9B9B8F',
+    fontSize: 12,
+  },
+  masteredBadge: {
+    backgroundColor: '#008751',
+    color: '#FFFFFF',
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: LAYOUT.radiusPill,
+    fontSize: 10,
+    fontWeight: '800',
+    overflow: 'hidden',
+  },
+  dishCardFact: {
+    ...TYPOGRAPHY.body,
+    fontSize: 12,
+    color: '#9B9B8F',
+    lineHeight: 16,
+  },
+  cancelBtn: {
+    width: '100%',
+    marginTop: 4,
   },
 });
