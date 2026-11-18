@@ -1,0 +1,25 @@
+export const LAYOUT = {
+  radiusSmall: 8,
+  radiusMed: 16,
+  radiusLarge: 24,
+  radiusPill: 999,
+  spacingXS: 4,
+  spacingS: 8,
+  spacingM: 16,
+  spacingL: 24,
+  spacingXL: 40,
+  shadowCard: {
+    shadowColor: '#000000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 12,
+    elevation: 6,
+  },
+  shadowGlow: {
+    shadowColor: '#F5D142',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.4,
+    shadowRadius: 8,
+    elevation: 8,
+  },
+};

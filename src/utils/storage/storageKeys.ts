@@ -1,0 +1,7 @@
+export const STORAGE_KEYS = {
+  UNLOCKED_COUNTRIES: '@jollof_throne:unlocked_countries',
+  BEST_SCORES: '@jollof_throne:best_scores',
+  COOKBOOK: '@jollof_throne:cookbook',
+  CHEF_ROLE: '@jollof_throne:chef_role',
+  SOUND_MUTED: '@jollof_throne:sound_muted',
+};
