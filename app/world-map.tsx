@@ -8,6 +8,7 @@ import {
   Modal,
 } from 'react-native';
 import { useRouter } from 'expo-router';
+import { Book, Trophy, Star } from 'iconoir-react-native';
 import { SafeScreen } from '../src/components/layout/SafeScreen';
 import { CountryCard } from '../src/components/ui/CountryCard';
 import { Button } from '../src/components/ui/Button';
@@ -61,13 +62,13 @@ export default function WorldMapScreen() {
               onPress={() => router.push('/cookbook')}
               style={styles.iconButton}
             >
-              <Text style={styles.iconButtonText}>📖</Text>
+              <Book width={18} height={18} color="#F5D142" strokeWidth={2} />
             </Pressable>
             <Pressable
               onPress={() => router.push('/leaderboard')}
               style={styles.iconButton}
             >
-              <Text style={styles.iconButtonText}>🏆</Text>
+              <Trophy width={18} height={18} color="#F5D142" strokeWidth={2} />
             </Pressable>
           </View>
         </View>
@@ -189,7 +190,10 @@ export default function WorldMapScreen() {
                           )}
                         </View>
                         {isDishMastered && (
-                          <Text style={styles.masteredBadge}>⭐ WON</Text>
+                          <View style={styles.masteredBadge}>
+                            <Star width={10} height={10} color="#FFFFFF" strokeWidth={2.5} />
+                            <Text style={styles.masteredText}>WON</Text>
+                          </View>
                         )}
                       </View>
                       <Text style={styles.dishCardFact} numberOfLines={2}>
@@ -377,13 +381,17 @@ const styles = StyleSheet.create({
   },
   masteredBadge: {
     backgroundColor: '#008751',
-    color: '#FFFFFF',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: LAYOUT.radiusPill,
+  },
+  masteredText: {
+    color: '#FFFFFF',
     fontSize: 10,
     fontWeight: '800',
-    overflow: 'hidden',
   },
   dishCardFact: {
     ...TYPOGRAPHY.body,

@@ -7,6 +7,7 @@ import {
   Pressable,
 } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import { Xmark, FireFlame, Refresh, Map } from 'iconoir-react-native';
 import { SafeScreen } from '../src/components/layout/SafeScreen';
 import { COUNTRIES_MAP, ALL_COUNTRIES } from '../src/data/countries';
 import { MASTER_INGREDIENTS } from '../src/data/ingredients/master-ingredients';
@@ -118,7 +119,10 @@ export default function GameScreen() {
       <View style={styles.hudContainer}>
         <View style={styles.hudTopRow}>
           <Pressable onPress={handleExit} style={styles.exitBtn}>
-            <Text style={styles.exitText}>✕ EXIT</Text>
+            <View style={styles.exitRow}>
+              <Xmark width={13} height={13} color="#9B9B8F" strokeWidth={2.2} />
+              <Text style={styles.exitText}>EXIT</Text>
+            </View>
           </Pressable>
 
           <View style={styles.countryHeader}>
@@ -205,7 +209,9 @@ export default function GameScreen() {
       {status === 'lost' && (
         <View style={styles.gameOverOverlay}>
           <View style={styles.gameOverCard}>
-            <Text style={styles.gameOverEmoji}>💨</Text>
+            <View style={styles.gameOverIconWrapper}>
+              <FireFlame width={54} height={54} color="#E74C3C" strokeWidth={2} />
+            </View>
             <Text style={styles.gameOverTitle}>POT BURNT!</Text>
             <Text style={styles.gameOverSubtitle}>
               The rival chef served their {activeDish.name} first!
@@ -218,13 +224,14 @@ export default function GameScreen() {
             <View style={styles.modalActions}>
               <Button
                 title="TRY AGAIN"
-                icon="🔄"
+                icon={<Refresh width={18} height={18} color="#FFFFFF" strokeWidth={2.2} />}
                 color={country.palette.primary}
                 onPress={handleRetry}
                 style={styles.modalBtn}
               />
               <Button
                 title="BACK TO MAP"
+                icon={<Map width={18} height={18} color="#F5D142" strokeWidth={2.2} />}
                 variant="ghost"
                 color="#F5D142"
                 onPress={handleExit}
@@ -261,6 +268,11 @@ const styles = StyleSheet.create({
   exitBtn: {
     paddingVertical: 6,
     paddingHorizontal: 8,
+  },
+  exitRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
   },
   exitText: {
     ...TYPOGRAPHY.labelUpper,
@@ -337,8 +349,7 @@ const styles = StyleSheet.create({
     borderColor: '#E74C3C',
     ...LAYOUT.shadowCard,
   },
-  gameOverEmoji: {
-    fontSize: 56,
+  gameOverIconWrapper: {
     marginBottom: LAYOUT.spacingS,
   },
   gameOverTitle: {

@@ -1,5 +1,6 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
+import { Lock } from 'iconoir-react-native';
 import { TYPOGRAPHY } from '../../constants/typography';
 
 interface LockedOverlayProps {
@@ -9,7 +10,9 @@ interface LockedOverlayProps {
 export const LockedOverlay: React.FC<LockedOverlayProps> = ({ difficulty }) => {
   return (
     <View style={styles.overlay}>
-      <Text style={styles.lockIcon}>🔒</Text>
+      <View style={styles.iconContainer}>
+        <Lock width={26} height={26} color="#FFFFFF" strokeWidth={2} />
+      </View>
       <Text style={styles.lockedText}>LOCKED</Text>
       {difficulty ? (
         <Text style={styles.subText}>Beat previous country to unlock</Text>
@@ -28,9 +31,8 @@ const styles = StyleSheet.create({
     zIndex: 10,
     padding: 12,
   },
-  lockIcon: {
-    fontSize: 28,
-    marginBottom: 4,
+  iconContainer: {
+    marginBottom: 6,
   },
   lockedText: {
     ...TYPOGRAPHY.labelUpper,

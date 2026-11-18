@@ -78,8 +78,8 @@ Built strictly around the **Mavuly Hackathon 2026** criteria (*"Build something 
 ### Installation
 ```bash
 # Clone the repository
-git clone https://github.com/your-username/jollof-throne.git
-cd jollof-throne
+git clone https://github.com/Michvista/Jollof-Throne.git
+cd Jollof-Throne
 
 # Install dependencies
 npm install
@@ -108,6 +108,7 @@ Direct build link for testing on real Android hardware:
 - **Language**: TypeScript (100% strict, zero `any` types)
 - **Animations**: React Native Reanimated (60fps thread-decoupled `useSharedValue`)
 - **Graphics**: React Native SVG (16 custom hand-crafted cultural textile patterns)
+- **Icons**: Iconoir (`iconoir-react-native` lightweight, clean SVG iconography)
 - **Audio & Haptics**: Expo AV (preloaded sound effects) & Expo Haptics
 - **Storage**: AsyncStorage (persistent offline unlocked stages, cookbook cards, and high scores)
 - **Typography**: `@expo-google-fonts/inter` & `@expo-google-fonts/playfair-display`

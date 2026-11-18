@@ -7,6 +7,7 @@ import {
   Pressable,
 } from 'react-native';
 import { useRouter } from 'expo-router';
+import { Trophy, Crown, Medal, Star, Hat } from 'iconoir-react-native';
 import { SafeScreen } from '../src/components/layout/SafeScreen';
 import { useBestScores } from '../src/hooks/storage/useBestScores';
 import { useUnlockedCountries } from '../src/hooks/storage/useUnlockedCountries';
@@ -29,11 +30,34 @@ export default function LeaderboardScreen() {
   // Culinary Rank
   const getCulinaryRank = () => {
     const conquered = unlockedIds.length;
-    if (conquered >= 16) return { title: 'EMPEROR OF THE JOLLOF THRONE 👑', icon: '👑' };
-    if (conquered >= 12) return { title: 'GRAND MASTER CHEF OF WEST AFRICA 🌟', icon: '🌟' };
-    if (conquered >= 8) return { title: 'PARTY JOLLOF MAESTRO 🍲', icon: '🍲' };
-    if (conquered >= 4) return { title: 'STREET FOOD SENSATION 🌶️', icon: '🌶️' };
-    return { title: 'KITCHEN APPRENTICE 👨🏾‍🍳', icon: '👨🏾‍🍳' };
+    if (conquered >= 16) {
+      return {
+        title: 'EMPEROR OF THE JOLLOF THRONE',
+        icon: <Crown width={36} height={36} color="#F5D142" strokeWidth={2.2} />,
+      };
+    }
+    if (conquered >= 12) {
+      return {
+        title: 'GRAND MASTER CHEF OF WEST AFRICA',
+        icon: <Trophy width={36} height={36} color="#F5D142" strokeWidth={2.2} />,
+      };
+    }
+    if (conquered >= 8) {
+      return {
+        title: 'PARTY JOLLOF MAESTRO',
+        icon: <Medal width={36} height={36} color="#F5D142" strokeWidth={2.2} />,
+      };
+    }
+    if (conquered >= 4) {
+      return {
+        title: 'STREET FOOD SENSATION',
+        icon: <Star width={36} height={36} color="#F5D142" strokeWidth={2.2} />,
+      };
+    }
+    return {
+      title: 'KITCHEN APPRENTICE',
+      icon: <Hat width={36} height={36} color="#F5D142" strokeWidth={2.2} />,
+    };
   };
 
   const rank = getCulinaryRank();
@@ -51,14 +75,19 @@ export default function LeaderboardScreen() {
           </Pressable>
         </View>
 
-        <Text style={styles.title}>LEADERBOARD & RANKS 🏆</Text>
+        <View style={styles.titleRow}>
+          <Text style={styles.title}>LEADERBOARD & RANKS</Text>
+          <View style={styles.titleIconWrapper}>
+            <Trophy width={24} height={24} color="#F5D142" strokeWidth={2} />
+          </View>
+        </View>
         <Text style={styles.subtitle}>
           Track your culinary supremacy across 16 nations
         </Text>
 
         {/* Player Culinary Title Card */}
         <View style={styles.rankCard}>
-          <Text style={styles.rankIcon}>{rank.icon}</Text>
+          <View style={styles.rankIconWrapper}>{rank.icon}</View>
           <View style={styles.rankMeta}>
             <Text style={styles.rankLabel}>CURRENT TITLE</Text>
             <Text style={styles.rankTitle}>{rank.title}</Text>
@@ -160,6 +189,16 @@ const styles = StyleSheet.create({
     fontSize: 13,
     color: '#9B9B8F',
     marginTop: 2,
+  },
+  titleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  titleIconWrapper: {
+    marginLeft: 8,
+  },
+  rankIconWrapper: {
+    marginRight: LAYOUT.spacingM,
   },
   rankCard: {
     backgroundColor: COLORS.surfaceHigh,

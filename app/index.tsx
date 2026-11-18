@@ -4,16 +4,20 @@ import {
   Text,
   StyleSheet,
   Animated,
-  Dimensions,
 } from 'react-native';
 import { useRouter } from 'expo-router';
+import Svg, { Path, Rect, Ellipse } from 'react-native-svg';
+import {
+  Crown,
+  FireFlame,
+  Book,
+  Trophy,
+} from 'iconoir-react-native';
 import { SafeScreen } from '../src/components/layout/SafeScreen';
 import { Button } from '../src/components/ui/Button';
 import { TYPOGRAPHY } from '../src/constants/typography';
 import { LAYOUT } from '../src/constants/layout';
 import { NigeriaPattern } from '../src/components/patterns/NigeriaPattern';
-
-const { width } = Dimensions.get('window');
 
 export default function SplashScreen() {
   const router = useRouter();
@@ -67,19 +71,32 @@ export default function SplashScreen() {
             { transform: [{ scale: potScale }] },
           ]}
         >
-          <Animated.Text
+          <Animated.View
             style={[
-              styles.crownEmoji,
+              styles.crownWrapper,
               { transform: [{ translateY: flameFloat }] },
             ]}
           >
-            👑
-          </Animated.Text>
-          <Text style={styles.potEmoji}>🍲</Text>
+            <Crown width={56} height={56} color="#F5D142" strokeWidth={2.2} />
+          </Animated.View>
+
+          <View style={styles.potWrapper}>
+            <Svg width={110} height={90} viewBox="0 0 110 90">
+              <Path d="M12 36 C4 36, 4 52, 14 54" stroke="#F5D142" strokeWidth={3.5} strokeLinecap="round" fill="none" />
+              <Path d="M98 36 C106 36, 106 52, 96 54" stroke="#F5D142" strokeWidth={3.5} strokeLinecap="round" fill="none" />
+              <Rect x="16" y="24" width="78" height="10" rx="5" fill="#E6A100" stroke="#F5D142" strokeWidth={1.5} />
+              <Path d="M20 34 Q15 68 55 74 Q95 68 90 34 Z" fill="#1C1814" stroke="#F5D142" strokeWidth={2.5} />
+              <Ellipse cx="55" cy="40" rx="26" ry="6" fill="#C0392B" opacity={0.85} />
+              <Path d="M30 72 L24 86" stroke="#F5D142" strokeWidth={3.5} strokeLinecap="round" />
+              <Path d="M55 74 L55 88" stroke="#F5D142" strokeWidth={3.5} strokeLinecap="round" />
+              <Path d="M80 72 L86 86" stroke="#F5D142" strokeWidth={3.5} strokeLinecap="round" />
+            </Svg>
+          </View>
+
           <View style={styles.fireRow}>
-            <Text style={styles.fireEmoji}>🔥</Text>
-            <Text style={styles.fireEmoji}>🔥</Text>
-            <Text style={styles.fireEmoji}>🔥</Text>
+            <FireFlame width={26} height={26} color="#E74C3C" strokeWidth={2.5} />
+            <FireFlame width={32} height={32} color="#F39C12" strokeWidth={2.5} />
+            <FireFlame width={26} height={26} color="#E74C3C" strokeWidth={2.5} />
           </View>
         </Animated.View>
 
@@ -96,7 +113,7 @@ export default function SplashScreen() {
         <View style={styles.actions}>
           <Button
             title="CLAIM THE THRONE"
-            icon="⚔️"
+            icon={<FireFlame width={20} height={20} color="#FFFFFF" strokeWidth={2.2} />}
             color="#008751"
             onPress={() => router.push('/world-map')}
             style={styles.mainButton}
@@ -105,7 +122,7 @@ export default function SplashScreen() {
           <View style={styles.subActions}>
             <Button
               title="Cookbook"
-              icon="📖"
+              icon={<Book width={18} height={18} color="#F5D142" strokeWidth={2} />}
               variant="ghost"
               color="#F5D142"
               onPress={() => router.push('/cookbook')}
@@ -113,7 +130,7 @@ export default function SplashScreen() {
             />
             <Button
               title="High Scores"
-              icon="🏆"
+              icon={<Trophy width={18} height={18} color="#F5D142" strokeWidth={2} />}
               variant="ghost"
               color="#F5D142"
               onPress={() => router.push('/leaderboard')}
@@ -166,22 +183,20 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginVertical: LAYOUT.spacingS,
   },
-  crownEmoji: {
-    fontSize: 48,
+  crownWrapper: {
     marginBottom: -16,
     zIndex: 10,
   },
-  potEmoji: {
-    fontSize: 100,
-    includeFontPadding: false,
+  potWrapper: {
+    padding: 10,
+    backgroundColor: 'rgba(255, 255, 255, 0.05)',
+    borderRadius: 60,
   },
   fireRow: {
     flexDirection: 'row',
-    marginTop: -20,
-    gap: 4,
-  },
-  fireEmoji: {
-    fontSize: 26,
+    marginTop: -10,
+    gap: 8,
+    alignItems: 'center',
   },
   header: {
     alignItems: 'center',

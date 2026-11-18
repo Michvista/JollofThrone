@@ -6,6 +6,7 @@ import {
   ScrollView,
 } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import { Crown, Book, Check, Map } from 'iconoir-react-native';
 import { SafeScreen } from '../src/components/layout/SafeScreen';
 import { AnimatedBackground } from '../src/components/layout/AnimatedBackground';
 import { CultureCardView } from '../src/components/ui/CultureCardView';
@@ -63,7 +64,12 @@ export default function CultureCardScreen() {
         >
           {/* Victory Banner */}
           <View style={styles.victoryBanner}>
-            <Text style={styles.victoryLabel}>KITCHEN CONQUERED! 👑</Text>
+            <View style={styles.bannerRow}>
+              <Text style={styles.victoryLabel}>KITCHEN CONQUERED!</Text>
+              <View style={styles.crownWrapper}>
+                <Crown width={16} height={16} color="#F5D142" strokeWidth={2.5} />
+              </View>
+            </View>
             <Text style={styles.scoreText}>SCORE: {score} PTS</Text>
           </View>
 
@@ -85,8 +91,14 @@ export default function CultureCardScreen() {
           {/* Action Buttons */}
           <View style={styles.actions}>
             <Button
-              title={isAlreadySaved ? 'SAVED TO COOKBOOK ✓' : 'ADD TO COOKBOOK'}
-              icon={isAlreadySaved ? '✓' : '📖'}
+              title={isAlreadySaved ? 'SAVED TO COOKBOOK' : 'ADD TO COOKBOOK'}
+              icon={
+                isAlreadySaved ? (
+                  <Check width={18} height={18} color="#1A1A1A" strokeWidth={2.5} />
+                ) : (
+                  <Book width={18} height={18} color="#1A1A1A" strokeWidth={2} />
+                )
+              }
               color="#F5D142"
               textColor="#1A1A1A"
               disabled={isAlreadySaved}
@@ -96,7 +108,7 @@ export default function CultureCardScreen() {
 
             <Button
               title="CONTINUE CAMPAIGN"
-              icon="🗺️"
+              icon={<Map width={18} height={18} color="#FFFFFF" strokeWidth={2} />}
               variant="ghost"
               color="#FFFFFF"
               onPress={handleContinue}
@@ -125,6 +137,13 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(255, 255, 255, 0.2)',
     alignItems: 'center',
     marginBottom: LAYOUT.spacingM,
+  },
+  bannerRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  crownWrapper: {
+    marginLeft: 6,
   },
   victoryLabel: {
     ...TYPOGRAPHY.labelUpper,

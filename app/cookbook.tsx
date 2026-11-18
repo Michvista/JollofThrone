@@ -7,6 +7,7 @@ import {
   Pressable,
 } from 'react-native';
 import { useRouter } from 'expo-router';
+import { Book, Page, FireFlame } from 'iconoir-react-native';
 import { SafeScreen } from '../src/components/layout/SafeScreen';
 import { CultureCardView } from '../src/components/ui/CultureCardView';
 import { Button } from '../src/components/ui/Button';
@@ -44,7 +45,12 @@ export default function CookbookScreen() {
           </View>
         </View>
 
-        <Text style={styles.title}>ROYAL COOKBOOK 📖</Text>
+        <View style={styles.titleRow}>
+          <Text style={styles.title}>ROYAL COOKBOOK</Text>
+          <View style={styles.titleIconWrapper}>
+            <Book width={22} height={22} color="#F5D142" strokeWidth={2} />
+          </View>
+        </View>
         <Text style={styles.subtitle}>
           The ancient recipes and culinary secrets of West Africa
         </Text>
@@ -56,7 +62,9 @@ export default function CookbookScreen() {
       >
         {recipes.length === 0 ? (
           <View style={styles.emptyContainer}>
-            <Text style={styles.emptyEmoji}>📜</Text>
+            <View style={styles.emptyIconWrapper}>
+              <Page width={64} height={64} color="#9B9B8F" strokeWidth={1.5} />
+            </View>
             <Text style={styles.emptyTitle}>YOUR COOKBOOK IS EMPTY</Text>
             <Text style={styles.emptyBody}>
               Win kitchen battles across West Africa to claim and record each nation's
@@ -64,7 +72,7 @@ export default function CookbookScreen() {
             </Text>
             <Button
               title="START COOKING"
-              icon="🍲"
+              icon={<FireFlame width={18} height={18} color="#FFFFFF" strokeWidth={2.2} />}
               color="#008751"
               onPress={() => router.push('/world-map')}
               style={styles.emptyBtn}
@@ -147,6 +155,16 @@ const styles = StyleSheet.create({
     paddingHorizontal: LAYOUT.spacingL,
     paddingTop: LAYOUT.spacingM,
     paddingBottom: LAYOUT.spacingXL,
+  },
+  titleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  titleIconWrapper: {
+    marginLeft: 8,
+  },
+  emptyIconWrapper: {
+    marginBottom: LAYOUT.spacingM,
   },
   emptyContainer: {
     alignItems: 'center',

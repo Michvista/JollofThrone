@@ -1,5 +1,6 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
+import { Hat } from 'iconoir-react-native';
 import { TYPOGRAPHY } from '../../constants/typography';
 
 interface OpponentPotProps {
@@ -15,9 +16,14 @@ const OpponentPotComponent: React.FC<OpponentPotProps> = ({
 
   return (
     <View style={styles.container}>
-      <Text style={styles.label} numberOfLines={1}>
-        RIVAL CHEF 👨🏾‍🍳
-      </Text>
+      <View style={styles.labelRow}>
+        <Text style={styles.label} numberOfLines={1}>
+          RIVAL CHEF
+        </Text>
+        <View style={styles.iconWrapper}>
+          <Hat width={13} height={13} color="#E74C3C" strokeWidth={2} />
+        </View>
+      </View>
 
       {/* Pot Frame */}
       <View style={styles.potOuter}>
@@ -68,11 +74,18 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     width: 140,
   },
+  labelRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 6,
+  },
+  iconWrapper: {
+    marginLeft: 4,
+  },
   label: {
     ...TYPOGRAPHY.labelUpper,
     color: '#E74C3C',
     fontSize: 11,
-    marginBottom: 6,
     letterSpacing: 0.8,
   },
   potOuter: {

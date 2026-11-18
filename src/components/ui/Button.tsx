@@ -7,6 +7,7 @@ import {
   ViewStyle,
   TextStyle,
   StyleProp,
+  View,
 } from 'react-native';
 import { TYPOGRAPHY } from '../../constants/typography';
 import { LAYOUT } from '../../constants/layout';
@@ -20,7 +21,7 @@ interface ButtonProps {
   textColor?: string;
   disabled?: boolean;
   style?: StyleProp<ViewStyle>;
-  icon?: string;
+  icon?: React.ReactNode;
 }
 
 export const Button: React.FC<ButtonProps> = ({
@@ -101,10 +102,10 @@ export const Button: React.FC<ButtonProps> = ({
         accessibilityRole="button"
         style={getContainerStyle()}
       >
-        <Text style={getTextStyle()}>
-          {icon ? `${icon} ` : ''}
-          {title}
-        </Text>
+        <View style={styles.contentRow}>
+          {icon && <View style={styles.iconWrapper}>{icon}</View>}
+          <Text style={getTextStyle()}>{title}</Text>
+        </View>
       </Pressable>
     </Animated.View>
   );
@@ -133,6 +134,16 @@ const styles = StyleSheet.create({
     paddingHorizontal: LAYOUT.spacingM,
     justifyContent: 'center',
     alignItems: 'center',
+  },
+  contentRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  iconWrapper: {
+    marginRight: 8,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   primaryText: {
     ...TYPOGRAPHY.button,

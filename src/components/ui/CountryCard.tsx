@@ -6,6 +6,7 @@ import {
   Pressable,
   Animated,
 } from 'react-native';
+import { Star } from 'iconoir-react-native';
 import { Country } from '../../types/Country';
 import { TYPOGRAPHY } from '../../constants/typography';
 import { LAYOUT } from '../../constants/layout';
@@ -91,7 +92,8 @@ export const CountryCard: React.FC<CountryCardProps> = ({
             <FlagEmoji flag={country.flag} size={40} />
             {bestScore !== undefined && bestScore > 0 ? (
               <View style={[styles.scoreBadge, { backgroundColor: country.palette.primary }]}>
-                <Text style={styles.scoreText}>⭐ {bestScore}</Text>
+                <Star width={9} height={9} color="#FFFFFF" strokeWidth={2.5} />
+                <Text style={styles.scoreText}>{bestScore}</Text>
               </View>
             ) : null}
           </View>
@@ -168,6 +170,9 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
   },
   scoreBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 3,
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: LAYOUT.radiusPill,

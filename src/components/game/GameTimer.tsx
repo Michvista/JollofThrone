@@ -1,5 +1,6 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
+import { Timer, Hourglass } from 'iconoir-react-native';
 import { TYPOGRAPHY } from '../../constants/typography';
 import { LAYOUT } from '../../constants/layout';
 
@@ -13,6 +14,8 @@ export const GameTimer: React.FC<GameTimerProps> = ({ secondsRemaining }) => {
   const seconds = secondsRemaining % 60;
   const formattedTime = `${minutes}:${seconds < 10 ? '0' : ''}${seconds}`;
 
+  const iconColor = isUrgent ? '#FF6B6B' : '#F5F5F0';
+
   return (
     <View
       style={[
@@ -20,7 +23,13 @@ export const GameTimer: React.FC<GameTimerProps> = ({ secondsRemaining }) => {
         isUrgent && styles.urgentContainer,
       ]}
     >
-      <Text style={styles.icon}>{isUrgent ? '⏳' : '⏱️'}</Text>
+      <View style={styles.iconWrapper}>
+        {isUrgent ? (
+          <Hourglass width={15} height={15} color={iconColor} strokeWidth={2.2} />
+        ) : (
+          <Timer width={15} height={15} color={iconColor} strokeWidth={2.2} />
+        )}
+      </View>
       <Text style={[styles.timeText, isUrgent && styles.urgentText]}>
         {formattedTime}
       </Text>
@@ -43,9 +52,10 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(231, 76, 60, 0.4)',
     borderColor: '#E74C3C',
   },
-  icon: {
-    fontSize: 14,
+  iconWrapper: {
     marginRight: 6,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   timeText: {
     ...TYPOGRAPHY.score,

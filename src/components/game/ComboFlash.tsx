@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { StyleSheet, Text, Animated, View } from 'react-native';
+import { FireFlame } from 'iconoir-react-native';
 import { TYPOGRAPHY } from '../../constants/typography';
 import { LAYOUT } from '../../constants/layout';
 
@@ -49,7 +50,12 @@ export const ComboFlash: React.FC<ComboFlashProps> = ({ combo }) => {
       ]}
     >
       <View style={styles.badge}>
-        <Text style={styles.comboText}>COMBO x{combo} 🔥</Text>
+        <View style={styles.titleRow}>
+          <Text style={styles.comboText}>COMBO x{combo}</Text>
+          <View style={styles.iconWrapper}>
+            <FireFlame width={22} height={22} color="#FFFFFF" strokeWidth={2.5} />
+          </View>
+        </View>
         <Text style={styles.subText}>POT ACCELERATION ACTIVE!</Text>
       </View>
     </Animated.View>
@@ -76,6 +82,13 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.6,
     shadowRadius: 10,
     elevation: 8,
+  },
+  titleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  iconWrapper: {
+    marginLeft: 6,
   },
   comboText: {
     ...TYPOGRAPHY.titleMedium,

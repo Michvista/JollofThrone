@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { StyleSheet, Animated, Text, View } from 'react-native';
+import { XmarkCircle } from 'iconoir-react-native';
 import { TYPOGRAPHY } from '../../constants/typography';
 
 interface MissEffectProps {
@@ -33,7 +34,10 @@ export const MissEffect: React.FC<MissEffectProps> = ({ triggerKey }) => {
       ]}
     >
       <View style={styles.banner}>
-        <Text style={styles.text}>WRONG INGREDIENT! -2% ❌</Text>
+        <View style={styles.iconWrapper}>
+          <XmarkCircle width={20} height={20} color="#FFFFFF" strokeWidth={2.5} />
+        </View>
+        <Text style={styles.text}>WRONG INGREDIENT! -2%</Text>
       </View>
     </Animated.View>
   );
@@ -52,6 +56,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingVertical: 10,
     borderRadius: 20,
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  iconWrapper: {
+    marginRight: 8,
   },
   text: {
     ...TYPOGRAPHY.labelUpper,
