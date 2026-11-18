@@ -1,5 +1,17 @@
 import { useEffect, useRef, useCallback } from 'react';
+import { Platform } from 'react-native';
 import { Audio } from 'expo-av';
+
+let webUserHasInteracted = false;
+if (Platform.OS === 'web' && typeof window !== 'undefined') {
+  const registerInteraction = () => {
+    webUserHasInteracted = true;
+    window.removeEventListener('pointerdown', registerInteraction);
+    window.removeEventListener('keydown', registerInteraction);
+  };
+  window.addEventListener('pointerdown', registerInteraction);
+  window.addEventListener('keydown', registerInteraction);
+}
 
 export const useSoundEffects = () => {
   const soundsRef = useRef<{ [key: string]: Audio.Sound | null }>({
@@ -63,6 +75,9 @@ export const useSoundEffects = () => {
   }, []);
 
   const playSound = useCallback(async (name: string) => {
+    if (Platform.OS === 'web' && !webUserHasInteracted) {
+      return;
+    }
     try {
       const sound = soundsRef.current[name];
       if (sound) {
