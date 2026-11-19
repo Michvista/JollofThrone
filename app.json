@@ -5,8 +5,15 @@
     "version": "1.0.0",
     "orientation": "portrait",
     "scheme": "jollofthrone",
-    "platforms": ["ios", "android", "web"],
-    "plugins": ["expo-router"],
+    "platforms": [
+      "ios",
+      "android",
+      "web"
+    ],
+    "plugins": [
+      "expo-router",
+      "expo-audio"
+    ],
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "ios": {
