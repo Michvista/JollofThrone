@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import { View, Text, StyleSheet, ScrollView, Animated, Easing, useWindowDimensions } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, Animated, Easing } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { SafeScreen } from '../src/components/layout/SafeScreen';
 import { Sunburst } from '../src/components/kit/Backdrops';
@@ -13,11 +13,12 @@ import { useCookbook } from '../src/hooks/storage/useCookbook';
 import { C, F, R, tint } from '../src/theme';
 import { FoodIcon } from '../src/components/art/FoodIcon';
 import { UiIcon, ChefAvatar } from '../src/components/art/UiIcon';
+import { useScreen } from '../src/hooks/useScreen';
 
 const ing = (id: string) => MASTER_INGREDIENTS[id] ?? { id, emoji: '', label: id };
 
 const Confetti: React.FC<{ colors: string[] }> = ({ colors }) => {
-  const { width, height } = useWindowDimensions();
+  const { width, height } = useScreen();
   const pieces = useRef(
     Array.from({ length: 26 }).map((_, i) => ({
       x: Math.random() * width,
@@ -94,7 +95,7 @@ export default function VictoryScreen() {
     Animated.spring(pop, { toValue: 1, friction: 4, tension: 60, useNativeDriver: true }).start();
   }, [pop]);
 
-  const { width } = useWindowDimensions();
+  const { width } = useScreen();
   const w = Math.min(width, 480);
 
   return (

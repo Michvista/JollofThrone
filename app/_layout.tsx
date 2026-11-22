@@ -1,19 +1,9 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
-import { StyleSheet, View, ActivityIndicator } from 'react-native';
-import {
-  useFonts,
-  Inter_400Regular,
-  Inter_600SemiBold,
-  Inter_700Bold,
-} from '@expo-google-fonts/inter';
-import {
-  PlayfairDisplay_700Bold,
-  PlayfairDisplay_700Bold_Italic,
-  PlayfairDisplay_800ExtraBold,
-} from '@expo-google-fonts/playfair-display';
+import { StyleSheet, View, ActivityIndicator, Platform } from 'react-native';
+import { useFonts } from 'expo-font';
 import { LilitaOne_400Regular } from '@expo-google-fonts/lilita-one';
 import {
   Nunito_600SemiBold,
@@ -21,16 +11,10 @@ import {
   Nunito_800ExtraBold,
   Nunito_900Black,
 } from '@expo-google-fonts/nunito';
-import { C } from '../src/theme';
+import { C, MAX_APP_WIDTH } from '../src/theme';
 
 export default function RootLayout() {
   const [fontsLoaded] = useFonts({
-    Inter_400Regular,
-    Inter_600SemiBold,
-    Inter_700Bold,
-    PlayfairDisplay_700Bold,
-    PlayfairDisplay_700Bold_Italic,
-    PlayfairDisplay_800ExtraBold,
     LilitaOne_400Regular,
     Nunito_600SemiBold,
     Nunito_700Bold,
@@ -38,7 +22,15 @@ export default function RootLayout() {
     Nunito_900Black,
   });
 
+  // web: remove the HTML boot splash once the game can paint
+  useEffect(() => {
+    if (Platform.OS === 'web' && fontsLoaded && typeof document !== 'undefined') {
+      document.getElementById('boot')?.remove();
+    }
+  }, [fontsLoaded]);
+
   if (!fontsLoaded) {
+    if (Platform.OS === 'web') return null; // the HTML splash stays visible
     return (
       <View style={styles.loadingContainer}>
         <ActivityIndicator size="large" color={C.jollof} />
@@ -49,6 +41,7 @@ export default function RootLayout() {
   return (
     <GestureHandlerRootView style={styles.root}>
       <StatusBar style="dark" />
+      <View style={styles.column}>
       <Stack
         screenOptions={{
           headerShown: false,
@@ -63,6 +56,7 @@ export default function RootLayout() {
         <Stack.Screen name="cookbook" />
         <Stack.Screen name="leaderboard" />
       </Stack>
+      </View>
     </GestureHandlerRootView>
   );
 }
@@ -70,8 +64,20 @@ export default function RootLayout() {
 const styles = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: C.cream,
+    backgroundColor: Platform.OS === 'web' ? 'transparent' : C.cream,
   },
+  // phones: full screen. Tablets/desktop web: a centred phone-sized column.
+  column: {
+    flex: 1,
+    width: '100%',
+    maxWidth: MAX_APP_WIDTH,
+    alignSelf: 'center',
+    overflow: 'hidden',
+    backgroundColor: C.cream,
+    ...(Platform.OS === 'web'
+      ? { boxShadow: '0 0 0 3px #2A1A10, 0 20px 60px rgba(0,0,0,0.45)' }
+      : null),
+  } as object,
   loadingContainer: {
     flex: 1,
     backgroundColor: C.cream,

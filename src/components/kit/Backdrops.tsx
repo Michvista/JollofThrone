@@ -1,7 +1,8 @@
 import React, { useEffect, useRef } from 'react';
-import { View, StyleSheet, Animated, Easing, useWindowDimensions } from 'react-native';
+import { View, StyleSheet, Animated, Easing } from 'react-native';
 import Svg, { Path, G, Circle, Polygon, Rect, Line } from 'react-native-svg';
 import { C, tint, shade } from '../../theme';
+import { useScreen } from '../../hooks/useScreen';
 
 /** Slowly spinning sunburst — classic arcade title-screen energy. */
 export const Sunburst: React.FC<{ color?: string; rays?: number; spin?: boolean; cy?: number }> = ({
@@ -10,7 +11,7 @@ export const Sunburst: React.FC<{ color?: string; rays?: number; spin?: boolean;
   spin = true,
   cy = 0.36,
 }) => {
-  const { width, height } = useWindowDimensions();
+  const { width, height } = useScreen();
   const rot = useRef(new Animated.Value(0)).current;
   useEffect(() => {
     if (!spin) return;
@@ -40,7 +41,7 @@ export const Sunburst: React.FC<{ color?: string; rays?: number; spin?: boolean;
 
 /** Paper texture with scattered confetti dots. */
 export const DottedPaper: React.FC<{ color?: string; dot?: string }> = ({ color = C.cream, dot = C.creamDeep }) => {
-  const { width, height } = useWindowDimensions();
+  const { width, height } = useScreen();
   const dots = [] as React.ReactNode[];
   const step = 26;
   for (let y = 0; y < height + step; y += step) {

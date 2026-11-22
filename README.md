@@ -36,6 +36,36 @@ A bright, tactile 2.5D look: chunky ink outlines, hard drop-shadows, a spinning 
 
 ---
 
+## 🌐 Play on the web (mobile-first) and deploy to Vercel
+
+The game runs as a mobile web app with the same code as the native build.
+
+- **Phones:** full-screen. Pinch-zoom and double-tap zoom are off, so fast taps register. Pull-to-refresh is off mid-game, and the layout uses dynamic viewport height so the browser bar never hides the pot.
+- **Home screen:** installable via "Add to Home Screen" (web manifest, app icons, theme colour, splash while loading).
+- **Tablets and desktop:** the game is centred in a phone-sized column.
+- **Sharing:** links show a preview image (`public/og-image.png`).
+
+### Deploy
+
+1. Push this repo to GitHub.
+2. In Vercel, click **Add New → Project**, then import the repo.
+3. Leave the settings as they are. `vercel.json` already sets:
+   - build command: `npm run build:web` (`expo export --platform web`)
+   - output directory: `dist`
+   - an SPA rewrite so deep links like `/world-map` work on refresh
+   - long-term caching for the hashed JS bundles
+4. Click **Deploy**.
+
+### Run the web build locally
+
+```bash
+npm install
+npm run build:web      # outputs to dist/
+npx serve -s dist      # or: npm run web (dev server)
+```
+
+---
+
 ## 🍽️ 16 Countries Covered
 
 Every country features authentic local recipes, native ingredient names, unique color palettes, and custom SVG textile background patterns (Adire, Kente, Bogolan, Azulejo, Tuareg, and more):

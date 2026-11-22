@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef } from 'react';
-import { View, Text, StyleSheet, Animated, Easing, useWindowDimensions, ScrollView } from 'react-native';
+import { View, Text, StyleSheet, Animated, Easing, ScrollView } from 'react-native';
 import { useRouter } from 'expo-router';
 import { SafeScreen } from '../src/components/layout/SafeScreen';
 import { Sunburst } from '../src/components/kit/Backdrops';
@@ -13,6 +13,7 @@ import { useCookbook } from '../src/hooks/storage/useCookbook';
 import { C, F, R } from '../src/theme';
 import { FoodIcon } from '../src/components/art/FoodIcon';
 import { UiIcon, ChefAvatar } from '../src/components/art/UiIcon';
+import { useScreen } from '../src/hooks/useScreen';
 
 const Floater: React.FC<{ food: string; x: number; y: number; delay: number; rot: number; size?: number }> = ({
   food,
@@ -54,7 +55,7 @@ const Floater: React.FC<{ food: string; x: number; y: number; delay: number; rot
 
 export default function HomeScreen() {
   const router = useRouter();
-  const { width, height } = useWindowDimensions();
+  const { width, height } = useScreen();
   const { scores } = useBestScores();
   const { recipes } = useCookbook();
   const w = Math.min(width, 480);

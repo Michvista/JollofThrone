@@ -63,3 +63,6 @@ export const onColor = (hex: string) => {
   const l = (0.299 * ((n >> 16) & 255) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255;
   return l > 0.62 ? C.ink : C.white;
 };
+
+/** Max width of the playable column (web on tablets/desktops shows a phone-sized game). */
+export const MAX_APP_WIDTH = 480;

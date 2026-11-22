@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="%LANG_ISO_CODE%">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+    <title>Jollof Throne · West Africa Kitchen Wars</title>
+    <meta name="description" content="Cook your way across 16 West African kitchens. Catch the right ingredients, dodge the impostors, beat the rival chef and claim the Jollof Throne." />
+    <meta name="theme-color" content="#FF7A1A" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="Jollof Throne" />
+    <meta name="format-detection" content="telephone=no" />
+    <meta property="og:title" content="Jollof Throne · West Africa Kitchen Wars" />
+    <meta property="og:description" content="Cook your way across 16 West African kitchens and claim the Jollof Throne." />
+    <meta property="og:image" content="/og-image.png" />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <style id="expo-reset">
+      html, body { height: 100%; }
+      body { overflow: hidden; }
+      #root { display: flex; height: 100%; flex: 1; }
+    </style>
+    <style id="jollof-mobile">
+      html, body {
+        margin: 0;
+        background: #2A1A10;
+        overscroll-behavior: none;          /* no pull-to-refresh / bounce mid-game */
+        -webkit-text-size-adjust: 100%;
+        -webkit-tap-highlight-color: transparent;
+      }
+      /* dynamic viewport: avoids the mobile address bar cutting off the pot */
+      html, body, #root { height: 100dvh; min-height: -webkit-fill-available; }
+      body {
+        -webkit-user-select: none;
+        user-select: none;
+        -webkit-touch-callout: none;
+        touch-action: manipulation;         /* kills double-tap zoom so rapid taps register */
+        background-image: radial-gradient(#3A2618 2px, transparent 2px);
+        background-size: 22px 22px;
+      }
+      input, textarea { user-select: text; }
+      /* splash shown until the JS bundle paints */
+      #boot {
+        position: fixed; inset: 0; display: flex; flex-direction: column;
+        align-items: center; justify-content: center; gap: 14px;
+        background: #FF7A1A; z-index: 0;
+        font-family: system-ui, -apple-system, sans-serif; font-weight: 900; color: #2A1A10;
+      }
+      #boot img { width: 120px; height: 120px; animation: bob 1s ease-in-out infinite alternate; }
+      @keyframes bob { to { transform: translateY(-10px) rotate(-4deg); } }
+      #root { position: relative; z-index: 1; }
+    </style>
+  </head>
+  <body>
+    <noscript>You need to enable JavaScript to play Jollof Throne.</noscript>
+    <div id="boot"><img src="/icon-512.png" alt="" /><div>Lighting the fire…</div></div>
+    <div id="root"></div>
+  </body>
+</html>

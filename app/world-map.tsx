@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { View, Text, StyleSheet, ScrollView, Pressable, useWindowDimensions, Animated } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, Pressable, Animated } from 'react-native';
 import { useRouter } from 'expo-router';
 import { SafeScreen } from '../src/components/layout/SafeScreen';
 import { DottedPaper } from '../src/components/kit/Backdrops';
@@ -16,11 +16,12 @@ import { C, F, R, tint } from '../src/theme';
 import { FoodIcon } from '../src/components/art/FoodIcon';
 import { UiIcon, ChefAvatar } from '../src/components/art/UiIcon';
 import { FinishedDish } from '../src/components/kit/FinishedDish';
+import { useScreen } from '../src/hooks/useScreen';
 
 
 export default function WorldMapScreen() {
   const router = useRouter();
-  const { width } = useWindowDimensions();
+  const { width } = useScreen();
   const { isUnlocked } = useUnlockedCountries();
   const { scores, getBestScore } = useBestScores();
   const { isRecipeCollected } = useCookbook();

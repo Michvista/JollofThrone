@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "jollof-throne",
+    "name": "Jollof Throne",
     "slug": "jollof-throne",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -29,7 +29,14 @@
       "predictiveBackGestureEnabled": false
     },
     "web": {
-      "favicon": "./assets/favicon.png"
+      "favicon": "./public/favicon.png",
+      "name": "Jollof Throne",
+      "shortName": "Jollof Throne",
+      "themeColor": "#FF7A1A",
+      "backgroundColor": "#FF7A1A",
+      "description": "Cook your way across 16 West African kitchens and claim the Jollof Throne.",
+      "output": "single",
+      "bundler": "metro"
     }
   }
 }
