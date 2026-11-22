@@ -21,8 +21,12 @@ export const useIngredientSpawner = ({
   const idCounter = useRef(0);
 
   const spawnIngredient = useCallback(() => {
-    const picked = ingredientWeighting.pickIngredient(dish, wrongRatio);
     idCounter.current += 1;
+    // ~6% chance of a Golden Pepper power-up (never two in a row)
+    const golden = idCounter.current > 4 && Math.random() < 0.06;
+    const picked = golden
+      ? { ingredientId: 'golden-pepper', isCorrect: true }
+      : ingredientWeighting.pickIngredient(dish, wrongRatio);
 
     const newIngredient: FallingIngredientState = {
       id: `ing-${idCounter.current}-${Date.now()}`,
@@ -30,6 +34,7 @@ export const useIngredientSpawner = ({
       x: 0.06 + Math.random() * 0.76, // 0.06 to 0.82
       spawnTime: Date.now(),
       isCorrect: picked.isCorrect,
+      isGolden: golden,
     };
 
     setActiveIngredients((prev) => {

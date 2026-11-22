@@ -1,253 +1,191 @@
-import React, { useEffect, useRef } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  Animated,
-} from 'react-native';
+import React, { useEffect, useMemo, useRef } from 'react';
+import { View, Text, StyleSheet, Animated, Easing, useWindowDimensions, ScrollView } from 'react-native';
 import { useRouter } from 'expo-router';
-import Svg, { Path, Rect, Ellipse } from 'react-native-svg';
-import {
-  Crown,
-  FireFlame,
-  Book,
-  Trophy,
-} from 'iconoir-react-native';
 import { SafeScreen } from '../src/components/layout/SafeScreen';
-import { Button } from '../src/components/ui/Button';
-import { TYPOGRAPHY } from '../src/constants/typography';
-import { LAYOUT } from '../src/constants/layout';
-import { NigeriaPattern } from '../src/components/patterns/NigeriaPattern';
+import { Sunburst } from '../src/components/kit/Backdrops';
+import { Chunky, ChunkyButton, IconBubble } from '../src/components/kit/Chunky';
+import { OutlineTitle } from '../src/components/kit/OutlineTitle';
+import { Pot } from '../src/components/kit/Pot';
+import { Flag } from '../src/components/kit/Flag';
+import { ALL_COUNTRIES } from '../src/data/countries';
+import { useBestScores } from '../src/hooks/storage/useBestScores';
+import { useCookbook } from '../src/hooks/storage/useCookbook';
+import { C, F, R } from '../src/theme';
 
-export default function SplashScreen() {
-  const router = useRouter();
-  const potScale = useRef(new Animated.Value(0.8)).current;
-  const flameFloat = useRef(new Animated.Value(0)).current;
-
+const Floater: React.FC<{ emoji: string; x: number; y: number; delay: number; rot: number; size?: number }> = ({
+  emoji,
+  x,
+  y,
+  delay,
+  rot,
+  size = 54,
+}) => {
+  const t = useRef(new Animated.Value(0)).current;
   useEffect(() => {
-    Animated.spring(potScale, {
-      toValue: 1,
-      friction: 4,
-      tension: 60,
-      useNativeDriver: true,
-    }).start();
-
-    const loop = Animated.loop(
+    const a = Animated.loop(
       Animated.sequence([
-        Animated.timing(flameFloat, {
-          toValue: -8,
-          duration: 900,
-          useNativeDriver: true,
-        }),
-        Animated.timing(flameFloat, {
-          toValue: 0,
-          duration: 900,
-          useNativeDriver: true,
-        }),
+        Animated.timing(t, { toValue: 1, duration: 1400, delay, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
+        Animated.timing(t, { toValue: 0, duration: 1400, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
       ])
     );
-    loop.start();
+    a.start();
+    return () => a.stop();
+  }, [t, delay]);
+  return (
+    <Animated.View
+      style={{
+        position: 'absolute',
+        left: x,
+        top: y,
+        transform: [
+          { translateY: t.interpolate({ inputRange: [0, 1], outputRange: [0, -10] }) },
+          { rotate: t.interpolate({ inputRange: [0, 1], outputRange: [`${rot}deg`, `${-rot}deg`] }) },
+        ],
+      }}
+    >
+      <Chunky color={C.white} depth={4} radius={size / 2} innerStyle={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
+        <Text style={{ fontSize: size * 0.52 }}>{emoji}</Text>
+      </Chunky>
+    </Animated.View>
+  );
+};
 
-    return () => loop.stop();
-  }, [potScale, flameFloat]);
+export default function HomeScreen() {
+  const router = useRouter();
+  const { width, height } = useWindowDimensions();
+  const { scores } = useBestScores();
+  const { recipes } = useCookbook();
+  const w = Math.min(width, 480);
+  const compact = height < 760;
+  const conquered = new Set(scores.filter((s) => s.won).map((s) => s.countryId)).size;
+
+  const fact = useMemo(() => {
+    const all = ALL_COUNTRIES.flatMap((c) => c.dishes.map((d) => ({ c, d })));
+    const day = Math.floor(Date.now() / 86400000);
+    return all[day % all.length];
+  }, []);
+
+  const bob = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    Animated.spring(bob, { toValue: 1, friction: 5, tension: 50, useNativeDriver: true }).start();
+  }, [bob]);
+
+  const potSize = compact ? 170 : 210;
 
   return (
-    <SafeScreen backgroundColor="#0D0D0D">
-      {/* Background Textile Subtle Motif */}
-      <View style={styles.patternLayer}>
-        <NigeriaPattern opacity={0.08} />
-      </View>
-
-      <View style={styles.container}>
-        {/* Top Tagline */}
-        <View style={styles.taglineBadge}>
-          <Text style={styles.taglineText}>WEST AFRICA KITCHEN WARS</Text>
+    <SafeScreen backgroundColor={C.jollof}>
+      <Sunburst color={C.jollof} cy={0.33} />
+      <ScrollView contentContainerStyle={[styles.wrap, { width: w }]} showsVerticalScrollIndicator={false} bounces={false}>
+        <View style={styles.topRow}>
+          <Chunky color={C.paper} depth={3} radius={R.pill} innerStyle={styles.stat}>
+            <Text style={styles.statText}>👑 {conquered}/16</Text>
+          </Chunky>
+          <Chunky color={C.paper} depth={3} radius={R.pill} innerStyle={styles.stat}>
+            <Text style={styles.statText}>📖 {recipes.length}/32</Text>
+          </Chunky>
+          <View style={{ flex: 1 }} />
+          <IconBubble label="Ranks" size={42} color={C.palm} onPress={() => router.push('/leaderboard')}>
+            <Text style={{ fontSize: 19 }}>🏆</Text>
+          </IconBubble>
         </View>
 
-        {/* Hero Illustration */}
-        <Animated.View
-          style={[
-            styles.heroContainer,
-            { transform: [{ scale: potScale }] },
-          ]}
-        >
-          <Animated.View
-            style={[
-              styles.crownWrapper,
-              { transform: [{ translateY: flameFloat }] },
-            ]}
-          >
-            <Crown width={56} height={56} color="#F5D142" strokeWidth={2.2} />
-          </Animated.View>
+        <View style={styles.kickerWrap}>
+          <Chunky color={C.chili} depth={3} radius={R.s} innerStyle={styles.kicker}>
+            <Text style={styles.kickerText}>WEST AFRICA KITCHEN WARS</Text>
+          </Chunky>
+        </View>
 
-          <View style={styles.potWrapper}>
-            <Svg width={110} height={90} viewBox="0 0 110 90">
-              <Path d="M12 36 C4 36, 4 52, 14 54" stroke="#F5D142" strokeWidth={3.5} strokeLinecap="round" fill="none" />
-              <Path d="M98 36 C106 36, 106 52, 96 54" stroke="#F5D142" strokeWidth={3.5} strokeLinecap="round" fill="none" />
-              <Rect x="16" y="24" width="78" height="10" rx="5" fill="#E6A100" stroke="#F5D142" strokeWidth={1.5} />
-              <Path d="M20 34 Q15 68 55 74 Q95 68 90 34 Z" fill="#1C1814" stroke="#F5D142" strokeWidth={2.5} />
-              <Ellipse cx="55" cy="40" rx="26" ry="6" fill="#C0392B" opacity={0.85} />
-              <Path d="M30 72 L24 86" stroke="#F5D142" strokeWidth={3.5} strokeLinecap="round" />
-              <Path d="M55 74 L55 88" stroke="#F5D142" strokeWidth={3.5} strokeLinecap="round" />
-              <Path d="M80 72 L86 86" stroke="#F5D142" strokeWidth={3.5} strokeLinecap="round" />
-            </Svg>
+        <View style={styles.titles}>
+          <OutlineTitle text="JOLLOF" size={compact ? 62 : 72} color={C.palm} width={w - 24} rotate={-3} />
+          <View style={{ marginTop: compact ? -18 : -22 }}>
+            <OutlineTitle text="THRONE" size={compact ? 52 : 60} color={C.white} width={w - 24} rotate={-3} />
           </View>
+        </View>
 
-          <View style={styles.fireRow}>
-            <FireFlame width={26} height={26} color="#E74C3C" strokeWidth={2.5} />
-            <FireFlame width={32} height={32} color="#F39C12" strokeWidth={2.5} />
-            <FireFlame width={26} height={26} color="#E74C3C" strokeWidth={2.5} />
+        <Animated.View style={[styles.hero, { height: potSize * 1.05, transform: [{ scale: bob }] }]}>
+          <Floater emoji="🍅" x={w * 0.06} y={6} delay={0} rot={-10} />
+          <Floater emoji="🌶️" x={w * 0.76} y={0} delay={300} rot={12} size={50} />
+          <Floater emoji="🧅" x={w * 0.03} y={potSize * 0.62} delay={600} rot={8} size={46} />
+          <Floater emoji="🍗" x={w * 0.8} y={potSize * 0.58} delay={900} rot={-8} size={48} />
+          <View style={{ marginTop: potSize * 0.14 }}>
+            <Pot size={potSize} fill={78} color="#D9481C" crown />
           </View>
         </Animated.View>
 
-        {/* Titles */}
-        <View style={styles.header}>
-          <Text style={styles.title}>JOLLOF</Text>
-          <Text style={styles.titleAccent}>THRONE</Text>
-          <Text style={styles.subtitle}>
-            16 Nations. 1 Sacred Grain. Claim the Crown.
-          </Text>
-        </View>
-
-        {/* Action Buttons */}
         <View style={styles.actions}>
-          <Button
-            title="CLAIM THE THRONE"
-            icon={<FireFlame width={20} height={20} color="#FFFFFF" strokeWidth={2.2} />}
-            color="#008751"
+          <ChunkyButton
+            label="PLAY"
+            sublabel="16 KITCHENS · 32 DISHES"
+            color={C.leaf}
+            size="lg"
+            icon={<Text style={{ fontSize: 26 }}>🔥</Text>}
             onPress={() => router.push('/world-map')}
-            style={styles.mainButton}
           />
-
-          <View style={styles.subActions}>
-            <Button
-              title="Cookbook"
-              icon={<Book width={18} height={18} color="#F5D142" strokeWidth={2} />}
-              variant="ghost"
-              color="#F5D142"
-              onPress={() => router.push('/cookbook')}
-              style={styles.halfButton}
+          <View style={styles.row}>
+            <ChunkyButton
+              label="Map"
+              color={C.sky}
+              size="sm"
+              style={{ flex: 1 }}
+              icon={<Text style={{ fontSize: 16 }}>🗺️</Text>}
+              onPress={() => router.push('/world-map')}
             />
-            <Button
-              title="High Scores"
-              icon={<Trophy width={18} height={18} color="#F5D142" strokeWidth={2} />}
-              variant="ghost"
-              color="#F5D142"
-              onPress={() => router.push('/leaderboard')}
-              style={styles.halfButton}
+            <ChunkyButton
+              label="Cookbook"
+              color={C.palm}
+              size="sm"
+              style={{ flex: 1 }}
+              icon={<Text style={{ fontSize: 16 }}>📖</Text>}
+              onPress={() => router.push('/cookbook')}
             />
           </View>
         </View>
 
-        {/* Footer Cultural Notice */}
-        <View style={styles.footer}>
-          <Text style={styles.footerText}>
-            Dedicated to the rich culinary heritage of West Africa
+        <Chunky color={C.paper} depth={5} radius={R.xl} style={{ marginTop: 18 }} innerStyle={styles.factCard}>
+          <View style={styles.factHead}>
+            <View style={styles.factBadge}>
+              <Text style={{ fontSize: 18 }}>💡</Text>
+            </View>
+            <Text style={styles.factKicker}>FACT OF THE DAY</Text>
+            <View style={{ flex: 1 }} />
+            <Flag id={fact.c.id} size={16} radius={3} />
+          </View>
+          <Text style={styles.factTitle}>
+            {fact.d.cultureCard.emoji} {fact.d.cultureCard.title}
           </Text>
-        </View>
-      </View>
+          <Text style={styles.factBody}>{fact.d.cultureCard.didYouKnow}</Text>
+        </Chunky>
+
+        <Text style={styles.footer}>Made with love for West African kitchens 🧡</Text>
+      </ScrollView>
     </SafeScreen>
   );
 }
 
 const styles = StyleSheet.create({
-  patternLayer: {
-    ...StyleSheet.absoluteFill,
-    zIndex: 1,
-  },
-  container: {
-    flex: 1,
-    zIndex: 2,
-    paddingHorizontal: LAYOUT.spacingL,
-    justifyContent: 'space-between',
-    paddingVertical: LAYOUT.spacingM,
-  },
-  taglineBadge: {
-    alignSelf: 'center',
-    backgroundColor: 'rgba(245, 209, 66, 0.12)',
-    paddingHorizontal: LAYOUT.spacingM,
-    paddingVertical: LAYOUT.spacingXS + 2,
-    borderRadius: LAYOUT.radiusPill,
-    borderWidth: 1,
-    borderColor: 'rgba(245, 209, 66, 0.3)',
-    marginTop: LAYOUT.spacingS,
-  },
-  taglineText: {
-    ...TYPOGRAPHY.labelUpper,
-    color: '#F5D142',
-    letterSpacing: 2,
-    fontSize: 11,
-  },
-  heroContainer: {
+  wrap: { alignSelf: 'center', paddingHorizontal: 16, paddingTop: 8, paddingBottom: 28 },
+  topRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  stat: { paddingHorizontal: 12, paddingVertical: 6 },
+  statText: { fontFamily: F.display, fontSize: 15, color: C.ink },
+  kickerWrap: { alignItems: 'center', marginTop: 14, transform: [{ rotate: '-3deg' }] },
+  kicker: { paddingHorizontal: 12, paddingVertical: 5 },
+  kickerText: { fontFamily: F.black, fontSize: 12, color: C.white, letterSpacing: 1.6 },
+  titles: { alignItems: 'center', marginTop: 4 },
+  hero: { alignItems: 'center', justifyContent: 'flex-start', marginTop: 4 },
+  actions: { gap: 14, marginTop: 10 },
+  row: { flexDirection: 'row', gap: 12 },
+  factCard: { padding: 16 },
+  factHead: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  factBadge: {
+    width: 34,
+    height: 34,
+    borderRadius: 12,
+    backgroundColor: C.creamDeep,
     alignItems: 'center',
     justifyContent: 'center',
-    marginVertical: LAYOUT.spacingS,
   },
-  crownWrapper: {
-    marginBottom: -16,
-    zIndex: 10,
-  },
-  potWrapper: {
-    padding: 10,
-    backgroundColor: 'rgba(255, 255, 255, 0.05)',
-    borderRadius: 60,
-  },
-  fireRow: {
-    flexDirection: 'row',
-    marginTop: -10,
-    gap: 8,
-    alignItems: 'center',
-  },
-  header: {
-    alignItems: 'center',
-  },
-  title: {
-    ...TYPOGRAPHY.titleLarge,
-    fontSize: 44,
-    color: '#F5F5F0',
-    letterSpacing: 2,
-    lineHeight: 46,
-  },
-  titleAccent: {
-    ...TYPOGRAPHY.titleLarge,
-    fontSize: 46,
-    color: '#F5D142',
-    letterSpacing: 3,
-    lineHeight: 48,
-    textShadowColor: 'rgba(245, 209, 66, 0.4)',
-    textShadowOffset: { width: 0, height: 2 },
-    textShadowRadius: 8,
-  },
-  subtitle: {
-    ...TYPOGRAPHY.dishName,
-    fontSize: 16,
-    color: '#9B9B8F',
-    marginTop: LAYOUT.spacingS,
-    textAlign: 'center',
-  },
-  actions: {
-    width: '100%',
-    gap: LAYOUT.spacingM,
-  },
-  mainButton: {
-    width: '100%',
-  },
-  subActions: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    gap: LAYOUT.spacingM,
-  },
-  halfButton: {
-    flex: 1,
-  },
-  footer: {
-    alignItems: 'center',
-    paddingBottom: LAYOUT.spacingXS,
-  },
-  footerText: {
-    ...TYPOGRAPHY.label,
-    color: '#666666',
-    fontSize: 11,
-    textAlign: 'center',
-  },
+  factKicker: { fontFamily: F.black, fontSize: 12, color: C.muted, letterSpacing: 1 },
+  factTitle: { fontFamily: F.display, fontSize: 21, color: C.ink, marginTop: 10 },
+  factBody: { fontFamily: F.bold, fontSize: 15, color: C.inkSoft, lineHeight: 21, marginTop: 4 },
+  footer: { fontFamily: F.heavy, fontSize: 12, color: 'rgba(42,26,16,0.7)', textAlign: 'center', marginTop: 18 },
 });

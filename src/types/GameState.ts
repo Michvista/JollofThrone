@@ -4,6 +4,7 @@ export interface FallingIngredientState {
   x: number;                 // 0-1 normalized screen position
   spawnTime: number;
   isCorrect: boolean;
+  isGolden?: boolean;        // Golden pepper power-up
 }
 
 export interface GameState {

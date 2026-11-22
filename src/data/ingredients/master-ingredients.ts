@@ -126,5 +126,6 @@ export const MASTER_INGREDIENTS: Record<string, Ingredient> = {
   'coconut-milk': { id: 'coconut-milk', emoji: '🥥', label: 'Coconut Milk', nativeName: 'Wara Agbon' },
   'dried-millet-stalks': { id: 'dried-millet-stalks', emoji: '🌾', label: 'Sorghum / Millet Stalks', nativeName: 'Waakye Ahaban' },
   'banku': { id: 'banku', emoji: '🍚', label: 'Banku Dumpling', nativeName: 'Banku' },
+  'golden-pepper': { id: 'golden-pepper', emoji: '🌶️', label: 'Golden Pepper', nativeName: 'Spice Rush' },
   'kenkey': { id: 'kenkey', emoji: '🌽', label: 'Fermented Kenkey', nativeName: 'Ga Kenkey' }
 };

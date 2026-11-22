@@ -1,228 +1,158 @@
 import React, { useState } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  ScrollView,
-  Pressable,
-} from 'react-native';
+import { View, Text, StyleSheet, ScrollView, Pressable, Modal } from 'react-native';
 import { useRouter } from 'expo-router';
-import { Book, Page, FireFlame } from 'iconoir-react-native';
 import { SafeScreen } from '../src/components/layout/SafeScreen';
-import { CultureCardView } from '../src/components/ui/CultureCardView';
-import { Button } from '../src/components/ui/Button';
-import { useCookbook, CollectedRecipe } from '../src/hooks/storage/useCookbook';
+import { DottedPaper } from '../src/components/kit/Backdrops';
+import { Chunky, ChunkyButton, IconBubble } from '../src/components/kit/Chunky';
+import { Flag } from '../src/components/kit/Flag';
+import { useCookbook } from '../src/hooks/storage/useCookbook';
 import { ALL_COUNTRIES } from '../src/data/countries';
-import { TYPOGRAPHY } from '../src/constants/typography';
-import { LAYOUT } from '../src/constants/layout';
-import { COLORS } from '../src/constants/colors';
+import { Country, Dish } from '../src/types/Country';
+import { C, F, R, tint } from '../src/theme';
 
 export default function CookbookScreen() {
   const router = useRouter();
-  const { recipes, isLoading } = useCookbook();
-  const [selectedRecipe, setSelectedRecipe] = useState<CollectedRecipe | null>(null);
-
-  const totalPossible = ALL_COUNTRIES.reduce(
-    (acc, curr) => acc + curr.dishes.length,
-    0
-  );
+  const { recipes, isRecipeCollected } = useCookbook();
+  const [open, setOpen] = useState<{ c: Country; d: Dish } | null>(null);
+  const all = ALL_COUNTRIES.flatMap((c) => c.dishes.map((d) => ({ c, d })));
+  const pct = Math.round((recipes.length / all.length) * 100);
 
   return (
-    <SafeScreen backgroundColor={COLORS.background}>
-      <View style={styles.header}>
-        <View style={styles.navRow}>
-          <Pressable
-            onPress={() => router.back()}
-            style={styles.backButton}
-            hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-          >
-            <Text style={styles.backText}>← ARENA</Text>
-          </Pressable>
-          <View style={styles.counterBadge}>
-            <Text style={styles.counterText}>
-              {recipes.length} / {totalPossible} DISHES UNLOCKED
+    <SafeScreen backgroundColor={C.cream}>
+      <DottedPaper />
+      <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
+        <View style={styles.header}>
+          <IconBubble label="Back" size={42} onPress={() => router.back()}>
+            <Text style={styles.icon}>←</Text>
+          </IconBubble>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.title}>Cookbook</Text>
+            <Text style={styles.sub}>Collect every recipe card in West Africa</Text>
+          </View>
+        </View>
+
+        <Chunky color={C.palm} depth={5} radius={R.l} innerStyle={styles.summary}>
+          <Text style={{ fontSize: 40 }}>📖</Text>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.sumNum}>
+              {recipes.length}
+              <Text style={styles.sumOf}> / {all.length} cards</Text>
             </Text>
-          </View>
-        </View>
-
-        <View style={styles.titleRow}>
-          <Text style={styles.title}>ROYAL COOKBOOK</Text>
-          <View style={styles.titleIconWrapper}>
-            <Book width={22} height={22} color="#F5D142" strokeWidth={2} />
-          </View>
-        </View>
-        <Text style={styles.subtitle}>
-          The ancient recipes and culinary secrets of West Africa
-        </Text>
-      </View>
-
-      <ScrollView
-        contentContainerStyle={styles.scrollContent}
-        showsVerticalScrollIndicator={false}
-      >
-        {recipes.length === 0 ? (
-          <View style={styles.emptyContainer}>
-            <View style={styles.emptyIconWrapper}>
-              <Page width={64} height={64} color="#9B9B8F" strokeWidth={1.5} />
+            <View style={styles.track}>
+              <View style={[styles.fill, { width: `${pct}%` }]} />
             </View>
-            <Text style={styles.emptyTitle}>YOUR COOKBOOK IS EMPTY</Text>
-            <Text style={styles.emptyBody}>
-              Win kitchen battles across West Africa to claim and record each nation's
-              authentic recipe secrets and UNESCO heritage cards!
-            </Text>
-            <Button
-              title="START COOKING"
-              icon={<FireFlame width={18} height={18} color="#FFFFFF" strokeWidth={2.2} />}
-              color="#008751"
-              onPress={() => router.push('/world-map')}
-              style={styles.emptyBtn}
-            />
           </View>
-        ) : (
-          <View style={styles.recipeList}>
-            {recipes.map((recipe, index) => (
-              <View key={`${recipe.countryId}-${recipe.dishName}-${index}`} style={styles.recipeEntry}>
-                <View style={styles.entryHeader}>
-                  <Text style={styles.entryFlag}>{recipe.countryFlag}</Text>
-                  <View style={styles.entryMeta}>
-                    <Text style={styles.entryCountry}>{recipe.countryName}</Text>
-                    <Text style={styles.entryDish}>{recipe.dishName}</Text>
-                  </View>
-                  <Text style={styles.entryDate}>{recipe.dateUnlocked}</Text>
-                </View>
+        </Chunky>
 
-                <CultureCardView
-                  card={recipe.card}
-                  accentColor="#008751"
-                />
-              </View>
-            ))}
-          </View>
+        <View style={styles.grid}>
+          {all.map(({ c, d }, i) => {
+            const got = isRecipeCollected(c.id, d.name);
+            return (
+              <Pressable key={`${c.id}-${i}`} style={styles.cell} onPress={() => got && setOpen({ c, d })}>
+                {({ pressed }) => (
+                  <Chunky
+                    color={got ? tint(c.palette.primary, 0.78) : '#EFE2C8'}
+                    depth={4}
+                    radius={R.l}
+                    pressed={pressed && got}
+                    innerStyle={styles.card}
+                  >
+                    <View style={styles.cardTop}>
+                      <Flag id={c.id} size={13} radius={3} />
+                      <Text style={styles.cardNo}>#{String(i + 1).padStart(2, '0')}</Text>
+                    </View>
+                    <View style={[styles.medal, !got && { backgroundColor: '#E2D2B2', borderStyle: 'dashed' }]}>
+                      <Text style={[{ fontSize: 34 }, !got && { opacity: 0.2 }]}>{got ? d.cultureCard.emoji : '❔'}</Text>
+                    </View>
+                    <Text style={[styles.cardName, !got && { color: C.muted }]} numberOfLines={2}>
+                      {got ? d.name : '???'}
+                    </Text>
+                    <Text style={styles.cardCountry}>{c.name}</Text>
+                  </Chunky>
+                )}
+              </Pressable>
+            );
+          })}
+        </View>
+
+        {recipes.length === 0 && (
+          <ChunkyButton label="START COOKING" color={C.leaf} icon={<Text style={{ fontSize: 18 }}>🔥</Text>} onPress={() => router.push('/world-map')} style={{ marginTop: 16 }} />
         )}
       </ScrollView>
+
+      {open && (
+        <Modal transparent animationType="fade" onRequestClose={() => setOpen(null)}>
+          <Pressable style={styles.backdrop} onPress={() => setOpen(null)}>
+            <Pressable onPress={(e) => e.stopPropagation()} style={{ width: '100%', maxWidth: 380 }}>
+              <Chunky color={C.paper} depth={7} radius={R.xl} innerStyle={{ padding: 18 }}>
+                <View style={[styles.mHead, { backgroundColor: open.c.palette.primary }]}>
+                  <Text style={{ fontSize: 50 }}>{open.d.cultureCard.emoji}</Text>
+                  <Text style={styles.mName}>{open.d.name}</Text>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                    <Flag id={open.c.id} size={14} radius={3} />
+                    <Text style={styles.mCountry}>{open.c.name}</Text>
+                  </View>
+                </View>
+                <Text style={styles.mTitle}>{open.d.cultureCard.title}</Text>
+                <Text style={styles.mBody}>{open.d.cultureCard.body}</Text>
+                <View style={styles.mDyk}>
+                  <Text style={styles.mDykLbl}>💡 DID YOU KNOW?</Text>
+                  <Text style={styles.mDykText}>{open.d.cultureCard.didYouKnow}</Text>
+                </View>
+                <ChunkyButton label="CLOSE" color={C.jollof} size="sm" onPress={() => setOpen(null)} style={{ marginTop: 14 }} />
+              </Chunky>
+            </Pressable>
+          </Pressable>
+        </Modal>
+      )}
     </SafeScreen>
   );
 }
 
 const styles = StyleSheet.create({
-  header: {
-    paddingHorizontal: LAYOUT.spacingL,
-    paddingTop: LAYOUT.spacingS,
-    paddingBottom: LAYOUT.spacingM,
-    borderBottomWidth: 1,
-    borderBottomColor: COLORS.border,
-  },
-  navRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
+  scroll: { padding: 14, paddingBottom: 40, maxWidth: 560, width: '100%', alignSelf: 'center' },
+  header: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 14 },
+  icon: { fontFamily: F.black, fontSize: 20, color: C.ink },
+  title: { fontFamily: F.display, fontSize: 32, color: C.ink, lineHeight: 36 },
+  sub: { fontFamily: F.bold, fontSize: 13, color: C.inkSoft },
+  summary: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14 },
+  sumNum: { fontFamily: F.display, fontSize: 30, color: C.ink },
+  sumOf: { fontFamily: F.heavy, fontSize: 15, color: C.inkSoft },
+  track: { height: 14, borderRadius: 7, borderWidth: 2, borderColor: C.ink, backgroundColor: C.paper, overflow: 'hidden', marginTop: 4 },
+  fill: { height: '100%', backgroundColor: C.leaf },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', marginTop: 16, rowGap: 12 },
+  cell: { width: '48.5%' },
+  card: { padding: 10, alignItems: 'center', minHeight: 168 },
+  cardTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', alignSelf: 'stretch' },
+  cardNo: { fontFamily: F.display, fontSize: 13, color: 'rgba(42,26,16,0.5)' },
+  medal: {
+    width: 64,
+    height: 64,
+    borderRadius: 32,
+    backgroundColor: C.white,
+    borderWidth: 2.5,
+    borderColor: C.ink,
     alignItems: 'center',
-    marginBottom: LAYOUT.spacingS,
+    justifyContent: 'center',
+    marginTop: 6,
   },
-  backButton: {
-    paddingVertical: 4,
-  },
-  backText: {
-    ...TYPOGRAPHY.labelUpper,
-    color: '#9B9B8F',
-    fontSize: 12,
-  },
-  counterBadge: {
-    backgroundColor: 'rgba(245, 209, 66, 0.15)',
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: LAYOUT.radiusPill,
-    borderWidth: 1,
-    borderColor: 'rgba(245, 209, 66, 0.3)',
-  },
-  counterText: {
-    ...TYPOGRAPHY.labelUpper,
-    color: '#F5D142',
-    fontSize: 10,
-  },
-  title: {
-    ...TYPOGRAPHY.titleMedium,
+  cardName: { fontFamily: F.display, fontSize: 15, color: C.ink, textAlign: 'center', marginTop: 8, lineHeight: 18 },
+  cardCountry: { fontFamily: F.heavy, fontSize: 11, color: C.inkSoft, marginTop: 2 },
+  backdrop: { flex: 1, backgroundColor: 'rgba(42,26,16,0.55)', alignItems: 'center', justifyContent: 'center', padding: 18 },
+  mHead: { borderRadius: R.l, borderWidth: 2.5, borderColor: C.ink, alignItems: 'center', padding: 14, gap: 2 },
+  mName: {
+    fontFamily: F.display,
     fontSize: 26,
-    color: '#F5F5F0',
-    letterSpacing: 0.5,
-  },
-  subtitle: {
-    ...TYPOGRAPHY.body,
-    fontSize: 13,
-    color: '#9B9B8F',
-    marginTop: 2,
-  },
-  scrollContent: {
-    paddingHorizontal: LAYOUT.spacingL,
-    paddingTop: LAYOUT.spacingM,
-    paddingBottom: LAYOUT.spacingXL,
-  },
-  titleRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  titleIconWrapper: {
-    marginLeft: 8,
-  },
-  emptyIconWrapper: {
-    marginBottom: LAYOUT.spacingM,
-  },
-  emptyContainer: {
-    alignItems: 'center',
-    paddingVertical: LAYOUT.spacingXL,
-    paddingHorizontal: LAYOUT.spacingL,
-  },
-  emptyEmoji: {
-    fontSize: 64,
-    marginBottom: LAYOUT.spacingM,
-  },
-  emptyTitle: {
-    ...TYPOGRAPHY.titleMedium,
-    color: '#F5F5F0',
-    fontSize: 20,
+    color: C.white,
     textAlign: 'center',
-    marginBottom: LAYOUT.spacingS,
+    textShadowColor: C.ink,
+    textShadowOffset: { width: 0, height: 2 },
+    textShadowRadius: 0,
   },
-  emptyBody: {
-    ...TYPOGRAPHY.body,
-    color: '#9B9B8F',
-    textAlign: 'center',
-    lineHeight: 22,
-    marginBottom: LAYOUT.spacingL,
-  },
-  emptyBtn: {
-    width: 220,
-  },
-  recipeList: {
-    gap: LAYOUT.spacingL,
-  },
-  recipeEntry: {
-    marginBottom: LAYOUT.spacingM,
-  },
-  entryHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: LAYOUT.spacingS,
-  },
-  entryFlag: {
-    fontSize: 32,
-    marginRight: 10,
-  },
-  entryMeta: {
-    flex: 1,
-  },
-  entryCountry: {
-    ...TYPOGRAPHY.labelUpper,
-    color: '#F5D142',
-    fontSize: 11,
-  },
-  entryDish: {
-    ...TYPOGRAPHY.titleMedium,
-    fontSize: 18,
-    color: '#F5F5F0',
-  },
-  entryDate: {
-    ...TYPOGRAPHY.label,
-    color: '#777777',
-    fontSize: 10,
-  },
+  mCountry: { fontFamily: F.black, fontSize: 13, color: C.white },
+  mTitle: { fontFamily: F.display, fontSize: 21, color: C.ink, marginTop: 14 },
+  mBody: { fontFamily: F.bold, fontSize: 14.5, color: C.inkSoft, lineHeight: 20, marginTop: 4 },
+  mDyk: { marginTop: 12, borderRadius: R.m, borderWidth: 2, borderColor: C.ink, padding: 12, backgroundColor: tint(C.palm, 0.7) },
+  mDykLbl: { fontFamily: F.black, fontSize: 11, color: C.ink, letterSpacing: 0.8 },
+  mDykText: { fontFamily: F.heavy, fontSize: 14, color: C.ink, lineHeight: 19, marginTop: 3 },
 });

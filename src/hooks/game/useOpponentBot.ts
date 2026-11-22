@@ -42,8 +42,13 @@ export const useOpponentBot = ({
     setOpponentFill(0);
   };
 
+  const bumpOpponent = (amount: number) => {
+    setOpponentFill((prev) => Math.min(99, prev + amount));
+  };
+
   return {
     opponentFill,
     resetOpponent,
+    bumpOpponent,
   };
 };

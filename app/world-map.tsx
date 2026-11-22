@@ -1,406 +1,353 @@
-import React, { useState } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  ScrollView,
-  Pressable,
-  Modal,
-} from 'react-native';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { View, Text, StyleSheet, ScrollView, Pressable, useWindowDimensions, Animated } from 'react-native';
 import { useRouter } from 'expo-router';
-import { Book, Trophy, Star } from 'iconoir-react-native';
 import { SafeScreen } from '../src/components/layout/SafeScreen';
-import { CountryCard } from '../src/components/ui/CountryCard';
-import { Button } from '../src/components/ui/Button';
-import { ALL_COUNTRIES } from '../src/data/countries';
-import { Country, Dish } from '../src/types/Country';
+import { DottedPaper } from '../src/components/kit/Backdrops';
+import { Chunky, ChunkyButton, IconBubble } from '../src/components/kit/Chunky';
+import { Flag } from '../src/components/kit/Flag';
+import { WestAfricaMap } from '../src/components/map/WestAfricaMap';
+import { ALL_COUNTRIES, COUNTRIES_MAP } from '../src/data/countries';
 import { useUnlockedCountries } from '../src/hooks/storage/useUnlockedCountries';
 import { useBestScores } from '../src/hooks/storage/useBestScores';
 import { useCookbook } from '../src/hooks/storage/useCookbook';
-import { TYPOGRAPHY } from '../src/constants/typography';
-import { LAYOUT } from '../src/constants/layout';
-import { COLORS } from '../src/constants/colors';
+import { mealNow } from '../src/data/lore/mealtimes';
+import { rivalFor } from '../src/data/lore/rivals';
+import { C, F, R, tint } from '../src/theme';
+
+const STARS = (n: number) => '🌶️'.repeat(n);
 
 export default function WorldMapScreen() {
   const router = useRouter();
-  const { unlockedIds, isUnlocked } = useUnlockedCountries();
-  const { getBestScore } = useBestScores();
+  const { width } = useWindowDimensions();
+  const { isUnlocked } = useUnlockedCountries();
+  const { scores, getBestScore } = useBestScores();
   const { isRecipeCollected } = useCookbook();
 
-  const [selectedCountry, setSelectedCountry] = useState<Country | null>(null);
-
-  const handleSelectCountry = (country: Country) => {
-    setSelectedCountry(country);
+  const isConquered = (id: string) => scores.some((s) => s.countryId === id && s.won);
+  const next = ALL_COUNTRIES.find((c) => isUnlocked(c.id) && !isConquered(c.id));
+  const [selectedId, setSelectedIdRaw] = useState<string>(next?.id ?? 'nigeria');
+  const userPicked = useRef(false);
+  const setSelectedId = (id: string) => {
+    userPicked.current = true;
+    setSelectedIdRaw(id);
   };
+  // storage loads async: jump to the next battle once progress is known
+  useEffect(() => {
+    if (!userPicked.current && next) setSelectedIdRaw(next.id);
+  }, [next?.id]);
+  const [now, setNow] = useState(new Date());
+  const [radioIdx, setRadioIdx] = useState(0);
+  const radioFade = useRef(new Animated.Value(1)).current;
 
-  const handleStartDish = (dishIndex: number) => {
-    if (!selectedCountry) return;
-    const cid = selectedCountry.id;
-    setSelectedCountry(null);
-    router.push({
-      pathname: '/game',
-      params: { countryId: cid, dishIndex: dishIndex.toString() },
-    });
-  };
+  useEffect(() => {
+    const t = setInterval(() => setNow(new Date()), 30000);
+    return () => clearInterval(t);
+  }, []);
 
-  const unlockedCount = ALL_COUNTRIES.filter((c) => isUnlocked(c.id)).length;
+  const radio = useMemo(
+    () =>
+      ALL_COUNTRIES.flatMap((c) => c.dishes.map((d) => ({ id: c.id, name: c.name, text: d.cultureCard.didYouKnow }))).sort(
+        () => Math.random() - 0.5
+      ),
+    []
+  );
+  useEffect(() => {
+    const t = setInterval(() => {
+      Animated.timing(radioFade, { toValue: 0, duration: 200, useNativeDriver: true }).start(() => {
+        setRadioIdx((i) => (i + 1) % radio.length);
+        Animated.timing(radioFade, { toValue: 1, duration: 250, useNativeDriver: true }).start();
+      });
+    }, 6500);
+    return () => clearInterval(t);
+  }, [radio.length, radioFade]);
+
+  const country = COUNTRIES_MAP[selectedId];
+  const open = isUnlocked(selectedId);
+  const live = mealNow(selectedId, now);
+  const lagos = mealNow('nigeria', now);
+  const conqueredCount = ALL_COUNTRIES.filter((c) => isConquered(c.id)).length;
+  const mapW = Math.min(width, 520) - 24 - 5;
+  const rival = rivalFor(selectedId);
+  const idx = ALL_COUNTRIES.findIndex((c) => c.id === selectedId);
+  const prevName = idx > 0 ? ALL_COUNTRIES[idx - 1].name : '';
+
+  const play = (dishIndex: number) =>
+    router.push({ pathname: '/game', params: { countryId: selectedId, dishIndex: String(dishIndex) } });
 
   return (
-    <SafeScreen backgroundColor={COLORS.background}>
-      <View style={styles.header}>
-        <View style={styles.navRow}>
-          <Pressable
-            onPress={() => router.back()}
-            style={styles.backButton}
-            hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-          >
-            <Text style={styles.backText}>← HOME</Text>
-          </Pressable>
-
-          <View style={styles.trophyLinks}>
-            <Pressable
-              onPress={() => router.push('/cookbook')}
-              style={styles.iconButton}
-            >
-              <Book width={18} height={18} color="#F5D142" strokeWidth={2} />
-            </Pressable>
-            <Pressable
-              onPress={() => router.push('/leaderboard')}
-              style={styles.iconButton}
-            >
-              <Trophy width={18} height={18} color="#F5D142" strokeWidth={2} />
-            </Pressable>
+    <SafeScreen backgroundColor={C.cream}>
+      <DottedPaper />
+      <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
+        {/* header */}
+        <View style={styles.header}>
+          <IconBubble label="Home" onPress={() => router.replace('/')} size={42}>
+            <Text style={styles.icon}>←</Text>
+          </IconBubble>
+          <View style={{ flex: 1, alignItems: 'center' }}>
+            <Text style={styles.title}>Kitchen Map</Text>
+            <View style={styles.liveRow}>
+              <View style={styles.liveDot} />
+              <Text style={styles.liveText}>LIVE · Lagos {lagos.clock}</Text>
+            </View>
           </View>
+          <IconBubble label="Cookbook" onPress={() => router.push('/cookbook')} size={42}>
+            <Text style={styles.iconEmoji}>📖</Text>
+          </IconBubble>
+          <IconBubble label="Ranks" onPress={() => router.push('/leaderboard')} size={42} color={C.palm}>
+            <Text style={styles.iconEmoji}>🏆</Text>
+          </IconBubble>
         </View>
 
-        <Text style={styles.title}>WEST AFRICA ARENA</Text>
-        <Text style={styles.subtitle}>
-          32 Culinary Battles Across 16 Nations
-        </Text>
-
-        <View style={styles.progressContainer}>
-          <Text style={styles.progressText}>
-            CONQUERED: {unlockedCount} / {ALL_COUNTRIES.length} NATIONS
-          </Text>
-          <View style={styles.progressBarBg}>
-            <View
-              style={[
-                styles.progressBarFill,
-                { width: `${(unlockedCount / ALL_COUNTRIES.length) * 100}%` },
-              ]}
-            />
+        {/* progress */}
+        <Chunky color={C.paper} depth={4} radius={R.pill} innerStyle={styles.progress}>
+          <Text style={styles.progressLbl}>👑 {conqueredCount}/16</Text>
+          <View style={styles.track}>
+            <View style={[styles.trackFill, { width: `${(conqueredCount / 16) * 100}%` }]} />
+            {Array.from({ length: 15 }).map((_, i) => (
+              <View key={i} style={[styles.tick, { left: `${((i + 1) / 16) * 100}%` }]} />
+            ))}
           </View>
-        </View>
-      </View>
+          <Text style={styles.progressLbl}>THRONE</Text>
+        </Chunky>
 
-      {/* 2-Column Grid using ScrollView */}
-      <ScrollView
-        contentContainerStyle={styles.scrollContent}
-        showsVerticalScrollIndicator={false}
-      >
-        <View style={styles.grid}>
-          {ALL_COUNTRIES.map((country) => {
-            const unlocked = isUnlocked(country.id);
-            const bestScore = getBestScore(country.id);
+        {/* map */}
+        <Chunky color={C.ocean} depth={6} radius={R.l} style={{ marginTop: 14 }} innerStyle={{ overflow: 'hidden' }}>
+          <WestAfricaMap
+            width={mapW}
+            countries={ALL_COUNTRIES}
+            isUnlocked={isUnlocked}
+            isConquered={isConquered}
+            selectedId={selectedId}
+            nextId={next?.id}
+            night={lagos.isNight}
+            onSelect={setSelectedId}
+          />
+          <View style={styles.legend}>
+            <Text style={styles.legendText}>🍲 open · 🔒 locked · 🔴 next battle</Text>
+          </View>
+        </Chunky>
 
+        {/* country chips */}
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips} style={{ marginHorizontal: -12 }}>
+          {ALL_COUNTRIES.map((c) => {
+            const sel = c.id === selectedId;
             return (
-              <CountryCard
-                key={country.id}
-                country={country}
-                isUnlocked={unlocked}
-                bestScore={bestScore}
-                onPress={() => handleSelectCountry(country)}
-              />
+              <Pressable key={c.id} onPress={() => setSelectedId(c.id)}>
+                <Chunky
+                  color={sel ? C.palm : isUnlocked(c.id) ? C.paper : '#EADBBE'}
+                  depth={3}
+                  radius={R.pill}
+                  innerStyle={styles.chip}
+                >
+                  <Flag id={c.id} size={14} radius={3} />
+                  <Text style={[styles.chipText, !isUnlocked(c.id) && { color: C.muted }]}>{c.name}</Text>
+                  {isConquered(c.id) && <Text style={{ fontSize: 11 }}>👑</Text>}
+                </Chunky>
+              </Pressable>
             );
           })}
-        </View>
-      </ScrollView>
+        </ScrollView>
 
-      {/* Dish Selection Modal */}
-      {selectedCountry && (
-        <Modal
-          transparent
-          animationType="fade"
-          visible={true}
-          onRequestClose={() => setSelectedCountry(null)}
-        >
-          <Pressable
-            style={styles.modalBackdrop}
-            onPress={() => setSelectedCountry(null)}
-          >
-            <Pressable
-              style={[
-                styles.modalContent,
-                { borderColor: selectedCountry.palette.primary },
-              ]}
-              onPress={(e) => e.stopPropagation()}
-            >
-              <View style={styles.modalHeader}>
-                <Text style={styles.modalFlag}>{selectedCountry.flag}</Text>
-                <View style={styles.modalTitleBlock}>
-                  <Text
-                    style={[
-                      styles.modalCountryName,
-                      { color: selectedCountry.palette.primary },
-                    ]}
-                  >
-                    {selectedCountry.name}
-                  </Text>
-                  <Text style={styles.modalCapital}>
-                    Capital: {selectedCountry.capital} • Level {selectedCountry.difficulty}
-                  </Text>
-                </View>
-              </View>
+        {/* live now card */}
+        <Chunky color={live.isNight ? '#2C3566' : C.sky} depth={5} radius={R.l} innerStyle={styles.liveCard}>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.liveKicker}>
+              {live.emoji} RIGHT NOW IN {country.capital.toUpperCase()} · {live.clock}
+            </Text>
+            <Text style={styles.liveMeal}>{live.label}:</Text>
+            <Text style={styles.liveDish}>{live.dish}</Text>
+          </View>
+          <Text style={{ fontSize: 44 }}>{live.isNight ? '🌙' : '☀️'}</Text>
+        </Chunky>
 
-              <Text style={styles.modalInstruction}>
-                CHOOSE YOUR CULINARY CHALLENGE:
+        {/* country panel */}
+        <Chunky color={C.paper} depth={6} radius={R.xl} style={{ marginTop: 14 }} innerStyle={{ padding: 16 }}>
+          <View style={styles.cHead}>
+            <Flag id={country.id} size={34} radius={6} />
+            <View style={{ flex: 1 }}>
+              <Text style={styles.cName}>{country.name}</Text>
+              <Text style={styles.cMeta}>
+                Heat {STARS(country.difficulty)} · Best {getBestScore(country.id)}
               </Text>
+            </View>
+          </View>
 
-              <View style={styles.dishesList}>
-                {selectedCountry.dishes.map((dish: Dish, idx: number) => {
-                  const isDishMastered = isRecipeCollected(selectedCountry.id, dish.name);
-
+          {open ? (
+            <>
+              <View style={styles.rivalRow}>
+                <Text style={{ fontSize: 26 }}>{rival.emoji}</Text>
+                <Text style={styles.rivalText}>
+                  <Text style={{ fontFamily: F.black }}>{rival.name}</Text> is waiting: “{rival.taunt}”
+                </Text>
+              </View>
+              <View style={{ gap: 12, marginTop: 12 }}>
+                {country.dishes.map((d, i) => {
+                  const won = isRecipeCollected(country.id, d.name);
                   return (
-                    <Pressable
-                      key={dish.name}
-                      onPress={() => handleStartDish(idx)}
-                      style={[
-                        styles.dishCard,
-                        {
-                          borderColor:
-                            idx === 0
-                              ? selectedCountry.palette.primary
-                              : selectedCountry.palette.secondary,
-                        },
-                      ]}
-                    >
-                      <View style={styles.dishCardHeader}>
-                        <Text style={styles.dishCardEmoji}>
-                          {dish.cultureCard.emoji}
-                        </Text>
-                        <View style={styles.dishCardMeta}>
-                          <Text style={styles.dishLevelTag}>
-                            {idx === 0 ? 'DISH 1: NATIONAL STAPLE' : 'DISH 2: HERITAGE SPECIALTY'}
-                          </Text>
-                          <Text style={styles.dishCardTitle}>{dish.name}</Text>
-                          {dish.nativeName && (
-                            <Text style={styles.dishCardNative}>
-                              ({dish.nativeName})
-                            </Text>
-                          )}
-                        </View>
-                        {isDishMastered && (
-                          <View style={styles.masteredBadge}>
-                            <Star width={10} height={10} color="#FFFFFF" strokeWidth={2.5} />
-                            <Text style={styles.masteredText}>WON</Text>
+                    <Pressable key={d.name} onPress={() => play(i)}>
+                      {({ pressed }) => (
+                        <Chunky
+                          color={i === 0 ? tint(country.palette.primary, 0.82) : tint(C.jollof, 0.82)}
+                          depth={4}
+                          radius={R.l}
+                          pressed={pressed}
+                          innerStyle={styles.dish}
+                        >
+                          <View style={styles.dishEmoji}>
+                            <Text style={{ fontSize: 28 }}>{d.cultureCard.emoji}</Text>
                           </View>
-                        )}
-                      </View>
-                      <Text style={styles.dishCardFact} numberOfLines={2}>
-                        {dish.cultureCard.body}
-                      </Text>
+                          <View style={{ flex: 1 }}>
+                            <Text style={styles.dishTag}>{i === 0 ? 'NATIONAL STAPLE' : 'HERITAGE DISH'}</Text>
+                            <Text style={styles.dishName}>{d.name}</Text>
+                            <Text style={styles.dishFact} numberOfLines={2}>
+                              {d.cultureCard.body}
+                            </Text>
+                          </View>
+                          <View style={[styles.playBtn, won && { backgroundColor: C.palm }]}>
+                            <Text style={styles.playText}>{won ? '👑' : '▶'}</Text>
+                          </View>
+                        </Chunky>
+                      )}
                     </Pressable>
                   );
                 })}
               </View>
+            </>
+          ) : (
+            <View style={styles.locked}>
+              <Text style={{ fontSize: 40 }}>🔒</Text>
+              <Text style={styles.lockedText}>
+                Beat {prevName ? `the ${prevName} kitchen` : 'the previous kitchen'} to unlock {country.name}.
+              </Text>
+              <Text style={styles.lockedTease}>Coming up: {country.dishes.map((d) => d.name).join(' & ')}</Text>
+              {next && (
+                <ChunkyButton
+                  label={`GO TO ${next.name.toUpperCase()}`}
+                  color={C.jollof}
+                  size="sm"
+                  style={{ marginTop: 10 }}
+                  onPress={() => setSelectedId(next.id)}
+                />
+              )}
+            </View>
+          )}
+        </Chunky>
 
-              <Button
-                title="CANCEL"
-                variant="ghost"
-                color="#9B9B8F"
-                onPress={() => setSelectedCountry(null)}
-                style={styles.cancelBtn}
-              />
-            </Pressable>
-          </Pressable>
-        </Modal>
-      )}
+        {/* kitchen radio */}
+        <Chunky color={C.ink} depth={4} shadowColor={C.chiliDark} radius={R.l} style={{ marginTop: 14 }} innerStyle={styles.radio}>
+          <View style={styles.radioHead}>
+            <Text style={styles.radioTitle}>📻 KITCHEN RADIO</Text>
+            <View style={styles.onAir}>
+              <Text style={styles.onAirText}>ON AIR</Text>
+            </View>
+          </View>
+          <Animated.View style={{ opacity: radioFade, flexDirection: 'row', gap: 8, alignItems: 'flex-start' }}>
+            <View style={{ marginTop: 2 }}>
+              <Flag id={radio[radioIdx].id} size={14} radius={3} />
+            </View>
+            <Text style={styles.radioText}>{radio[radioIdx].text}</Text>
+          </Animated.View>
+        </Chunky>
+      </ScrollView>
     </SafeScreen>
   );
 }
 
 const styles = StyleSheet.create({
-  header: {
-    paddingHorizontal: LAYOUT.spacingL,
-    paddingTop: LAYOUT.spacingS,
-    paddingBottom: LAYOUT.spacingM,
-    borderBottomWidth: 1,
-    borderBottomColor: COLORS.border,
-  },
-  navRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: LAYOUT.spacingS,
-  },
-  backButton: {
-    paddingVertical: 4,
-  },
-  backText: {
-    ...TYPOGRAPHY.labelUpper,
-    color: '#9B9B8F',
-    fontSize: 12,
-  },
-  trophyLinks: {
-    flexDirection: 'row',
-    gap: 12,
-  },
-  iconButton: {
-    backgroundColor: 'rgba(255, 255, 255, 0.08)',
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  iconButtonText: {
-    fontSize: 18,
-  },
-  title: {
-    ...TYPOGRAPHY.titleMedium,
-    fontSize: 26,
-    color: '#F5F5F0',
-    letterSpacing: 0.5,
-  },
-  subtitle: {
-    ...TYPOGRAPHY.body,
-    fontSize: 13,
-    color: '#9B9B8F',
-    marginTop: 2,
-  },
-  progressContainer: {
-    marginTop: LAYOUT.spacingM,
-  },
-  progressText: {
-    ...TYPOGRAPHY.labelUpper,
-    color: '#F5D142',
-    fontSize: 10,
-    marginBottom: 6,
-  },
-  progressBarBg: {
-    height: 6,
-    backgroundColor: 'rgba(255, 255, 255, 0.1)',
-    borderRadius: 3,
+  scroll: { padding: 12, paddingBottom: 40, maxWidth: 520, width: '100%', alignSelf: 'center' },
+  header: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 12 },
+  icon: { fontFamily: F.black, fontSize: 20, color: C.ink },
+  iconEmoji: { fontSize: 18 },
+  title: { fontFamily: F.display, fontSize: 28, color: C.ink, lineHeight: 32 },
+  liveRow: { flexDirection: 'row', alignItems: 'center', gap: 5 },
+  liveDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: C.chili, borderWidth: 1.5, borderColor: C.ink },
+  liveText: { fontFamily: F.black, fontSize: 11, color: C.chiliDark, letterSpacing: 0.6 },
+  progress: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14, paddingVertical: 8 },
+  progressLbl: { fontFamily: F.display, fontSize: 14, color: C.ink },
+  track: {
+    flex: 1,
+    height: 14,
+    borderRadius: 7,
+    backgroundColor: C.creamDeep,
+    borderWidth: 2,
+    borderColor: C.ink,
     overflow: 'hidden',
   },
-  progressBarFill: {
-    height: '100%',
-    backgroundColor: '#008751',
-  },
-  scrollContent: {
-    paddingHorizontal: LAYOUT.spacingL,
-    paddingTop: LAYOUT.spacingM,
-    paddingBottom: LAYOUT.spacingXL,
-  },
-  grid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    justifyContent: 'space-between',
-  },
-  modalBackdrop: {
-    flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.82)',
-    justifyContent: 'center',
-    alignItems: 'center',
-    padding: LAYOUT.spacingL,
-  },
-  modalContent: {
-    width: '100%',
-    maxWidth: 420,
-    backgroundColor: COLORS.surfaceHigh,
-    borderRadius: LAYOUT.radiusLarge,
-    padding: LAYOUT.spacingL,
-    borderWidth: 2,
-    ...LAYOUT.shadowCard,
-  },
-  modalHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: LAYOUT.spacingM,
-  },
-  modalFlag: {
-    fontSize: 48,
-    marginRight: 12,
-  },
-  modalTitleBlock: {
-    flex: 1,
-  },
-  modalCountryName: {
-    ...TYPOGRAPHY.titleMedium,
-    fontSize: 22,
-  },
-  modalCapital: {
-    ...TYPOGRAPHY.label,
-    color: '#9B9B8F',
-    fontSize: 12,
-    marginTop: 2,
-  },
-  modalInstruction: {
-    ...TYPOGRAPHY.labelUpper,
-    color: '#F5D142',
-    fontSize: 11,
-    letterSpacing: 1,
-    marginBottom: LAYOUT.spacingS,
-  },
-  dishesList: {
-    gap: 12,
-    marginBottom: LAYOUT.spacingM,
-  },
-  dishCard: {
-    backgroundColor: COLORS.surface,
-    borderRadius: LAYOUT.radiusMed,
-    padding: LAYOUT.spacingM,
-    borderWidth: 1.5,
-  },
-  dishCardHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: 6,
-  },
-  dishCardEmoji: {
-    fontSize: 28,
-    marginRight: 10,
-  },
-  dishCardMeta: {
-    flex: 1,
-  },
-  dishLevelTag: {
-    ...TYPOGRAPHY.labelUpper,
-    color: '#F5D142',
-    fontSize: 9,
-  },
-  dishCardTitle: {
-    ...TYPOGRAPHY.titleMedium,
-    fontSize: 16,
-    color: '#FFFFFF',
-  },
-  dishCardNative: {
-    ...TYPOGRAPHY.dishNameSmall,
-    color: '#9B9B8F',
-    fontSize: 12,
-  },
-  masteredBadge: {
-    backgroundColor: '#008751',
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
+  trackFill: { height: '100%', backgroundColor: C.jollof },
+  tick: { position: 'absolute', top: 0, bottom: 0, width: 1.5, backgroundColor: 'rgba(42,26,16,0.25)' },
+  legend: {
+    position: 'absolute',
+    left: 8,
+    bottom: 6,
+    backgroundColor: 'rgba(255,251,243,0.92)',
+    borderRadius: 10,
     paddingHorizontal: 8,
     paddingVertical: 3,
-    borderRadius: LAYOUT.radiusPill,
+    borderWidth: 1.5,
+    borderColor: C.ink,
   },
-  masteredText: {
-    color: '#FFFFFF',
-    fontSize: 10,
-    fontWeight: '800',
+  legendText: { fontFamily: F.heavy, fontSize: 10, color: C.ink },
+  chips: { gap: 8, paddingHorizontal: 12, paddingVertical: 12 },
+  chip: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 10, paddingVertical: 6 },
+  chipText: { fontFamily: F.black, fontSize: 13, color: C.ink },
+  liveCard: { flexDirection: 'row', alignItems: 'center', padding: 14, gap: 10 },
+  liveKicker: { fontFamily: F.black, fontSize: 11, color: 'rgba(255,255,255,0.9)', letterSpacing: 0.6 },
+  liveMeal: { fontFamily: F.heavy, fontSize: 14, color: C.white, marginTop: 4 },
+  liveDish: {
+    fontFamily: F.display,
+    fontSize: 24,
+    color: C.white,
+    textShadowColor: C.ink,
+    textShadowOffset: { width: 0, height: 2 },
+    textShadowRadius: 0,
   },
-  dishCardFact: {
-    ...TYPOGRAPHY.body,
-    fontSize: 12,
-    color: '#9B9B8F',
-    lineHeight: 16,
+  cHead: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  cName: { fontFamily: F.display, fontSize: 30, color: C.ink, lineHeight: 34 },
+  cMeta: { fontFamily: F.heavy, fontSize: 12, color: C.inkSoft },
+  rivalRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginTop: 12,
+    backgroundColor: C.cream,
+    padding: 10,
+    borderRadius: R.m,
+    borderWidth: 2,
+    borderColor: C.line,
   },
-  cancelBtn: {
-    width: '100%',
-    marginTop: 4,
+  rivalText: { flex: 1, fontFamily: F.bold, fontSize: 13, color: C.inkSoft },
+  dish: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12 },
+  dishEmoji: {
+    width: 52,
+    height: 52,
+    borderRadius: 26,
+    backgroundColor: C.white,
+    borderWidth: 2.5,
+    borderColor: C.ink,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
+  dishTag: { fontFamily: F.black, fontSize: 10, color: C.inkSoft, letterSpacing: 0.8 },
+  dishName: { fontFamily: F.display, fontSize: 19, color: C.ink, lineHeight: 22 },
+  dishFact: { fontFamily: F.bold, fontSize: 12, color: C.inkSoft, lineHeight: 16, marginTop: 2 },
+  playBtn: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: C.leaf,
+    borderWidth: 2.5,
+    borderColor: C.ink,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  playText: { fontFamily: F.black, fontSize: 16, color: C.white },
+  locked: { alignItems: 'center', paddingVertical: 14, gap: 6 },
+  lockedText: { fontFamily: F.black, fontSize: 15, color: C.ink, textAlign: 'center' },
+  lockedTease: { fontFamily: F.bold, fontSize: 13, color: C.muted, textAlign: 'center' },
+  radio: { padding: 14, gap: 8 },
+  radioHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  radioTitle: { fontFamily: F.display, fontSize: 16, color: C.palm, letterSpacing: 0.5 },
+  onAir: { backgroundColor: C.chili, borderRadius: 6, paddingHorizontal: 6, paddingVertical: 2 },
+  onAirText: { fontFamily: F.black, fontSize: 10, color: C.white, letterSpacing: 1 },
+  radioText: { flex: 1, fontFamily: F.bold, fontSize: 14, color: C.cream, lineHeight: 20 },
 });

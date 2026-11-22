@@ -11,21 +11,21 @@ import Animated, {
   Easing,
 } from 'react-native-reanimated';
 import { Ingredient } from '../../types/Ingredient';
-import { TYPOGRAPHY } from '../../constants/typography';
-import { GAME_CONFIG } from '../../constants/gameConfig';
-import { ANIMATIONS } from '../../constants/animations';
+import { C, F } from '../../theme';
+
+export const TOKEN = 64;
 
 interface FallingIngredientProps {
   id: string;
   ingredient: Ingredient;
   isCorrect: boolean;
+  isGolden?: boolean;
   xNormalized: number;
   fallDuration: number;
-  screenHeight: number;
-  screenWidth: number;
-  primaryColor: string;
-  accentColor: string;
-  onTap: (id: string, isCorrect: boolean, x: number, y: number) => void;
+  fallDistance: number;
+  fieldWidth: number;
+  ringColor: string;
+  onTap: (id: string, ingredientId: string, isCorrect: boolean, isGolden?: boolean) => void;
   onMiss: (id: string) => void;
 }
 
@@ -33,116 +33,89 @@ const FallingIngredientComponent: React.FC<FallingIngredientProps> = ({
   id,
   ingredient,
   isCorrect,
+  isGolden,
   xNormalized,
   fallDuration,
-  screenHeight,
-  screenWidth,
-  primaryColor,
-  accentColor,
+  fallDistance,
+  fieldWidth,
+  ringColor,
   onTap,
   onMiss,
 }) => {
-  const translateY = useSharedValue(-60);
-  const scale = useSharedValue(0.6);
-  const wobbleRotation = useSharedValue(0);
+  const translateY = useSharedValue(-TOKEN - 10);
+  const scale = useSharedValue(0.4);
+  const rot = useSharedValue(0);
   const shakeX = useSharedValue(0);
-  const tapFlash = useSharedValue(0); // 0: normal, 1: correct, -1: wrong
-  const isTapped = useSharedValue(false);
+  const flash = useSharedValue(0);
+  const tapped = useSharedValue(false);
 
-  const startX = Math.max(10, Math.min(screenWidth - GAME_CONFIG.INGREDIENT_SIZE - 10, xNormalized * screenWidth));
-  const targetY = screenHeight - 150;
+  const startX = Math.max(8, Math.min(fieldWidth - TOKEN - 8, xNormalized * fieldWidth));
+  const spinDir = xNormalized > 0.5 ? -1 : 1;
 
   useEffect(() => {
-    // Mount spring scale
-    scale.value = withSpring(1.0, ANIMATIONS.springConfig);
-
-    // Subtle sinusoidal wobble while falling (max 2 deg)
-    wobbleRotation.value = withRepeat(
+    scale.value = withSpring(1, { damping: 9, stiffness: 180 });
+    rot.value = withRepeat(
       withSequence(
-        withTiming(2, { duration: 450, easing: Easing.inOut(Easing.quad) }),
-        withTiming(-2, { duration: 450, easing: Easing.inOut(Easing.quad) })
+        withTiming(8 * spinDir, { duration: 520, easing: Easing.inOut(Easing.quad) }),
+        withTiming(-8 * spinDir, { duration: 520, easing: Easing.inOut(Easing.quad) })
       ),
       -1,
       true
     );
-
-    // Continuous smooth Y fall without setState
     translateY.value = withTiming(
-      targetY,
-      {
-        duration: fallDuration,
-        easing: Easing.linear,
-      },
+      fallDistance,
+      { duration: isGolden ? fallDuration * 0.8 : fallDuration, easing: Easing.in(Easing.quad) },
       (finished) => {
-        if (finished && !isTapped.value) {
-          runOnJS(onMiss)(id);
-        }
+        if (finished && !tapped.value) runOnJS(onMiss)(id);
       }
     );
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const handlePress = () => {
-    if (isTapped.value) return;
-    isTapped.value = true;
-
+    if (tapped.value) return;
+    tapped.value = true;
     if (isCorrect) {
-      tapFlash.value = 1;
+      flash.value = 1;
       scale.value = withSequence(
-        withTiming(1.3, { duration: 120 }),
-        withTiming(0, { duration: 130 }, () => {
-          runOnJS(onTap)(id, isCorrect, startX, translateY.value);
-        })
+        withTiming(1.35, { duration: 90 }),
+        withTiming(0, { duration: 140 }, () => runOnJS(onTap)(id, ingredient.id, isCorrect, isGolden))
       );
     } else {
-      tapFlash.value = -1;
+      flash.value = -1;
       shakeX.value = withSequence(
-        withTiming(8, { duration: 60 }),
-        withTiming(-8, { duration: 60 }),
-        withTiming(4, { duration: 60 }),
-        withTiming(0, { duration: 120 }, () => {
-          runOnJS(onTap)(id, isCorrect, startX, translateY.value);
-        })
+        withTiming(10, { duration: 50 }),
+        withTiming(-10, { duration: 50 }),
+        withTiming(6, { duration: 50 }),
+        withTiming(0, { duration: 80 }, () => runOnJS(onTap)(id, ingredient.id, isCorrect, isGolden))
       );
     }
   };
 
-  const animatedStyle = useAnimatedStyle(() => {
-    let backgroundColor = 'rgba(255, 255, 255, 0.12)';
-    if (tapFlash.value === 1) {
-      backgroundColor = accentColor;
-    } else if (tapFlash.value === -1) {
-      backgroundColor = '#E74C3C';
-    } else {
-      backgroundColor = primaryColor ? `${primaryColor}33` : 'rgba(255, 255, 255, 0.15)';
-    }
-
-    return {
-      transform: [
-        { translateY: translateY.value },
-        { translateX: shakeX.value },
-        { scale: scale.value },
-        { rotate: `${wobbleRotation.value}deg` },
-      ],
-      backgroundColor,
-    };
-  });
+  const anim = useAnimatedStyle(() => ({
+    transform: [
+      { translateY: translateY.value },
+      { translateX: shakeX.value },
+      { scale: scale.value },
+      { rotate: `${rot.value}deg` },
+    ],
+  }));
+  const faceAnim = useAnimatedStyle(() => ({
+    backgroundColor: flash.value === 1 ? C.leaf : flash.value === -1 ? C.chili : isGolden ? C.palm : C.white,
+  }));
 
   return (
-    <Animated.View
-      style={[
-        styles.container,
-        { left: startX },
-        animatedStyle,
-      ]}
-    >
-      <Pressable
-        onPress={handlePress}
-        style={styles.pressable}
-        hitSlop={{ top: 15, bottom: 15, left: 15, right: 15 }}
-      >
-        <Text style={styles.emoji}>{ingredient.emoji}</Text>
-        <View style={styles.labelContainer}>
-          <Text style={styles.label} numberOfLines={1}>
+    <Animated.View style={[styles.wrap, { left: startX }, anim]}>
+      <Pressable onPress={handlePress} hitSlop={14} accessibilityLabel={ingredient.label}>
+        <View style={styles.shadow} />
+        <Animated.View style={[styles.face, { borderColor: C.ink }, faceAnim]}>
+          <View style={[styles.ring, { borderColor: isGolden ? C.palmDark : ringColor }]} />
+          <View style={styles.gloss} />
+          <Text style={styles.emoji}>{ingredient.emoji}</Text>
+          {isGolden && <Text style={styles.sparkle}>✨</Text>}
+        </Animated.View>
+        <View style={[styles.label, isGolden && { backgroundColor: C.palmDark }]}>
+          <Text style={styles.labelText} numberOfLines={1}>
             {ingredient.label}
           </Text>
         </View>
@@ -154,39 +127,53 @@ const FallingIngredientComponent: React.FC<FallingIngredientProps> = ({
 export const FallingIngredient = React.memo(FallingIngredientComponent);
 
 const styles = StyleSheet.create({
-  container: {
+  wrap: { position: 'absolute', top: 0, width: TOKEN, alignItems: 'center', zIndex: 50 },
+  shadow: {
     position: 'absolute',
-    width: GAME_CONFIG.INGREDIENT_SIZE,
-    height: GAME_CONFIG.INGREDIENT_SIZE,
-    borderRadius: GAME_CONFIG.INGREDIENT_SIZE / 2,
-    borderWidth: 1.5,
-    borderColor: 'rgba(255, 255, 255, 0.25)',
-    justifyContent: 'center',
+    top: 5,
+    width: TOKEN,
+    height: TOKEN,
+    borderRadius: TOKEN / 2,
+    backgroundColor: C.ink,
+  },
+  face: {
+    width: TOKEN,
+    height: TOKEN,
+    borderRadius: TOKEN / 2,
+    borderWidth: 3,
     alignItems: 'center',
-    zIndex: 50,
-  },
-  pressable: {
-    width: '100%',
-    height: '100%',
     justifyContent: 'center',
-    alignItems: 'center',
+    overflow: 'hidden',
   },
-  emoji: {
-    fontSize: 28,
-    textAlign: 'center',
-  },
-  labelContainer: {
+  ring: {
     position: 'absolute',
-    bottom: -16,
-    backgroundColor: 'rgba(0, 0, 0, 0.75)',
-    paddingHorizontal: 4,
-    paddingVertical: 1,
-    borderRadius: 4,
+    top: 3,
+    left: 3,
+    right: 3,
+    bottom: 3,
+    borderRadius: TOKEN,
+    borderWidth: 3,
+    opacity: 0.55,
   },
+  gloss: {
+    position: 'absolute',
+    top: 6,
+    left: 13,
+    width: 18,
+    height: 9,
+    borderRadius: 9,
+    backgroundColor: 'rgba(255,255,255,0.85)',
+    transform: [{ rotate: '-25deg' }],
+  },
+  emoji: { fontSize: 32, textAlign: 'center' },
+  sparkle: { position: 'absolute', top: 0, right: 2, fontSize: 14 },
   label: {
-    ...TYPOGRAPHY.label,
-    fontSize: 9,
-    color: '#F5F5F0',
-    textAlign: 'center',
+    marginTop: 4,
+    backgroundColor: C.ink,
+    borderRadius: 8,
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    maxWidth: 104,
   },
+  labelText: { fontFamily: F.heavy, fontSize: 10, color: C.white },
 });

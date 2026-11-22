@@ -1,42 +1,77 @@
-import React, { useState } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  ScrollView,
-} from 'react-native';
+import React, { useEffect, useRef } from 'react';
+import { View, Text, StyleSheet, ScrollView, Animated, Easing, useWindowDimensions } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Crown, Book, Check, Map } from 'iconoir-react-native';
 import { SafeScreen } from '../src/components/layout/SafeScreen';
-import { AnimatedBackground } from '../src/components/layout/AnimatedBackground';
-import { CultureCardView } from '../src/components/ui/CultureCardView';
-import { Button } from '../src/components/ui/Button';
-import { COUNTRIES_MAP } from '../src/data/countries';
+import { Sunburst } from '../src/components/kit/Backdrops';
+import { Chunky, ChunkyButton } from '../src/components/kit/Chunky';
+import { OutlineTitle } from '../src/components/kit/OutlineTitle';
+import { Flag } from '../src/components/kit/Flag';
+import { COUNTRIES_MAP, ALL_COUNTRIES } from '../src/data/countries';
+import { MASTER_INGREDIENTS } from '../src/data/ingredients/master-ingredients';
 import { useCookbook } from '../src/hooks/storage/useCookbook';
-import { TYPOGRAPHY } from '../src/constants/typography';
-import { LAYOUT } from '../src/constants/layout';
+import { C, F, R, tint } from '../src/theme';
 
-export default function CultureCardScreen() {
+const ing = (id: string) => MASTER_INGREDIENTS[id] ?? { id, emoji: '🍲', label: id };
+
+const Confetti: React.FC<{ colors: string[] }> = ({ colors }) => {
+  const { width, height } = useWindowDimensions();
+  const pieces = useRef(
+    Array.from({ length: 26 }).map((_, i) => ({
+      x: Math.random() * width,
+      delay: Math.random() * 1200,
+      dur: 2400 + Math.random() * 1800,
+      rot: Math.random() * 360,
+      color: colors[i % colors.length],
+      w: 8 + Math.random() * 6,
+      v: new Animated.Value(0),
+    }))
+  ).current;
+  useEffect(() => {
+    const anims = pieces.map((p) =>
+      Animated.loop(Animated.timing(p.v, { toValue: 1, duration: p.dur, delay: p.delay, easing: Easing.linear, useNativeDriver: true }))
+    );
+    anims.forEach((a) => a.start());
+    return () => anims.forEach((a) => a.stop());
+  }, [pieces]);
+  return (
+    <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+      {pieces.map((p, i) => (
+        <Animated.View
+          key={i}
+          style={{
+            position: 'absolute',
+            left: p.x,
+            top: -20,
+            width: p.w,
+            height: p.w * 1.6,
+            borderRadius: 2,
+            backgroundColor: p.color,
+            borderWidth: 1.5,
+            borderColor: C.ink,
+            transform: [
+              { translateY: p.v.interpolate({ inputRange: [0, 1], outputRange: [0, height + 40] }) },
+              { rotate: p.v.interpolate({ inputRange: [0, 1], outputRange: [`${p.rot}deg`, `${p.rot + 540}deg`] }) },
+            ],
+          }}
+        />
+      ))}
+    </View>
+  );
+};
+
+export default function VictoryScreen() {
   const router = useRouter();
-  const params = useLocalSearchParams<{
-    countryId: string;
-    dishIndex?: string;
-    score?: string;
-  }>();
-
-  const countryId = params.countryId || 'nigeria';
+  const params = useLocalSearchParams<{ countryId: string; dishIndex?: string; score?: string; combo?: string; facts?: string }>();
+  const country = COUNTRIES_MAP[params.countryId || 'nigeria'] || COUNTRIES_MAP.nigeria;
   const dishIndex = parseInt(params.dishIndex || '0', 10);
-  const score = params.score || '0';
-
-  const country = COUNTRIES_MAP[countryId] || COUNTRIES_MAP['nigeria'];
   const dish = country.dishes[dishIndex] || country.dishes[0];
+  const score = parseInt(params.score || '0', 10);
+  const combo = parseInt(params.combo || '0', 10);
+  const facts = parseInt(params.facts || '0', 10);
+  const stars = 1 + (combo >= 5 ? 1 : 0) + (facts >= 6 ? 1 : 0);
 
-  const { addRecipe, isRecipeCollected } = useCookbook();
-  const [saved, setSaved] = useState(false);
-
-  const isAlreadySaved = isRecipeCollected(country.id, dish.name) || saved;
-
-  const handleSaveToCookbook = () => {
+  const { addRecipe } = useCookbook();
+  useEffect(() => {
     addRecipe({
       countryId: country.id,
       countryName: country.name,
@@ -45,153 +80,174 @@ export default function CultureCardScreen() {
       card: dish.cultureCard,
       dateUnlocked: new Date().toLocaleDateString(),
     });
-    setSaved(true);
-  };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
-  const handleContinue = () => {
-    router.replace('/world-map');
-  };
+  const idx = ALL_COUNTRIES.findIndex((c) => c.id === country.id);
+  const next = ALL_COUNTRIES[idx + 1];
+
+  const pop = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    Animated.spring(pop, { toValue: 1, friction: 4, tension: 60, useNativeDriver: true }).start();
+  }, [pop]);
+
+  const { width } = useWindowDimensions();
+  const w = Math.min(width, 480);
 
   return (
     <SafeScreen backgroundColor={country.palette.primary}>
-      <AnimatedBackground
-        primaryColor={country.palette.primary}
-        secondaryColor={country.palette.secondary}
-      >
-        <ScrollView
-          contentContainerStyle={styles.scrollContent}
-          showsVerticalScrollIndicator={false}
-        >
-          {/* Victory Banner */}
-          <View style={styles.victoryBanner}>
-            <View style={styles.bannerRow}>
-              <Text style={styles.victoryLabel}>KITCHEN CONQUERED!</Text>
-              <View style={styles.crownWrapper}>
-                <Crown width={16} height={16} color="#F5D142" strokeWidth={2.5} />
-              </View>
+      <Sunburst color={country.palette.primary} cy={0.2} />
+      <Confetti colors={[C.palm, C.chili, C.white, country.palette.secondary, C.sky]} />
+      <ScrollView contentContainerStyle={[styles.wrap, { width: w }]} showsVerticalScrollIndicator={false}>
+        <OutlineTitle text="SERVED!" size={64} color={C.palm} width={w - 32} rotate={-4} />
+        <View style={styles.starsRow}>
+          {[0, 1, 2].map((i) => (
+            <Text key={i} style={[styles.star, i === 1 && { fontSize: 46, marginTop: -10 }, i >= stars && { opacity: 0.3 }]}>
+              ⭐
+            </Text>
+          ))}
+        </View>
+
+        <Animated.View style={[styles.plateWrap, { transform: [{ scale: pop }] }]}>
+          <View style={styles.plateShadow} />
+          <View style={styles.plate}>
+            <View style={styles.plateInner}>
+              <Text style={{ fontSize: 76 }}>{dish.cultureCard.emoji}</Text>
             </View>
-            <Text style={styles.scoreText}>SCORE: {score} PTS</Text>
+          </View>
+          <View style={styles.flagSticker}>
+            <Flag id={country.id} size={26} radius={5} />
+          </View>
+        </Animated.View>
+
+        <Text style={styles.dishName}>{dish.name}</Text>
+        {dish.nativeName ? <Text style={styles.native}>“{dish.nativeName}” · {country.name}</Text> : null}
+
+        <View style={styles.stats}>
+          {[
+            { n: score, l: 'SCORE', e: '⭐' },
+            { n: `x${combo}`, l: 'BEST COMBO', e: '🔥' },
+            { n: facts, l: 'FACTS', e: '🧠' },
+          ].map((s) => (
+            <Chunky key={s.l} color={C.paper} depth={4} radius={R.m} style={{ flex: 1 }} innerStyle={styles.stat}>
+              <Text style={{ fontSize: 16 }}>{s.e}</Text>
+              <Text style={styles.statNum}>{s.n}</Text>
+              <Text style={styles.statLbl}>{s.l}</Text>
+            </Chunky>
+          ))}
+        </View>
+
+        <Chunky color={C.paper} depth={6} radius={R.xl} style={{ marginTop: 16 }} innerStyle={{ padding: 16 }}>
+          <View style={styles.cardHead}>
+            <Text style={styles.kicker}>📖 ADDED TO YOUR COOKBOOK</Text>
+          </View>
+          <Text style={styles.cardTitle}>{dish.cultureCard.title}</Text>
+          <Text style={styles.body}>{dish.cultureCard.body}</Text>
+          <View style={[styles.dyk, { backgroundColor: tint(C.palm, 0.7) }]}>
+            <Text style={styles.dykLbl}>💡 DID YOU KNOW?</Text>
+            <Text style={styles.dykText}>{dish.cultureCard.didYouKnow}</Text>
           </View>
 
-          {/* Top Country Identity */}
-          <View style={styles.topSection}>
-            <Text style={styles.flagEmoji}>{country.flag}</Text>
-            <Text style={styles.countryTitle}>{country.name}</Text>
-            <Text style={styles.dishSubtitle}>{dish.name}</Text>
+          <Text style={styles.section}>WHAT GOES IN THE POT</Text>
+          <View style={styles.chips}>
+            {dish.correctIngredients.map((id) => (
+              <View key={id} style={[styles.chip, { backgroundColor: tint(C.leaf, 0.8) }]}>
+                <Text style={{ fontSize: 14 }}>{ing(id).emoji}</Text>
+                <Text style={styles.chipText}>{ing(id).label}</Text>
+              </View>
+            ))}
           </View>
+          <Text style={styles.section}>IMPOSTORS YOU DODGED</Text>
+          <View style={styles.chips}>
+            {dish.wrongIngredients.slice(0, 6).map((id) => (
+              <View key={id} style={[styles.chip, { backgroundColor: tint(C.chili, 0.82) }]}>
+                <Text style={{ fontSize: 14 }}>{ing(id).emoji}</Text>
+                <Text style={[styles.chipText, { textDecorationLine: 'line-through' }]}>{ing(id).label}</Text>
+              </View>
+            ))}
+          </View>
+        </Chunky>
 
-          {/* Rendered Culture Card */}
-          <View style={styles.cardWrapper}>
-            <CultureCardView
-              card={dish.cultureCard}
-              accentColor={country.palette.primary}
+        <View style={{ gap: 12, marginTop: 18 }}>
+          {next ? (
+            <ChunkyButton
+              label={`NEXT: ${next.name.toUpperCase()}`}
+              sublabel={`${next.name} kitchen unlocked`}
+              color={C.palm}
+              size="lg"
+              icon={<Flag id={next.id} size={20} />}
+              onPress={() => router.replace({ pathname: '/game', params: { countryId: next.id, dishIndex: '0' } })}
             />
-          </View>
-
-          {/* Action Buttons */}
-          <View style={styles.actions}>
-            <Button
-              title={isAlreadySaved ? 'SAVED TO COOKBOOK' : 'ADD TO COOKBOOK'}
-              icon={
-                isAlreadySaved ? (
-                  <Check width={18} height={18} color="#1A1A1A" strokeWidth={2.5} />
-                ) : (
-                  <Book width={18} height={18} color="#1A1A1A" strokeWidth={2} />
-                )
-              }
-              color="#F5D142"
-              textColor="#1A1A1A"
-              disabled={isAlreadySaved}
-              onPress={handleSaveToCookbook}
-              style={styles.actionButton}
-            />
-
-            <Button
-              title="CONTINUE CAMPAIGN"
-              icon={<Map width={18} height={18} color="#FFFFFF" strokeWidth={2} />}
-              variant="ghost"
-              color="#FFFFFF"
-              onPress={handleContinue}
-              style={styles.actionButton}
-            />
-          </View>
-        </ScrollView>
-      </AnimatedBackground>
+          ) : (
+            <ChunkyButton label="CLAIM THE THRONE 👑" color={C.palm} size="lg" onPress={() => router.replace('/leaderboard')} />
+          )}
+          <ChunkyButton label="BACK TO MAP" color={C.paper} icon={<Text style={{ fontSize: 16 }}>🗺️</Text>} onPress={() => router.replace('/world-map')} />
+        </View>
+      </ScrollView>
     </SafeScreen>
   );
 }
 
 const styles = StyleSheet.create({
-  scrollContent: {
-    paddingHorizontal: LAYOUT.spacingL,
-    paddingTop: LAYOUT.spacingM,
-    paddingBottom: LAYOUT.spacingXL,
+  wrap: { alignSelf: 'center', padding: 16, paddingBottom: 36, alignItems: 'stretch' },
+  starsRow: { flexDirection: 'row', justifyContent: 'center', gap: 6, marginTop: -2 },
+  star: { fontSize: 36 },
+  plateWrap: { alignSelf: 'center', marginTop: 10, width: 170, height: 170 },
+  plateShadow: { position: 'absolute', top: 8, left: 0, width: 170, height: 170, borderRadius: 85, backgroundColor: C.ink },
+  plate: {
+    width: 170,
+    height: 170,
+    borderRadius: 85,
+    backgroundColor: C.white,
+    borderWidth: 3,
+    borderColor: C.ink,
     alignItems: 'center',
+    justifyContent: 'center',
   },
-  victoryBanner: {
-    backgroundColor: 'rgba(0, 0, 0, 0.4)',
-    paddingHorizontal: LAYOUT.spacingL,
-    paddingVertical: LAYOUT.spacingS,
-    borderRadius: LAYOUT.radiusPill,
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.2)',
+  plateInner: {
+    width: 124,
+    height: 124,
+    borderRadius: 62,
+    backgroundColor: C.cream,
+    borderWidth: 2,
+    borderColor: C.line,
     alignItems: 'center',
-    marginBottom: LAYOUT.spacingM,
+    justifyContent: 'center',
   },
-  bannerRow: {
+  flagSticker: { position: 'absolute', right: 4, top: 8, transform: [{ rotate: '12deg' }] },
+  dishName: {
+    fontFamily: F.display,
+    fontSize: 32,
+    color: C.white,
+    textAlign: 'center',
+    marginTop: 14,
+    textShadowColor: C.ink,
+    textShadowOffset: { width: 0, height: 3 },
+    textShadowRadius: 0,
+  },
+  native: { fontFamily: F.black, fontSize: 14, color: 'rgba(255,255,255,0.92)', textAlign: 'center' },
+  stats: { flexDirection: 'row', gap: 10, marginTop: 16 },
+  stat: { alignItems: 'center', paddingVertical: 8 },
+  statNum: { fontFamily: F.display, fontSize: 22, color: C.ink },
+  statLbl: { fontFamily: F.black, fontSize: 9.5, color: C.muted, letterSpacing: 0.6 },
+  cardHead: { flexDirection: 'row' },
+  kicker: { fontFamily: F.black, fontSize: 11, color: C.leafDark, letterSpacing: 0.8 },
+  cardTitle: { fontFamily: F.display, fontSize: 24, color: C.ink, marginTop: 6 },
+  body: { fontFamily: F.bold, fontSize: 15, color: C.inkSoft, lineHeight: 21, marginTop: 4 },
+  dyk: { marginTop: 12, borderRadius: R.m, borderWidth: 2, borderColor: C.ink, padding: 12 },
+  dykLbl: { fontFamily: F.black, fontSize: 11, color: C.ink, letterSpacing: 0.8 },
+  dykText: { fontFamily: F.heavy, fontSize: 14, color: C.ink, lineHeight: 19, marginTop: 3 },
+  section: { fontFamily: F.black, fontSize: 11, color: C.muted, letterSpacing: 1, marginTop: 16, marginBottom: 8 },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
+  chip: {
     flexDirection: 'row',
     alignItems: 'center',
+    gap: 4,
+    borderRadius: R.pill,
+    borderWidth: 1.5,
+    borderColor: C.ink,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
   },
-  crownWrapper: {
-    marginLeft: 6,
-  },
-  victoryLabel: {
-    ...TYPOGRAPHY.labelUpper,
-    color: '#F5D142',
-    letterSpacing: 2,
-    fontSize: 12,
-  },
-  scoreText: {
-    ...TYPOGRAPHY.score,
-    color: '#FFFFFF',
-    fontSize: 14,
-    marginTop: 2,
-  },
-  topSection: {
-    alignItems: 'center',
-    marginBottom: LAYOUT.spacingL,
-  },
-  flagEmoji: {
-    fontSize: 72,
-    marginBottom: 4,
-  },
-  countryTitle: {
-    ...TYPOGRAPHY.titleLarge,
-    fontSize: 36,
-    color: '#FFFFFF',
-    textAlign: 'center',
-    letterSpacing: -0.5,
-    textShadowColor: 'rgba(0, 0, 0, 0.4)',
-    textShadowOffset: { width: 0, height: 2 },
-    textShadowRadius: 6,
-  },
-  dishSubtitle: {
-    ...TYPOGRAPHY.dishName,
-    fontSize: 18,
-    color: 'rgba(255, 255, 255, 0.9)',
-    marginTop: 2,
-  },
-  cardWrapper: {
-    width: '100%',
-    maxWidth: 420,
-    marginBottom: LAYOUT.spacingL,
-  },
-  actions: {
-    width: '100%',
-    maxWidth: 420,
-    gap: LAYOUT.spacingM,
-  },
-  actionButton: {
-    width: '100%',
-  },
+  chipText: { fontFamily: F.heavy, fontSize: 12, color: C.ink },
 });

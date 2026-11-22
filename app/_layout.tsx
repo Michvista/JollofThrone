@@ -14,7 +14,14 @@ import {
   PlayfairDisplay_700Bold_Italic,
   PlayfairDisplay_800ExtraBold,
 } from '@expo-google-fonts/playfair-display';
-import { COLORS } from '../src/constants/colors';
+import { LilitaOne_400Regular } from '@expo-google-fonts/lilita-one';
+import {
+  Nunito_600SemiBold,
+  Nunito_700Bold,
+  Nunito_800ExtraBold,
+  Nunito_900Black,
+} from '@expo-google-fonts/nunito';
+import { C } from '../src/theme';
 
 export default function RootLayout() {
   const [fontsLoaded] = useFonts({
@@ -24,23 +31,28 @@ export default function RootLayout() {
     PlayfairDisplay_700Bold,
     PlayfairDisplay_700Bold_Italic,
     PlayfairDisplay_800ExtraBold,
+    LilitaOne_400Regular,
+    Nunito_600SemiBold,
+    Nunito_700Bold,
+    Nunito_800ExtraBold,
+    Nunito_900Black,
   });
 
   if (!fontsLoaded) {
     return (
       <View style={styles.loadingContainer}>
-        <ActivityIndicator size="large" color="#F5D142" />
+        <ActivityIndicator size="large" color={C.jollof} />
       </View>
     );
   }
 
   return (
     <GestureHandlerRootView style={styles.root}>
-      <StatusBar style="light" />
+      <StatusBar style="dark" />
       <Stack
         screenOptions={{
           headerShown: false,
-          contentStyle: { backgroundColor: COLORS.background },
+          contentStyle: { backgroundColor: C.cream },
           animation: 'fade',
         }}
       >
@@ -58,11 +70,11 @@ export default function RootLayout() {
 const styles = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: COLORS.background,
+    backgroundColor: C.cream,
   },
   loadingContainer: {
     flex: 1,
-    backgroundColor: COLORS.background,
+    backgroundColor: C.cream,
     justifyContent: 'center',
     alignItems: 'center',
   },

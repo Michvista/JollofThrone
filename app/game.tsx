@@ -1,244 +1,227 @@
-import React, { useEffect, useState } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  Dimensions,
-  Pressable,
-} from 'react-native';
+import React, { useEffect, useRef, useState } from 'react';
+import { View, Text, StyleSheet, Animated, LayoutChangeEvent } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Xmark, FireFlame, Refresh, Map } from 'iconoir-react-native';
 import { SafeScreen } from '../src/components/layout/SafeScreen';
 import { COUNTRIES_MAP, ALL_COUNTRIES } from '../src/data/countries';
 import { MASTER_INGREDIENTS } from '../src/data/ingredients/master-ingredients';
 import { FallingIngredient } from '../src/components/game/FallingIngredient';
-import { CookingPot } from '../src/components/game/CookingPot';
-import { OpponentPot } from '../src/components/game/OpponentPot';
-import { ComboFlash } from '../src/components/game/ComboFlash';
-import { MissEffect } from '../src/components/game/MissEffect';
-import { GameTimer } from '../src/components/game/GameTimer';
-import { ScoreCounter } from '../src/components/game/ScoreCounter';
-import { DishBadge } from '../src/components/ui/DishBadge';
-import { Button } from '../src/components/ui/Button';
-import { patternSelector } from '../src/utils/ui/patternSelector';
 import { useGameLoop } from '../src/hooks/game/useGameLoop';
 import { useUnlockedCountries } from '../src/hooks/storage/useUnlockedCountries';
 import { useBestScores } from '../src/hooks/storage/useBestScores';
-import { TYPOGRAPHY } from '../src/constants/typography';
-import { LAYOUT } from '../src/constants/layout';
-import { COLORS } from '../src/constants/colors';
-
-const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
+import { Chunky, ChunkyButton, IconBubble } from '../src/components/kit/Chunky';
+import { Pot } from '../src/components/kit/Pot';
+import { Flag } from '../src/components/kit/Flag';
+import { Bunting, KitchenWall } from '../src/components/kit/Backdrops';
+import {
+  TimerPill,
+  ScorePill,
+  RecipeStrip,
+  FactToast,
+  BonusBanner,
+  ComboBadge,
+  RivalCard,
+  IntroCard,
+  TriviaCard,
+} from '../src/components/game/Hud';
+import { rivalFor } from '../src/data/lore/rivals';
+import { C, F, R, shade } from '../src/theme';
 
 export default function GameScreen() {
   const router = useRouter();
-  const params = useLocalSearchParams<{ countryId: string; dishIndex?: string }>();
+  const params = useLocalSearchParams<{ countryId: string; dishIndex?: string; autostart?: string }>();
   const countryId = params.countryId || 'nigeria';
   const dishIndex = parseInt(params.dishIndex || '0', 10);
-
-  const country = COUNTRIES_MAP[countryId] || COUNTRIES_MAP['nigeria'];
-  const PatternComponent = patternSelector.getPattern(country.id);
+  const country = COUNTRIES_MAP[countryId] || COUNTRIES_MAP.nigeria;
+  const rival = rivalFor(country.id);
 
   const { unlockCountry } = useUnlockedCountries();
   const { recordScore } = useBestScores();
+  const [field, setField] = useState({ w: 360, h: 420 });
+  const navigated = useRef(false);
 
-  const [hasProcessedWin, setHasProcessedWin] = useState(false);
-
-  const {
-    score,
-    combo,
-    playerFill,
-    opponentFill,
-    timeLeft,
-    status,
-    activeDish,
-    activeIngredients,
-    difficultyParams,
-    wrongEffectTrigger,
-    isHitWrong,
-    handleIngredientTap,
-    removeIngredient,
-    restartGame,
-  } = useGameLoop({
+  const g = useGameLoop({
     country,
     dishIndex,
     onGameEnd: (won, finalScore) => {
       recordScore({
         countryId: country.id,
-        dishName: activeDish.name,
+        dishName: (country.dishes[dishIndex] || country.dishes[0]).name,
         value: finalScore,
         date: new Date().toISOString(),
         won,
       });
-
       if (won) {
-        // Unlock next country in sequence
-        const currentIndex = ALL_COUNTRIES.findIndex((c) => c.id === country.id);
-        if (currentIndex !== -1 && currentIndex + 1 < ALL_COUNTRIES.length) {
-          unlockCountry(ALL_COUNTRIES[currentIndex + 1].id);
-        }
+        const idx = ALL_COUNTRIES.findIndex((c) => c.id === country.id);
+        if (idx !== -1 && idx + 1 < ALL_COUNTRIES.length) unlockCountry(ALL_COUNTRIES[idx + 1].id);
       }
     },
   });
 
-  // Once won, navigate to culture-card
   useEffect(() => {
-    if (status === 'won' && !hasProcessedWin) {
-      setHasProcessedWin(true);
-      const timer = setTimeout(() => {
+    if (params.autostart === '1' && g.status === 'intro') g.startGame();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    if (g.status === 'won' && !navigated.current) {
+      navigated.current = true;
+      const t = setTimeout(() => {
         router.replace({
           pathname: '/culture-card',
           params: {
             countryId: country.id,
-            dishIndex: dishIndex.toString(),
-            score: score.toString(),
+            dishIndex: String(dishIndex),
+            score: String(g.score),
+            combo: String(g.maxCombo),
+            facts: String(g.collected.length),
           },
         });
-      }, 1000);
-      return () => clearTimeout(timer);
+      }, 1600);
+      return () => clearTimeout(t);
     }
-  }, [status, hasProcessedWin, country.id, dishIndex, score, router]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [g.status]);
 
-  const handleRetry = () => {
-    setHasProcessedWin(false);
-    restartGame();
+  // impostor stamp
+  const stamp = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    if (!g.wrongEffectTrigger) return;
+    stamp.setValue(1.6);
+    Animated.sequence([
+      Animated.spring(stamp, { toValue: 1, friction: 4, useNativeDriver: true }),
+      Animated.delay(350),
+      Animated.timing(stamp, { toValue: 0, duration: 150, useNativeDriver: true }),
+    ]).start();
+  }, [g.wrongEffectTrigger, stamp]);
+
+  const onLayout = (e: LayoutChangeEvent) => {
+    const { width, height } = e.nativeEvent.layout;
+    setField({ w: width, h: height });
   };
 
-  const handleExit = () => {
-    router.replace('/world-map');
-  };
+  const exit = () => router.replace('/world-map');
+  const palette = [country.palette.primary, country.palette.secondary, C.paper, country.palette.potFill];
 
   return (
-    <SafeScreen backgroundColor="#0D0D0D">
-      {/* Country Background Textile Pattern at 15% opacity */}
-      <View style={styles.patternBackground}>
-        <PatternComponent opacity={0.15} />
+    <SafeScreen backgroundColor={C.cream}>
+      {/* HUD */}
+      <View style={styles.hud}>
+        <IconBubble label="Exit" size={40} onPress={exit}>
+          <Text style={styles.x}>✕</Text>
+        </IconBubble>
+        <Chunky color={country.palette.primary} depth={3} radius={R.pill} innerStyle={styles.countryChip}>
+          <Flag id={country.id} size={16} radius={3} />
+          <Text style={styles.countryText} numberOfLines={1}>
+            {country.name}
+          </Text>
+        </Chunky>
+        <View style={{ flex: 1 }} />
+        <TimerPill seconds={g.timeLeft} />
+        <ScorePill score={g.score} />
+      </View>
+      <View style={styles.recipeWrap}>
+        <RecipeStrip signature={g.signature} collected={g.collected} dish={g.activeDish} color={country.palette.primary} />
       </View>
 
-      {/* Top HUD */}
-      <View style={styles.hudContainer}>
-        <View style={styles.hudTopRow}>
-          <Pressable onPress={handleExit} style={styles.exitBtn}>
-            <View style={styles.exitRow}>
-              <Xmark width={13} height={13} color="#9B9B8F" strokeWidth={2.2} />
-              <Text style={styles.exitText}>EXIT</Text>
-            </View>
-          </Pressable>
-
-          <View style={styles.countryHeader}>
-            <Text style={styles.countryFlag}>{country.flag}</Text>
-            <Text style={[styles.countryName, { color: country.palette.secondary }]}>
-              {country.name.toUpperCase()}
-            </Text>
-          </View>
-
-          <GameTimer secondsRemaining={timeLeft} />
+      {/* Playfield */}
+      <View style={styles.field} onLayout={onLayout}>
+        <KitchenWall color={country.palette.primary} width={field.w} height={field.h} />
+        <View style={styles.bunting} pointerEvents="none">
+          <Bunting colors={palette} width={field.w} />
         </View>
 
-        {/* Dish Name Badge & Score */}
-        <View style={styles.hudBottomRow}>
-          <DishBadge
-            name={activeDish.name}
-            nativeName={activeDish.nativeName}
-            color={country.palette.secondary}
-          />
-          <ScoreCounter score={score} />
-        </View>
-      </View>
-
-      {/* Playfield Area for Falling Ingredients */}
-      <View style={styles.playfield}>
-        {/* Combo Overlay */}
-        <ComboFlash combo={combo} />
-
-        {/* Miss Red Flash Overlay */}
-        <MissEffect triggerKey={wrongEffectTrigger} />
-
-        {/* Active Falling Ingredients (Plain View with map, NOT FlatList as per Section 8) */}
-        {activeIngredients.map((item) => {
-          const ingredientData =
-            MASTER_INGREDIENTS[item.ingredientId] || {
-              id: item.ingredientId,
-              emoji: '🍲',
-              label: item.ingredientId,
-            };
-
+        {g.activeIngredients.map((item) => {
+          const data = MASTER_INGREDIENTS[item.ingredientId] || { id: item.ingredientId, emoji: '🍲', label: item.ingredientId };
           return (
             <FallingIngredient
               key={item.id}
               id={item.id}
-              ingredient={ingredientData}
+              ingredient={data}
               isCorrect={item.isCorrect}
+              isGolden={item.isGolden}
               xNormalized={item.x}
-              fallDuration={difficultyParams.fallDuration}
-              screenHeight={SCREEN_HEIGHT}
-              screenWidth={SCREEN_WIDTH}
-              primaryColor={country.palette.primary}
-              accentColor={country.palette.secondary}
-              onTap={(tappedId, isCorrect) => {
-                handleIngredientTap(tappedId, isCorrect);
-                removeIngredient(tappedId);
+              fallDuration={g.difficultyParams.fallDuration + 600}
+              fallDistance={field.h - 40}
+              fieldWidth={field.w}
+              ringColor={country.palette.primary}
+              onTap={(id, ingredientId, ok, golden) => {
+                g.handleIngredientTap(ingredientId, ok, golden);
+                g.removeIngredient(id);
               }}
-              onMiss={(missedId) => {
-                removeIngredient(missedId);
-              }}
+              onMiss={g.removeIngredient}
             />
           );
         })}
+
+        <FactToast factKey={g.factPop?.key} ingredientId={g.factPop?.ingredientId} />
+        <BonusBanner bannerKey={g.bonusBanner?.key} text={g.bonusBanner?.text} color={g.bonusBanner?.color} />
+
+        <Animated.View pointerEvents="none" style={[styles.stampWrap, { opacity: stamp, transform: [{ scale: stamp }, { rotate: '8deg' }] }]}>
+          <Chunky color={C.chili} depth={4} radius={R.s} innerStyle={{ paddingHorizontal: 14, paddingVertical: 6 }}>
+            <Text style={styles.stampText}>IMPOSTOR! −2%</Text>
+          </Chunky>
+        </Animated.View>
       </View>
 
-      {/* Cooking Duel Pots Section at Bottom */}
-      <View style={styles.potsSection}>
-        <CookingPot
-          fillPercentage={playerFill}
-          fillColor={country.palette.potFill}
-          isHitWrong={isHitWrong}
-        />
-
-        <View style={styles.vsBadge}>
-          <Text style={styles.vsText}>VS</Text>
-        </View>
-
-        <OpponentPot
-          fillPercentage={opponentFill}
-          countryName={country.name}
-        />
-      </View>
-
-      {/* Defeat Overlay Modal */}
-      {status === 'lost' && (
-        <View style={styles.gameOverOverlay}>
-          <View style={styles.gameOverCard}>
-            <View style={styles.gameOverIconWrapper}>
-              <FireFlame width={54} height={54} color="#E74C3C" strokeWidth={2} />
-            </View>
-            <Text style={styles.gameOverTitle}>POT BURNT!</Text>
-            <Text style={styles.gameOverSubtitle}>
-              The rival chef served their {activeDish.name} first!
-            </Text>
-            <View style={styles.statsRow}>
-              <Text style={styles.statLabel}>FINAL SCORE: </Text>
-              <Text style={styles.statValue}>{score}</Text>
-            </View>
-
-            <View style={styles.modalActions}>
-              <Button
-                title="TRY AGAIN"
-                icon={<Refresh width={18} height={18} color="#FFFFFF" strokeWidth={2.2} />}
-                color={country.palette.primary}
-                onPress={handleRetry}
-                style={styles.modalBtn}
-              />
-              <Button
-                title="BACK TO MAP"
-                icon={<Map width={18} height={18} color="#F5D142" strokeWidth={2.2} />}
-                variant="ghost"
-                color="#F5D142"
-                onPress={handleExit}
-                style={styles.modalBtn}
-              />
-            </View>
+      {/* Counter with pots */}
+      <View style={[styles.counter, { backgroundColor: '#B9774A' }]}>
+        <View style={styles.counterEdge} />
+        <View style={styles.plank} />
+        <View style={styles.counterRow}>
+          <View style={styles.side}>
+            <ComboBadge combo={g.combo} rush={g.rushActive} />
           </View>
+          <View style={styles.potWrap}>
+            <Pot size={156} fill={g.playerFill} color={country.palette.potFill} showPercent shake={g.isHitWrong} crown={g.status === 'won'} />
+            <Chunky color={C.leaf} depth={3} radius={R.pill} style={{ marginTop: -10 }} innerStyle={{ paddingHorizontal: 10, paddingVertical: 2 }}>
+              <Text style={styles.youText}>YOUR POT</Text>
+            </Chunky>
+          </View>
+          <View style={styles.side}>
+            <RivalCard fill={g.opponentFill} name={rival.name} emoji={rival.emoji} color={shade(country.palette.potFill, 0.1)} />
+          </View>
+        </View>
+      </View>
+
+      {g.status === 'intro' && (
+        <IntroCard country={country} dish={g.activeDish} signature={g.signature} rival={rival} onStart={g.startGame} />
+      )}
+      {g.status === 'quiz' && g.trivia && <TriviaCard q={g.trivia} onAnswer={g.answerTrivia} onDone={g.resumeFromTrivia} />}
+
+      {g.status === 'won' && (
+        <View style={styles.overlay} pointerEvents="none">
+          <Text style={styles.served}>SERVED!</Text>
+          <Text style={styles.servedSub}>{g.activeDish.name} is ready 👑</Text>
+        </View>
+      )}
+
+      {g.status === 'lost' && (
+        <View style={styles.overlay}>
+          <Chunky color={C.paper} depth={7} radius={R.xl} style={{ width: '100%', maxWidth: 360 }} innerStyle={{ padding: 20, alignItems: 'center' }}>
+            <Text style={{ fontSize: 56 }}>{rival.emoji}</Text>
+            <Text style={styles.lostTitle}>POT BURNT!</Text>
+            <Text style={styles.lostSub}>
+              {rival.name} served {g.activeDish.name} first.{'\n'}“{rival.taunt}”
+            </Text>
+            <View style={styles.lostStats}>
+              <View style={styles.stat}>
+                <Text style={styles.statNum}>{g.score}</Text>
+                <Text style={styles.statLbl}>SCORE</Text>
+              </View>
+              <View style={styles.stat}>
+                <Text style={styles.statNum}>{Math.round(g.playerFill)}%</Text>
+                <Text style={styles.statLbl}>YOUR POT</Text>
+              </View>
+              <View style={styles.stat}>
+                <Text style={styles.statNum}>{g.collected.length}</Text>
+                <Text style={styles.statLbl}>FACTS</Text>
+              </View>
+            </View>
+            <View style={{ width: '100%', gap: 12 }}>
+              <ChunkyButton label="REMATCH" icon={<Text style={{ fontSize: 18 }}>🔁</Text>} color={C.jollof} onPress={() => g.restartGame()} />
+              <ChunkyButton label="BACK TO MAP" icon={<Text style={{ fontSize: 18 }}>🗺️</Text>} color={C.paper} size="sm" onPress={exit} />
+            </View>
+          </Chunky>
         </View>
       )}
     </SafeScreen>
@@ -246,147 +229,63 @@ export default function GameScreen() {
 }
 
 const styles = StyleSheet.create({
-  patternBackground: {
-    ...StyleSheet.absoluteFill,
-    zIndex: 1,
-  },
-  hudContainer: {
-    zIndex: 10,
-    paddingHorizontal: LAYOUT.spacingL,
-    paddingTop: LAYOUT.spacingS,
-    paddingBottom: LAYOUT.spacingS,
-    borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255, 255, 255, 0.08)',
-    backgroundColor: 'rgba(13, 13, 13, 0.85)',
-  },
-  hudTopRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: LAYOUT.spacingXS,
-  },
-  exitBtn: {
-    paddingVertical: 6,
-    paddingHorizontal: 8,
-  },
-  exitRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-  },
-  exitText: {
-    ...TYPOGRAPHY.labelUpper,
-    color: '#9B9B8F',
-    fontSize: 11,
-  },
-  countryHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-  },
-  countryFlag: {
-    fontSize: 22,
-  },
-  countryName: {
-    ...TYPOGRAPHY.titleMedium,
-    fontSize: 16,
-    fontWeight: '800',
-    letterSpacing: 1,
-  },
-  hudBottomRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginTop: 2,
-  },
-  playfield: {
+  hud: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingTop: 6, paddingBottom: 6 },
+  x: { fontFamily: F.black, fontSize: 18, color: C.ink },
+  countryChip: { flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 10, paddingVertical: 5, maxWidth: 140 },
+  countryText: { fontFamily: F.display, fontSize: 15, color: C.white },
+  recipeWrap: { paddingHorizontal: 12, paddingBottom: 6, zIndex: 5 },
+  field: {
     flex: 1,
-    position: 'relative',
+    marginHorizontal: 12,
+    borderRadius: R.l,
+    borderWidth: 2.5,
+    borderColor: C.ink,
     overflow: 'hidden',
-    zIndex: 5,
   },
-  potsSection: {
-    flexDirection: 'row',
-    justifyContent: 'space-around',
-    alignItems: 'flex-end',
-    paddingVertical: LAYOUT.spacingM,
-    paddingHorizontal: LAYOUT.spacingM,
-    borderTopWidth: 1,
-    borderTopColor: 'rgba(255, 255, 255, 0.08)',
-    backgroundColor: 'rgba(13, 13, 13, 0.92)',
-    zIndex: 10,
-  },
-  vsBadge: {
-    backgroundColor: 'rgba(255, 255, 255, 0.1)',
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 8,
-    alignSelf: 'center',
-    marginBottom: 20,
-  },
-  vsText: {
-    ...TYPOGRAPHY.labelUpper,
-    color: '#F5D142',
-    fontSize: 12,
-    fontWeight: '900',
-  },
-  gameOverOverlay: {
-    ...StyleSheet.absoluteFill,
-    backgroundColor: 'rgba(0, 0, 0, 0.85)',
+  bunting: { position: 'absolute', top: -2, left: 0, right: 0 },
+  stampWrap: { position: 'absolute', top: '48%', alignSelf: 'center', zIndex: 95 },
+  stampText: { fontFamily: F.display, fontSize: 22, color: C.white },
+  counter: { marginTop: -6, borderTopWidth: 2.5, borderColor: C.ink, paddingBottom: 6 },
+  counterEdge: { height: 10, backgroundColor: '#D99A6C', borderBottomWidth: 2.5, borderColor: C.ink },
+  plank: { position: 'absolute', top: 52, left: 0, right: 0, height: 2, backgroundColor: 'rgba(42,26,16,0.25)' },
+  counterRow: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', paddingHorizontal: 10, marginTop: -46 },
+  side: { width: 104, alignItems: 'center', paddingBottom: 6 },
+  potWrap: { alignItems: 'center' },
+  youText: { fontFamily: F.display, fontSize: 12, color: C.white, letterSpacing: 0.5 },
+  overlay: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: 'rgba(42,26,16,0.55)',
+    alignItems: 'center',
     justifyContent: 'center',
+    padding: 20,
+    zIndex: 200,
+  },
+  served: {
+    fontFamily: F.display,
+    fontSize: 72,
+    color: C.palm,
+    transform: [{ rotate: '-6deg' }],
+    textShadowColor: C.ink,
+    textShadowOffset: { width: 0, height: 6 },
+    textShadowRadius: 0,
+  },
+  servedSub: { fontFamily: F.black, fontSize: 18, color: C.white, marginTop: 8 },
+  lostTitle: { fontFamily: F.display, fontSize: 40, color: C.chili, marginTop: 4 },
+  lostSub: { fontFamily: F.bold, fontSize: 14, color: C.inkSoft, textAlign: 'center', marginTop: 4, lineHeight: 20 },
+  lostStats: { flexDirection: 'row', gap: 8, marginVertical: 16 },
+  stat: {
+    flex: 1,
     alignItems: 'center',
-    zIndex: 100,
-    padding: LAYOUT.spacingL,
+    backgroundColor: C.cream,
+    borderRadius: R.m,
+    borderWidth: 2,
+    borderColor: C.line,
+    paddingVertical: 8,
   },
-  gameOverCard: {
-    backgroundColor: COLORS.surfaceHigh,
-    borderRadius: LAYOUT.radiusLarge,
-    padding: LAYOUT.spacingXL,
-    width: '100%',
-    maxWidth: 380,
-    alignItems: 'center',
-    borderWidth: 1.5,
-    borderColor: '#E74C3C',
-    ...LAYOUT.shadowCard,
-  },
-  gameOverIconWrapper: {
-    marginBottom: LAYOUT.spacingS,
-  },
-  gameOverTitle: {
-    ...TYPOGRAPHY.titleMedium,
-    color: '#E74C3C',
-    fontSize: 28,
-    fontWeight: '900',
-    letterSpacing: 1,
-  },
-  gameOverSubtitle: {
-    ...TYPOGRAPHY.body,
-    color: '#F5F5F0',
-    textAlign: 'center',
-    marginTop: LAYOUT.spacingS,
-    marginBottom: LAYOUT.spacingM,
-  },
-  statsRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginVertical: LAYOUT.spacingM,
-  },
-  statLabel: {
-    ...TYPOGRAPHY.labelUpper,
-    color: '#9B9B8F',
-    fontSize: 12,
-  },
-  statValue: {
-    ...TYPOGRAPHY.score,
-    color: '#F5D142',
-    fontSize: 22,
-  },
-  modalActions: {
-    width: '100%',
-    gap: LAYOUT.spacingM,
-    marginTop: LAYOUT.spacingM,
-  },
-  modalBtn: {
-    width: '100%',
-  },
+  statNum: { fontFamily: F.display, fontSize: 22, color: C.ink },
+  statLbl: { fontFamily: F.black, fontSize: 10, color: C.muted, letterSpacing: 0.8 },
 });
