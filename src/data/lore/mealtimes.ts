@@ -30,11 +30,11 @@ const MEALS: Record<string, Record<Meal, string>> = {
   'cape-verde': { breakfast: 'Cachupa refogada', lunch: 'Cachupa', dinner: 'Grilled fish', late: 'Pastel com diabo' },
 };
 
-const MEAL_META: Record<Meal, { label: string; emoji: string }> = {
-  breakfast: { label: 'Breakfast', emoji: '🌅' },
-  lunch: { label: 'Lunch', emoji: '☀️' },
-  dinner: { label: 'Dinner', emoji: '🌆' },
-  late: { label: 'Late night', emoji: '🌙' },
+const MEAL_META: Record<Meal, { label: string }> = {
+  breakfast: { label: 'Breakfast' },
+  lunch: { label: 'Lunch' },
+  dinner: { label: 'Dinner' },
+  late: { label: 'Late night' },
 };
 
 export const localTime = (countryId: string, now = new Date()) => {

@@ -48,7 +48,7 @@ export const useGameLoop = ({ country, dishIndex = 0, rivalName = 'Rival', onGam
   const [triviaDone, setTriviaDone] = useState(false);
   const [signatureDone, setSignatureDone] = useState(false);
   const [rushUntil, setRushUntil] = useState(0);
-  const [bonusBanner, setBonusBanner] = useState<{ key: number; text: string; color: string } | null>(null);
+  const [bonusBanner, setBonusBanner] = useState<{ key: number; text: string; color: string; icon: string } | null>(null);
   const [now, setNow] = useState(Date.now());
 
   const statusRef = useRef(status);
@@ -97,8 +97,8 @@ export const useGameLoop = ({ country, dishIndex = 0, rivalName = 'Rival', onGam
     [clearAllIngredients, soundEffects, haptics]
   );
 
-  function banner(text: string, color: string) {
-    setBonusBanner({ key: Date.now(), text, color });
+  function banner(text: string, color: string, icon: string) {
+    setBonusBanner({ key: Date.now(), text, color, icon });
   }
 
   const endGameRef = useRef(endGame);
@@ -110,7 +110,7 @@ export const useGameLoop = ({ country, dishIndex = 0, rivalName = 'Rival', onGam
     playerFillRef: fillRef,
     timeLeftRef: timeRef,
     onOpponentFilled: () => endGameRef.current(false),
-    onRush: () => banner(`🔥 ${rivalName} is stirring like crazy!`, '#E5432D'),
+    onRush: () => banner(`${rivalName} is stirring like crazy!`, '#E5432D', 'flame'),
   });
   const oppRef = useRef(opponentFill);
   oppRef.current = opponentFill;
@@ -144,7 +144,7 @@ export const useGameLoop = ({ country, dishIndex = 0, rivalName = 'Rival', onGam
         live.current.rushUntil = Date.now() + RUSH_MS;
         setScore((s) => s + 50);
         addFill(3);
-        banner('🌶️ SPICE RUSH! x1.5', '#FFC23D');
+        banner('SPICE RUSH! x1.5', '#FFC23D', 'golden-pepper');
         sfx.playCombo();
         hx.triggerCombo();
         return;
@@ -173,7 +173,7 @@ export const useGameLoop = ({ country, dishIndex = 0, rivalName = 'Rival', onGam
               setSignatureDone(true);
               setScore((s) => s + 100);
               addFill(10);
-              banner('📜 SIGNATURE RECIPE! +10%', '#22A06B');
+              banner('SIGNATURE RECIPE! +10%', '#22A06B', 'scroll');
             }
             return next;
           });

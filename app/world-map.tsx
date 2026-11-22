@@ -13,8 +13,10 @@ import { useCookbook } from '../src/hooks/storage/useCookbook';
 import { mealNow } from '../src/data/lore/mealtimes';
 import { rivalFor } from '../src/data/lore/rivals';
 import { C, F, R, tint } from '../src/theme';
+import { FoodIcon } from '../src/components/art/FoodIcon';
+import { UiIcon, ChefAvatar } from '../src/components/art/UiIcon';
+import { FinishedDish } from '../src/components/kit/FinishedDish';
 
-const STARS = (n: number) => '🌶️'.repeat(n);
 
 export default function WorldMapScreen() {
   const router = useRouter();
@@ -91,16 +93,17 @@ export default function WorldMapScreen() {
             </View>
           </View>
           <IconBubble label="Cookbook" onPress={() => router.push('/cookbook')} size={42}>
-            <Text style={styles.iconEmoji}>📖</Text>
+            <UiIcon name="book" size={22} />
           </IconBubble>
           <IconBubble label="Ranks" onPress={() => router.push('/leaderboard')} size={42} color={C.palm}>
-            <Text style={styles.iconEmoji}>🏆</Text>
+            <UiIcon name="trophy" size={22} />
           </IconBubble>
         </View>
 
         {/* progress */}
         <Chunky color={C.paper} depth={4} radius={R.pill} innerStyle={styles.progress}>
-          <Text style={styles.progressLbl}>👑 {conqueredCount}/16</Text>
+          <UiIcon name="crown" size={20} />
+          <Text style={styles.progressLbl}>{conqueredCount}/16</Text>
           <View style={styles.track}>
             <View style={[styles.trackFill, { width: `${(conqueredCount / 16) * 100}%` }]} />
             {Array.from({ length: 15 }).map((_, i) => (
@@ -123,7 +126,14 @@ export default function WorldMapScreen() {
             onSelect={setSelectedId}
           />
           <View style={styles.legend}>
-            <Text style={styles.legendText}>🍲 open · 🔒 locked · 🔴 next battle</Text>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+              <UiIcon name="pot" size={12} />
+              <Text style={styles.legendText}>open</Text>
+              <UiIcon name="lock" size={12} />
+              <Text style={styles.legendText}>locked</Text>
+              <View style={styles.legendDot} />
+              <Text style={styles.legendText}>next battle</Text>
+            </View>
           </View>
         </Chunky>
 
@@ -141,7 +151,7 @@ export default function WorldMapScreen() {
                 >
                   <Flag id={c.id} size={14} radius={3} />
                   <Text style={[styles.chipText, !isUnlocked(c.id) && { color: C.muted }]}>{c.name}</Text>
-                  {isConquered(c.id) && <Text style={{ fontSize: 11 }}>👑</Text>}
+                  {isConquered(c.id) && <UiIcon name="crown" size={14} />}
                 </Chunky>
               </Pressable>
             );
@@ -152,12 +162,12 @@ export default function WorldMapScreen() {
         <Chunky color={live.isNight ? '#2C3566' : C.sky} depth={5} radius={R.l} innerStyle={styles.liveCard}>
           <View style={{ flex: 1 }}>
             <Text style={styles.liveKicker}>
-              {live.emoji} RIGHT NOW IN {country.capital.toUpperCase()} · {live.clock}
+              RIGHT NOW IN {country.capital.toUpperCase()} · {live.clock}
             </Text>
             <Text style={styles.liveMeal}>{live.label}:</Text>
             <Text style={styles.liveDish}>{live.dish}</Text>
           </View>
-          <Text style={{ fontSize: 44 }}>{live.isNight ? '🌙' : '☀️'}</Text>
+          <UiIcon name={live.isNight ? 'moon' : live.meal === 'breakfast' ? 'sunrise' : 'sun'} size={60} />
         </Chunky>
 
         {/* country panel */}
@@ -166,16 +176,22 @@ export default function WorldMapScreen() {
             <Flag id={country.id} size={34} radius={6} />
             <View style={{ flex: 1 }}>
               <Text style={styles.cName}>{country.name}</Text>
-              <Text style={styles.cMeta}>
-                Heat {STARS(country.difficulty)} · Best {getBestScore(country.id)}
-              </Text>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2 }}>
+                <Text style={styles.cMeta}>Heat </Text>
+                {[1, 2, 3, 4, 5].map((n) => (
+                  <View key={n} style={n > country.difficulty && { opacity: 0.22 }}>
+                    <UiIcon name="flame" size={15} color={C.chili} />
+                  </View>
+                ))}
+                <Text style={styles.cMeta}>  ·  Best {getBestScore(country.id)}</Text>
+              </View>
             </View>
           </View>
 
           {open ? (
             <>
               <View style={styles.rivalRow}>
-                <Text style={{ fontSize: 26 }}>{rival.emoji}</Text>
+                <ChefAvatar look={rival.look} size={44} />
                 <Text style={styles.rivalText}>
                   <Text style={{ fontFamily: F.black }}>{rival.name}</Text> is waiting: “{rival.taunt}”
                 </Text>
@@ -194,7 +210,7 @@ export default function WorldMapScreen() {
                           innerStyle={styles.dish}
                         >
                           <View style={styles.dishEmoji}>
-                            <Text style={{ fontSize: 28 }}>{d.cultureCard.emoji}</Text>
+                            <FinishedDish dish={d} color={country.palette.potFill} size={58} still />
                           </View>
                           <View style={{ flex: 1 }}>
                             <Text style={styles.dishTag}>{i === 0 ? 'NATIONAL STAPLE' : 'HERITAGE DISH'}</Text>
@@ -204,7 +220,7 @@ export default function WorldMapScreen() {
                             </Text>
                           </View>
                           <View style={[styles.playBtn, won && { backgroundColor: C.palm }]}>
-                            <Text style={styles.playText}>{won ? '👑' : '▶'}</Text>
+                            {won ? <UiIcon name="crown" size={22} /> : <UiIcon name="play" size={18} />}
                           </View>
                         </Chunky>
                       )}
@@ -215,7 +231,7 @@ export default function WorldMapScreen() {
             </>
           ) : (
             <View style={styles.locked}>
-              <Text style={{ fontSize: 40 }}>🔒</Text>
+              <UiIcon name="lock" size={54} />
               <Text style={styles.lockedText}>
                 Beat {prevName ? `the ${prevName} kitchen` : 'the previous kitchen'} to unlock {country.name}.
               </Text>
@@ -236,7 +252,10 @@ export default function WorldMapScreen() {
         {/* kitchen radio */}
         <Chunky color={C.ink} depth={4} shadowColor={C.chiliDark} radius={R.l} style={{ marginTop: 14 }} innerStyle={styles.radio}>
           <View style={styles.radioHead}>
-            <Text style={styles.radioTitle}>📻 KITCHEN RADIO</Text>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+              <UiIcon name="radio" size={22} />
+              <Text style={styles.radioTitle}>KITCHEN RADIO</Text>
+            </View>
             <View style={styles.onAir}>
               <Text style={styles.onAirText}>ON AIR</Text>
             </View>
@@ -286,7 +305,8 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     borderColor: C.ink,
   },
-  legendText: { fontFamily: F.heavy, fontSize: 10, color: C.ink },
+  legendText: { fontFamily: F.heavy, fontSize: 10, color: C.ink, marginRight: 4 },
+  legendDot: { width: 9, height: 9, borderRadius: 5, backgroundColor: C.chili, borderWidth: 1.5, borderColor: C.ink },
   chips: { gap: 8, paddingHorizontal: 12, paddingVertical: 12 },
   chip: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 10, paddingVertical: 6 },
   chipText: { fontFamily: F.black, fontSize: 13, color: C.ink },
@@ -317,16 +337,7 @@ const styles = StyleSheet.create({
   },
   rivalText: { flex: 1, fontFamily: F.bold, fontSize: 13, color: C.inkSoft },
   dish: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12 },
-  dishEmoji: {
-    width: 52,
-    height: 52,
-    borderRadius: 26,
-    backgroundColor: C.white,
-    borderWidth: 2.5,
-    borderColor: C.ink,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
+  dishEmoji: { width: 60, alignItems: 'center', justifyContent: 'center' },
   dishTag: { fontFamily: F.black, fontSize: 10, color: C.inkSoft, letterSpacing: 0.8 },
   dishName: { fontFamily: F.display, fontSize: 19, color: C.ink, lineHeight: 22 },
   dishFact: { fontFamily: F.bold, fontSize: 12, color: C.inkSoft, lineHeight: 16, marginTop: 2 },

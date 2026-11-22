@@ -12,6 +12,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { Ingredient } from '../../types/Ingredient';
 import { C, F } from '../../theme';
+import { FoodIcon } from '../art/FoodIcon';
 
 export const TOKEN = 64;
 
@@ -111,8 +112,7 @@ const FallingIngredientComponent: React.FC<FallingIngredientProps> = ({
         <Animated.View style={[styles.face, { borderColor: C.ink }, faceAnim]}>
           <View style={[styles.ring, { borderColor: isGolden ? C.palmDark : ringColor }]} />
           <View style={styles.gloss} />
-          <Text style={styles.emoji}>{ingredient.emoji}</Text>
-          {isGolden && <Text style={styles.sparkle}>✨</Text>}
+          <FoodIcon id={ingredient.id} size={46} />
         </Animated.View>
         <View style={[styles.label, isGolden && { backgroundColor: C.palmDark }]}>
           <Text style={styles.labelText} numberOfLines={1}>

@@ -8,15 +8,18 @@ import { MASTER_INGREDIENTS } from '../../data/ingredients/master-ingredients';
 import { factFor } from '../../data/lore/ingredientFacts';
 import { TriviaQuestion } from '../../data/lore/trivia';
 import { Country, Dish } from '../../types/Country';
+import { FoodIcon } from '../art/FoodIcon';
+import { UiIcon, ChefAvatar, ChefLook } from '../art/UiIcon';
+import { FinishedDish } from '../kit/FinishedDish';
 
-const ing = (id: string) => MASTER_INGREDIENTS[id] ?? { id, emoji: '🍲', label: id };
+const ing = (id: string) => MASTER_INGREDIENTS[id] ?? { id, emoji: '', label: id };
 
 /* ---------- Timer + score ---------- */
 export const TimerPill: React.FC<{ seconds: number }> = ({ seconds }) => {
   const urgent = seconds <= 10;
   return (
     <Chunky color={urgent ? C.chili : C.paper} depth={3} radius={R.pill} innerStyle={styles.pill}>
-      <Text style={styles.pillIcon}>⏱️</Text>
+      <UiIcon name="timer" size={20} />
       <Text style={[styles.pillNum, urgent && { color: C.white }]}>
         {Math.floor(Math.max(0, seconds) / 60)}:{String(Math.max(0, seconds) % 60).padStart(2, '0')}
       </Text>
@@ -33,7 +36,7 @@ export const ScorePill: React.FC<{ score: number }> = ({ score }) => {
   return (
     <Animated.View style={{ transform: [{ scale: bump }] }}>
       <Chunky color={C.palm} depth={3} radius={R.pill} innerStyle={styles.pill}>
-        <Text style={styles.pillIcon}>⭐</Text>
+        <UiIcon name="star" size={20} />
         <Text style={styles.pillNum}>{score}</Text>
       </Chunky>
     </Animated.View>
@@ -51,9 +54,12 @@ export const RecipeStrip: React.FC<{ signature: string[]; collected: string[]; d
   return (
     <Chunky color={C.paper} depth={4} radius={R.m} innerStyle={styles.recipe}>
       <View style={styles.recipeHead}>
-        <Text style={styles.recipeTitle} numberOfLines={1}>
-          📜 {dish.name}
-        </Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5, flex: 1 }}>
+          <UiIcon name="scroll" size={16} />
+          <Text style={styles.recipeTitle} numberOfLines={1}>
+            {dish.name}
+          </Text>
+        </View>
         <Text style={[styles.recipeCount, { color: shade(color, 0.1) }]}>
           {got}/{signature.length}
         </Text>
@@ -63,10 +69,12 @@ export const RecipeStrip: React.FC<{ signature: string[]; collected: string[]; d
           const done = collected.includes(id);
           return (
             <View key={id} style={[styles.slot, done ? { backgroundColor: tint(color, 0.75), borderColor: C.ink } : null]}>
-              <Text style={[styles.slotEmoji, !done && { opacity: 0.28 }]}>{ing(id).emoji}</Text>
+              <View style={!done && { opacity: 0.3 }}>
+                <FoodIcon id={id} size={32} />
+              </View>
               {done && (
                 <View style={styles.tick}>
-                  <Text style={styles.tickText}>✓</Text>
+                  <UiIcon name="check" size={10} />
                 </View>
               )}
             </View>
@@ -99,7 +107,7 @@ export const FactToast: React.FC<{ factKey?: number; ingredientId?: string }> = 
     <Animated.View pointerEvents="none" style={[styles.toastWrap, { transform: [{ translateY: y }] }]}>
       <Chunky color={C.paper} depth={4} radius={R.m} innerStyle={styles.toast}>
         <View style={styles.toastEmoji}>
-          <Text style={{ fontSize: 26 }}>{i.emoji}</Text>
+          <FoodIcon id={i.id} size={38} />
         </View>
         <View style={{ flex: 1 }}>
           <Text style={styles.toastKicker}>FACT UNLOCKED · {i.label.toUpperCase()}</Text>
@@ -111,7 +119,7 @@ export const FactToast: React.FC<{ factKey?: number; ingredientId?: string }> = 
 };
 
 /* ---------- Banner (spice rush / signature) ---------- */
-export const BonusBanner: React.FC<{ bannerKey?: number; text?: string; color?: string }> = ({ bannerKey, text, color }) => {
+export const BonusBanner: React.FC<{ bannerKey?: number; text?: string; color?: string; icon?: string }> = ({ bannerKey, text, color, icon }) => {
   const s = useRef(new Animated.Value(0)).current;
   useEffect(() => {
     if (!bannerKey) return;
@@ -126,7 +134,10 @@ export const BonusBanner: React.FC<{ bannerKey?: number; text?: string; color?: 
   return (
     <Animated.View pointerEvents="none" style={[styles.bannerWrap, { opacity: s, transform: [{ scale: s }, { rotate: '-4deg' }] }]}>
       <Chunky color={color} depth={5} radius={R.m} innerStyle={{ paddingHorizontal: 18, paddingVertical: 10 }}>
-        <Text style={styles.bannerText}>{text}</Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+          {icon === 'golden-pepper' ? <FoodIcon id="golden-pepper" size={30} /> : icon ? <UiIcon name={icon} size={28} /> : null}
+          <Text style={[styles.bannerText, color === '#E5432D' || color === '#22A06B' ? { color: C.white } : null]}>{text}</Text>
+        </View>
       </Chunky>
     </Animated.View>
   );
@@ -151,7 +162,10 @@ export const ComboBadge: React.FC<{ combo: number; rush: boolean }> = ({ combo, 
       </Animated.View>
       {rush && (
         <Chunky color={C.palm} depth={3} radius={R.pill} innerStyle={{ paddingHorizontal: 8, paddingVertical: 2 }}>
-          <Text style={styles.rushText}>🌶️ x1.5</Text>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2 }}>
+            <FoodIcon id="golden-pepper" size={16} />
+            <Text style={styles.rushText}>x1.5</Text>
+          </View>
         </Chunky>
       )}
     </View>
@@ -159,24 +173,30 @@ export const ComboBadge: React.FC<{ combo: number; rush: boolean }> = ({ combo, 
 };
 
 /* ---------- Rival ---------- */
-export const RivalCard: React.FC<{ fill: number; name: string; emoji: string; color: string; rushing?: boolean }> = ({
+export const RivalCard: React.FC<{ fill: number; name: string; look: ChefLook; color: string; rushing?: boolean }> = ({
   fill,
   name,
-  emoji,
+  look,
   color,
   rushing,
 }) => (
   <View style={{ alignItems: 'center', width: 104 }}>
     {rushing && (
       <View style={styles.rushTag}>
-        <Text style={styles.rushTagText}>🔥 FRENZY</Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2 }}>
+          <UiIcon name="flame" size={11} color={C.palm} />
+          <Text style={styles.rushTagText}>FRENZY</Text>
+        </View>
       </View>
     )}
     <Pot size={84} fill={fill} color={color} fire steam={!!rushing} shake={rushing} metal="enamel" enamelColor={rushing ? C.chili : C.sky} />
     <Chunky color={C.paper} depth={3} radius={R.s} style={{ marginTop: -4 }} innerStyle={styles.rival}>
-      <Text style={styles.rivalName} numberOfLines={1}>
-        {emoji} {name}
-      </Text>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3 }}>
+        <ChefAvatar look={look} size={18} />
+        <Text style={styles.rivalName} numberOfLines={1}>
+          {name}
+        </Text>
+      </View>
       <View style={styles.bar}>
         <View style={[styles.barFill, { width: `${Math.round(fill)}%`, backgroundColor: C.chili }]} />
       </View>
@@ -190,7 +210,7 @@ export const IntroCard: React.FC<{
   country: Country;
   dish: Dish;
   signature: string[];
-  rival: { name: string; emoji: string; taunt: string };
+  rival: { name: string; look: ChefLook; taunt: string };
   onStart: () => void;
 }> = ({ country, dish, signature, rival, onStart }) => {
   const [count, setCount] = useState<number | null>(null);
@@ -233,7 +253,7 @@ export const IntroCard: React.FC<{
           <View style={styles.ticketIngs}>
             {signature.map((id) => (
               <View key={id} style={styles.ticketIng}>
-                <Text style={{ fontSize: 22 }}>{ing(id).emoji}</Text>
+                <FoodIcon id={id} size={28} />
                 <Text style={styles.ticketIngText} numberOfLines={2}>
                   {ing(id).label}
                 </Text>
@@ -241,20 +261,27 @@ export const IntroCard: React.FC<{
             ))}
           </View>
           <View style={styles.rules}>
-            <Text style={styles.rule}>👆 Tap the ingredients that belong in the pot</Text>
-            <Text style={styles.rule}>🚫 Impostors cost −5% and feed your rival</Text>
-            <Text style={styles.rule}>⬇️ Let a real ingredient drop? The rival grabs it</Text>
-            <Text style={styles.rule}>🌶️ Golden pepper = SPICE RUSH (x1.5 fill)</Text>
-            <Text style={styles.rule}>🧠 Answer the Kitchen Quiz mid-round for a boost</Text>
+            {[
+              ['tap', 'Tap the ingredients that belong in the pot'],
+              ['ban', 'Impostors cost −5% and feed your rival'],
+              ['down', 'Let a real ingredient drop? The rival grabs it'],
+              ['golden', 'Golden pepper = SPICE RUSH (x1.5 fill)'],
+              ['quiz', 'Answer the Kitchen Quiz mid-round for a boost'],
+            ].map(([icon, text]) => (
+              <View key={icon} style={styles.ruleRow}>
+                {icon === 'golden' ? <FoodIcon id="golden-pepper" size={18} /> : <UiIcon name={icon} size={18} />}
+                <Text style={styles.rule}>{text}</Text>
+              </View>
+            ))}
           </View>
           <View style={styles.vsRow}>
-            <Text style={{ fontSize: 30 }}>{rival.emoji}</Text>
+            <ChefAvatar look={rival.look} size={50} />
             <View style={{ flex: 1 }}>
               <Text style={styles.vsName}>VS {rival.name}</Text>
               <Text style={styles.vsTaunt}>“{rival.taunt}”</Text>
             </View>
           </View>
-          <ChunkyButton label="LIGHT THE FIRE" icon={<Text style={{ fontSize: 20 }}>🔥</Text>} color={C.leaf} size="lg" onPress={() => setCount(3)} />
+          <ChunkyButton label="LIGHT THE FIRE" icon={<UiIcon name="flame" size={24} />} color={C.leaf} size="lg" onPress={() => setCount(3)} />
         </Chunky>
       </Animated.View>
     </View>
@@ -278,7 +305,10 @@ export const TriviaCard: React.FC<{
       <Animated.View style={{ width: '100%', maxWidth: 380, transform: [{ scale: pop }] }}>
         <View style={styles.quizTag}>
           <Chunky color={C.plum} depth={4} radius={R.pill} innerStyle={{ paddingHorizontal: 14, paddingVertical: 5 }}>
-            <Text style={styles.quizTagText}>🧠 KITCHEN QUIZ · +10% IF RIGHT</Text>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+              <UiIcon name="quiz" size={18} />
+              <Text style={styles.quizTagText}>KITCHEN QUIZ · +10% IF RIGHT</Text>
+            </View>
           </Chunky>
         </View>
         <Chunky color={C.paper} depth={7} radius={R.xl} innerStyle={{ padding: 18, paddingTop: 26 }}>
@@ -299,7 +329,13 @@ export const TriviaCard: React.FC<{
                 >
                   {({ pressed }) => (
                     <Chunky color={bg} depth={4} radius={R.m} pressed={pressed} innerStyle={styles.opt}>
-                      {o.flagId ? <Flag id={o.flagId} size={20} /> : <Text style={{ fontSize: 22 }}>{o.emoji}</Text>}
+                      {o.flagId ? (
+                        <Flag id={o.flagId} size={20} />
+                      ) : o.ingredientId ? (
+                        <FoodIcon id={o.ingredientId} size={30} />
+                      ) : o.dish ? (
+                        <FinishedDish dish={o.dish} color={o.color ?? C.jollof} size={46} still />
+                      ) : null}
                       <Text style={[styles.optText, picked !== null && (isAns || i === picked) && { color: C.white }]}>{o.label}</Text>
                     </Chunky>
                   )}
@@ -310,7 +346,7 @@ export const TriviaCard: React.FC<{
           {picked !== null && (
             <View style={{ marginTop: 14, gap: 12 }}>
               <Text style={[styles.verdict, { color: right ? C.leafDark : C.chiliDark }]}>
-                {right ? '✅ Correct! Pot +10%' : '❌ Not quite. Rival gains ground!'}
+                {right ? 'Correct! Pot +10%' : 'Not quite. Rival gains ground!'}
               </Text>
               <Text style={styles.explain}>{q.explain}</Text>
               <ChunkyButton label="BACK TO THE POT" color={C.jollof} onPress={onDone} />
@@ -375,7 +411,7 @@ const styles = StyleSheet.create({
   toastBody: { fontFamily: F.bold, fontSize: 13, color: C.ink, lineHeight: 17, marginTop: 1 },
 
   bannerWrap: { position: 'absolute', top: '38%', alignSelf: 'center', zIndex: 90 },
-  bannerText: { fontFamily: F.display, fontSize: 24, color: C.ink },
+  bannerText: { fontFamily: F.display, fontSize: 20, color: C.ink, flexShrink: 1, maxWidth: 260 },
 
   combo: { alignItems: 'center', paddingHorizontal: 10, paddingVertical: 4, minWidth: 64 },
   comboNum: { fontFamily: F.display, fontSize: 24, color: C.ink, lineHeight: 28 },
@@ -448,7 +484,8 @@ const styles = StyleSheet.create({
   },
   ticketIngText: { fontFamily: F.heavy, fontSize: 10.5, color: C.ink, flex: 1, lineHeight: 12 },
   rules: { marginTop: 12, gap: 3 },
-  rule: { fontFamily: F.bold, fontSize: 13, color: C.inkSoft },
+  rule: { fontFamily: F.bold, fontSize: 13, color: C.inkSoft, flex: 1 },
+  ruleRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   vsRow: {
     flexDirection: 'row',
     alignItems: 'center',

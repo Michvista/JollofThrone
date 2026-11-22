@@ -18,7 +18,7 @@ The **Jollof Wars** have raged across dinner tables, street markets, and social 
 
 ## 🎨 "Market Day" Redesign
 
-A bright, tactile 2.5D look: chunky ink outlines, hard drop-shadows, a spinning sunburst title screen, a cast-iron pot on a real wood fire, and sticker-style ingredients.
+A bright, tactile 2.5D look: chunky ink outlines, hard drop-shadows, a spinning sunburst title screen, a cast-iron pot on a real wood fire, and a fully hand-built vector art set (no emojis): ~40 illustrated ingredient shapes coloured per ingredient, custom UI icons, rival chef portraits and plated finished dishes.
 
 | Home | Live Kitchen Map | Order Ticket | Gameplay |
 | :---: | :---: | :---: | :---: |

@@ -26,6 +26,8 @@ import {
 } from '../src/components/game/Hud';
 import { rivalFor } from '../src/data/lore/rivals';
 import { C, F, R, shade } from '../src/theme';
+import { FoodIcon } from '../src/components/art/FoodIcon';
+import { UiIcon, ChefAvatar } from '../src/components/art/UiIcon';
 
 export default function GameScreen() {
   const router = useRouter();
@@ -109,7 +111,7 @@ export default function GameScreen() {
       {/* HUD */}
       <View style={styles.hud}>
         <IconBubble label="Exit" size={40} onPress={exit}>
-          <Text style={styles.x}>✕</Text>
+          <UiIcon name="close" size={18} />
         </IconBubble>
         <Chunky color={country.palette.primary} depth={3} radius={R.pill} innerStyle={styles.countryChip}>
           <Flag id={country.id} size={16} radius={3} />
@@ -133,7 +135,7 @@ export default function GameScreen() {
         </View>
 
         {g.activeIngredients.map((item) => {
-          const data = MASTER_INGREDIENTS[item.ingredientId] || { id: item.ingredientId, emoji: '🍲', label: item.ingredientId };
+          const data = MASTER_INGREDIENTS[item.ingredientId] || { id: item.ingredientId, emoji: '', label: item.ingredientId };
           return (
             <FallingIngredient
               key={item.id}
@@ -160,7 +162,7 @@ export default function GameScreen() {
 
         <FactToast factKey={g.factPop?.key} ingredientId={g.factPop?.ingredientId} />
         {g.status === 'playing' && (
-          <BonusBanner bannerKey={g.bonusBanner?.key} text={g.bonusBanner?.text} color={g.bonusBanner?.color} />
+          <BonusBanner bannerKey={g.bonusBanner?.key} text={g.bonusBanner?.text} color={g.bonusBanner?.color} icon={g.bonusBanner?.icon} />
         )}
 
         <Animated.View pointerEvents="none" style={[styles.stampWrap, { opacity: stamp, transform: [{ scale: stamp }, { rotate: '8deg' }] }]}>
@@ -185,7 +187,7 @@ export default function GameScreen() {
             </Chunky>
           </View>
           <View style={styles.side}>
-            <RivalCard fill={g.opponentFill} name={rival.name} emoji={rival.emoji} color={shade(country.palette.potFill, 0.1)} rushing={g.rivalRushing} />
+            <RivalCard fill={g.opponentFill} name={rival.name} look={rival.look} color={shade(country.palette.potFill, 0.1)} rushing={g.rivalRushing} />
           </View>
         </View>
       </View>
@@ -199,14 +201,14 @@ export default function GameScreen() {
         <View style={styles.overlay} pointerEvents="none">
           <Text style={styles.served}>SERVED!</Text>
           <FinishedDish dish={g.activeDish} color={country.palette.potFill} size={250} />
-          <Text style={styles.servedSub}>{g.activeDish.name} is ready 👑</Text>
+          <Text style={styles.servedSub}>{g.activeDish.name} is ready!</Text>
         </View>
       )}
 
       {g.status === 'lost' && (
         <View style={styles.overlay}>
           <Chunky color={C.paper} depth={7} radius={R.xl} style={{ width: '100%', maxWidth: 360 }} innerStyle={{ padding: 20, alignItems: 'center' }}>
-            <Text style={{ fontSize: 56 }}>{rival.emoji}</Text>
+            <ChefAvatar look={rival.look} size={84} />
             <Text style={styles.lostTitle}>POT BURNT!</Text>
             <Text style={styles.lostSub}>
               {rival.name} served {g.activeDish.name} first.{'\n'}“{rival.taunt}”
@@ -226,8 +228,8 @@ export default function GameScreen() {
               </View>
             </View>
             <View style={{ width: '100%', gap: 12 }}>
-              <ChunkyButton label="REMATCH" icon={<Text style={{ fontSize: 18 }}>🔁</Text>} color={C.jollof} onPress={() => g.restartGame()} />
-              <ChunkyButton label="BACK TO MAP" icon={<Text style={{ fontSize: 18 }}>🗺️</Text>} color={C.paper} size="sm" onPress={exit} />
+              <ChunkyButton label="REMATCH" icon={<UiIcon name="repeat" size={20} />} color={C.jollof} onPress={() => g.restartGame()} />
+              <ChunkyButton label="BACK TO MAP" icon={<UiIcon name="map" size={20} />} color={C.paper} size="sm" onPress={exit} />
             </View>
           </Chunky>
         </View>

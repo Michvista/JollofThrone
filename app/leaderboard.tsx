@@ -8,14 +8,16 @@ import { Flag } from '../src/components/kit/Flag';
 import { useBestScores } from '../src/hooks/storage/useBestScores';
 import { COUNTRIES_MAP, ALL_COUNTRIES } from '../src/data/countries';
 import { C, F, R, tint } from '../src/theme';
+import { FoodIcon } from '../src/components/art/FoodIcon';
+import { UiIcon, ChefAvatar } from '../src/components/art/UiIcon';
 
 const RANKS = [
-  { at: 0, title: 'Kitchen Apprentice', emoji: '🥄' },
-  { at: 2, title: 'Pepper Grinder', emoji: '🌶️' },
-  { at: 4, title: 'Street Food Sensation', emoji: '🍢' },
-  { at: 8, title: 'Party Jollof Maestro', emoji: '🎉' },
-  { at: 12, title: 'Grand Chef of West Africa', emoji: '🧑🏾‍🍳' },
-  { at: 16, title: 'Ruler of the Jollof Throne', emoji: '👑' },
+  { at: 0, title: 'Kitchen Apprentice', icon: 'spoon' },
+  { at: 2, title: 'Pepper Grinder', icon: 'chili' },
+  { at: 4, title: 'Street Food Sensation', icon: 'skewer' },
+  { at: 8, title: 'Party Jollof Maestro', icon: 'party' },
+  { at: 12, title: 'Grand Chef of West Africa', icon: 'chefhat' },
+  { at: 16, title: 'Ruler of the Jollof Throne', icon: 'crown' },
 ];
 
 export default function LeaderboardScreen() {
@@ -41,7 +43,7 @@ export default function LeaderboardScreen() {
 
         <Chunky color={C.palm} depth={6} radius={R.xl} innerStyle={styles.rankCard}>
           <View style={styles.rankMedal}>
-            <Text style={{ fontSize: 46 }}>{rank.emoji}</Text>
+            {rank.icon === 'chili' ? <FoodIcon id="habanero" size={56} /> : <UiIcon name={rank.icon} size={56} />}
           </View>
           <Text style={styles.rankKicker}>YOUR TITLE</Text>
           <Text style={styles.rankTitle}>{rank.title}</Text>
@@ -56,7 +58,7 @@ export default function LeaderboardScreen() {
                 />
               </View>
               <Text style={styles.nextText}>
-                {nextRank.at - conquered.size} more kitchen{nextRank.at - conquered.size === 1 ? '' : 's'} to become {nextRank.emoji}{' '}
+                {nextRank.at - conquered.size} more kitchen{nextRank.at - conquered.size === 1 ? '' : 's'} to become{' '}
                 {nextRank.title}
               </Text>
             </>
@@ -65,12 +67,12 @@ export default function LeaderboardScreen() {
 
         <View style={styles.statsRow}>
           {[
-            { n: total, l: 'TOTAL BEST', e: '⭐' },
-            { n: `${conquered.size}/16`, l: 'KITCHENS', e: '👑' },
-            { n: wins, l: 'WINS', e: '🍽️' },
+            { n: total, l: 'TOTAL BEST', e: 'star' },
+            { n: `${conquered.size}/16`, l: 'KITCHENS', e: 'crown' },
+            { n: wins, l: 'WINS', e: 'trophy' },
           ].map((s) => (
             <Chunky key={s.l} color={C.paper} depth={4} radius={R.m} style={{ flex: 1 }} innerStyle={styles.stat}>
-              <Text style={{ fontSize: 16 }}>{s.e}</Text>
+              <UiIcon name={s.e} size={22} />
               <Text style={styles.statNum}>{s.n}</Text>
               <Text style={styles.statLbl}>{s.l}</Text>
             </Chunky>
@@ -87,7 +89,7 @@ export default function LeaderboardScreen() {
                 <Text style={styles.pos}>{i + 1}</Text>
                 <Flag id={c.id} size={16} radius={3} />
                 <Text style={styles.rowName}>{c.name}</Text>
-                {won && <Text style={{ fontSize: 13 }}>👑</Text>}
+                {won && <UiIcon name="crown" size={16} />}
                 <View style={[styles.scoreChip, { backgroundColor: best ? tint(C.leaf, 0.75) : C.creamDeep }]}>
                   <Text style={styles.scoreText}>{best || '—'}</Text>
                 </View>
@@ -99,13 +101,13 @@ export default function LeaderboardScreen() {
         <Chunky color={C.paper} depth={6} radius={R.xl} style={{ marginTop: 16 }} innerStyle={{ padding: 14 }}>
           <Text style={styles.section}>RECENT BATTLES</Text>
           {scores.length === 0 ? (
-            <Text style={styles.empty}>No battles yet. Light a fire on the map! 🔥</Text>
+            <Text style={styles.empty}>No battles yet. Light a fire on the map!</Text>
           ) : (
             scores.slice(0, 10).map((s, i) => {
               const c = COUNTRIES_MAP[s.countryId];
               return (
                 <View key={i} style={styles.row}>
-                  <Text style={{ fontSize: 18 }}>{s.won ? '🏆' : '💨'}</Text>
+                  <UiIcon name={s.won ? 'trophy' : 'puff'} size={24} />
                   <View style={{ flex: 1 }}>
                     <Text style={styles.rowName}>{s.dishName}</Text>
                     <Text style={styles.rowSub}>

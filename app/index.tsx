@@ -11,9 +11,11 @@ import { ALL_COUNTRIES } from '../src/data/countries';
 import { useBestScores } from '../src/hooks/storage/useBestScores';
 import { useCookbook } from '../src/hooks/storage/useCookbook';
 import { C, F, R } from '../src/theme';
+import { FoodIcon } from '../src/components/art/FoodIcon';
+import { UiIcon, ChefAvatar } from '../src/components/art/UiIcon';
 
-const Floater: React.FC<{ emoji: string; x: number; y: number; delay: number; rot: number; size?: number }> = ({
-  emoji,
+const Floater: React.FC<{ food: string; x: number; y: number; delay: number; rot: number; size?: number }> = ({
+  food,
   x,
   y,
   delay,
@@ -44,7 +46,7 @@ const Floater: React.FC<{ emoji: string; x: number; y: number; delay: number; ro
       }}
     >
       <Chunky color={C.white} depth={4} radius={size / 2} innerStyle={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
-        <Text style={{ fontSize: size * 0.52 }}>{emoji}</Text>
+        <FoodIcon id={food} size={size * 0.78} />
       </Chunky>
     </Animated.View>
   );
@@ -78,14 +80,16 @@ export default function HomeScreen() {
       <ScrollView contentContainerStyle={[styles.wrap, { width: w }]} showsVerticalScrollIndicator={false} bounces={false}>
         <View style={styles.topRow}>
           <Chunky color={C.paper} depth={3} radius={R.pill} innerStyle={styles.stat}>
-            <Text style={styles.statText}>👑 {conquered}/16</Text>
+            <UiIcon name="crown" size={18} />
+            <Text style={styles.statText}>{conquered}/16</Text>
           </Chunky>
           <Chunky color={C.paper} depth={3} radius={R.pill} innerStyle={styles.stat}>
-            <Text style={styles.statText}>📖 {recipes.length}/32</Text>
+            <UiIcon name="book" size={18} />
+            <Text style={styles.statText}>{recipes.length}/32</Text>
           </Chunky>
           <View style={{ flex: 1 }} />
           <IconBubble label="Ranks" size={42} color={C.palm} onPress={() => router.push('/leaderboard')}>
-            <Text style={{ fontSize: 19 }}>🏆</Text>
+            <UiIcon name="trophy" size={24} />
           </IconBubble>
         </View>
 
@@ -103,10 +107,10 @@ export default function HomeScreen() {
         </View>
 
         <Animated.View style={[styles.hero, { height: potSize * 1.05, transform: [{ scale: bob }] }]}>
-          <Floater emoji="🍅" x={w * 0.06} y={6} delay={0} rot={-10} />
-          <Floater emoji="🌶️" x={w * 0.76} y={0} delay={300} rot={12} size={50} />
-          <Floater emoji="🧅" x={w * 0.03} y={potSize * 0.62} delay={600} rot={8} size={46} />
-          <Floater emoji="🍗" x={w * 0.8} y={potSize * 0.58} delay={900} rot={-8} size={48} />
+          <Floater food="tomato" x={w * 0.06} y={6} delay={0} rot={-10} />
+          <Floater food="habanero" x={w * 0.76} y={0} delay={300} rot={12} size={50} />
+          <Floater food="onion" x={w * 0.03} y={potSize * 0.62} delay={600} rot={8} size={46} />
+          <Floater food="chicken" x={w * 0.8} y={potSize * 0.58} delay={900} rot={-8} size={48} />
           <View style={{ marginTop: potSize * 0.14 }}>
             <Pot size={potSize} fill={78} color="#D9481C" crown />
           </View>
@@ -118,7 +122,7 @@ export default function HomeScreen() {
             sublabel="16 KITCHENS · 32 DISHES"
             color={C.leaf}
             size="lg"
-            icon={<Text style={{ fontSize: 26 }}>🔥</Text>}
+            icon={<UiIcon name="flame" size={30} />}
             onPress={() => router.push('/world-map')}
           />
           <View style={styles.row}>
@@ -127,7 +131,7 @@ export default function HomeScreen() {
               color={C.sky}
               size="sm"
               style={{ flex: 1 }}
-              icon={<Text style={{ fontSize: 16 }}>🗺️</Text>}
+              icon={<UiIcon name="map" size={20} />}
               onPress={() => router.push('/world-map')}
             />
             <ChunkyButton
@@ -135,7 +139,7 @@ export default function HomeScreen() {
               color={C.palm}
               size="sm"
               style={{ flex: 1 }}
-              icon={<Text style={{ fontSize: 16 }}>📖</Text>}
+              icon={<UiIcon name="book" size={20} />}
               onPress={() => router.push('/cookbook')}
             />
           </View>
@@ -144,19 +148,22 @@ export default function HomeScreen() {
         <Chunky color={C.paper} depth={5} radius={R.xl} style={{ marginTop: 18 }} innerStyle={styles.factCard}>
           <View style={styles.factHead}>
             <View style={styles.factBadge}>
-              <Text style={{ fontSize: 18 }}>💡</Text>
+              <UiIcon name="bulb" size={22} />
             </View>
             <Text style={styles.factKicker}>FACT OF THE DAY</Text>
             <View style={{ flex: 1 }} />
             <Flag id={fact.c.id} size={16} radius={3} />
           </View>
           <Text style={styles.factTitle}>
-            {fact.d.cultureCard.emoji} {fact.d.cultureCard.title}
+            {fact.d.cultureCard.title}
           </Text>
           <Text style={styles.factBody}>{fact.d.cultureCard.didYouKnow}</Text>
         </Chunky>
 
-        <Text style={styles.footer}>Made with love for West African kitchens 🧡</Text>
+        <View style={styles.footerRow}>
+          <Text style={styles.footer}>Made with love for West African kitchens</Text>
+          <UiIcon name="heart" size={14} />
+        </View>
       </ScrollView>
     </SafeScreen>
   );
@@ -165,7 +172,7 @@ export default function HomeScreen() {
 const styles = StyleSheet.create({
   wrap: { alignSelf: 'center', paddingHorizontal: 16, paddingTop: 8, paddingBottom: 28 },
   topRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  stat: { paddingHorizontal: 12, paddingVertical: 6 },
+  stat: { paddingHorizontal: 12, paddingVertical: 6, flexDirection: 'row', alignItems: 'center', gap: 6 },
   statText: { fontFamily: F.display, fontSize: 15, color: C.ink },
   kickerWrap: { alignItems: 'center', marginTop: 14, transform: [{ rotate: '-3deg' }] },
   kicker: { paddingHorizontal: 12, paddingVertical: 5 },
@@ -187,5 +194,6 @@ const styles = StyleSheet.create({
   factKicker: { fontFamily: F.black, fontSize: 12, color: C.muted, letterSpacing: 1 },
   factTitle: { fontFamily: F.display, fontSize: 21, color: C.ink, marginTop: 10 },
   factBody: { fontFamily: F.bold, fontSize: 15, color: C.inkSoft, lineHeight: 21, marginTop: 4 },
-  footer: { fontFamily: F.heavy, fontSize: 12, color: 'rgba(42,26,16,0.7)', textAlign: 'center', marginTop: 18 },
+  footer: { fontFamily: F.heavy, fontSize: 12, color: 'rgba(42,26,16,0.7)', textAlign: 'center' },
+  footerRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, marginTop: 18 },
 });

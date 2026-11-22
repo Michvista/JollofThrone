@@ -4,13 +4,13 @@ import { MASTER_INGREDIENTS } from '../ingredients/master-ingredients';
 
 export interface TriviaQuestion {
   prompt: string;
-  options: { label: string; emoji?: string; flagId?: string }[];
+  options: { label: string; ingredientId?: string; flagId?: string; dish?: Dish; color?: string }[];
   answer: number;
   explain: string;
 }
 
 const pick = <T,>(arr: T[], n: number) => [...arr].sort(() => Math.random() - 0.5).slice(0, n);
-const ing = (id: string) => MASTER_INGREDIENTS[id] ?? { id, emoji: '🍲', label: id };
+const ing = (id: string) => MASTER_INGREDIENTS[id] ?? { id, emoji: '', label: id };
 
 /**
  * Builds a quick 3-option "Kitchen Quiz" question from the game's own recipe
@@ -44,7 +44,7 @@ export const makeTrivia = (country: Country, dish: Dish): TriviaQuestion => {
       const opts = pick([target, ...decoys], 3);
       return {
         prompt: `In ${target.c.name}, “${target.d.nativeName}” is the local name for…`,
-        options: opts.map((x) => ({ label: x.d.name, emoji: x.d.cultureCard.emoji })),
+        options: opts.map((x) => ({ label: x.d.name, dish: x.d, color: x.c.palette.potFill })),
         answer: opts.findIndex((x) => x.d.name === target.d.name),
         explain: `${target.d.cultureCard.body.split('. ')[0]}.`,
       };
@@ -58,8 +58,8 @@ export const makeTrivia = (country: Country, dish: Dish): TriviaQuestion => {
   const w = ing(wrong);
   return {
     prompt: `Quick! Which one does NOT belong in ${dish.name}?`,
-    options: opts.map((id) => ({ label: ing(id).label, emoji: ing(id).emoji })),
+    options: opts.map((id) => ({ label: ing(id).label, ingredientId: id })),
     answer: opts.indexOf(wrong),
-    explain: `${w.emoji} ${w.label} is an impostor. Real ${dish.name} uses ${right.map((r) => ing(r).label.toLowerCase()).join(' & ')}.`,
+    explain: `${w.label} is an impostor. Real ${dish.name} uses ${right.map((r) => ing(r).label.toLowerCase()).join(' & ')}.`,
   };
 };

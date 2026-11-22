@@ -4,6 +4,7 @@ import Svg, { Path, G, Defs, Pattern, Line, Rect, Polyline, Circle } from 'react
 import { COUNTRY_SHAPES, CONTEXT_SHAPES, MAP_VIEWBOX } from '../../data/map/westAfricaShapes';
 import { Country } from '../../types/Country';
 import { C, tint } from '../../theme';
+import { UiIcon } from '../art/UiIcon';
 
 interface Props {
   width: number;
@@ -176,7 +177,7 @@ export const WestAfricaMap: React.FC<Props> = ({
                 },
               ]}
             >
-              <Text style={{ fontSize: isSel ? 15 : 11 }}>{open ? c.dishes[0].cultureCard.emoji : '🔒'}</Text>
+              <UiIcon name={open ? 'pot' : 'lock'} size={isSel ? 20 : 14} />
             </View>
           </Pressable>
         );

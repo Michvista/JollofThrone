@@ -11,8 +11,10 @@ import { COUNTRIES_MAP, ALL_COUNTRIES } from '../src/data/countries';
 import { MASTER_INGREDIENTS } from '../src/data/ingredients/master-ingredients';
 import { useCookbook } from '../src/hooks/storage/useCookbook';
 import { C, F, R, tint } from '../src/theme';
+import { FoodIcon } from '../src/components/art/FoodIcon';
+import { UiIcon, ChefAvatar } from '../src/components/art/UiIcon';
 
-const ing = (id: string) => MASTER_INGREDIENTS[id] ?? { id, emoji: '🍲', label: id };
+const ing = (id: string) => MASTER_INGREDIENTS[id] ?? { id, emoji: '', label: id };
 
 const Confetti: React.FC<{ colors: string[] }> = ({ colors }) => {
   const { width, height } = useWindowDimensions();
@@ -103,9 +105,9 @@ export default function VictoryScreen() {
         <OutlineTitle text="SERVED!" size={64} color={C.palm} width={w - 32} rotate={-4} />
         <View style={styles.starsRow}>
           {[0, 1, 2].map((i) => (
-            <Text key={i} style={[styles.star, i === 1 && { fontSize: 46, marginTop: -10 }, i >= stars && { opacity: 0.3 }]}>
-              ⭐
-            </Text>
+            <View key={i} style={[i === 1 && { marginTop: -10 }, i >= stars && { opacity: 0.3 }]}>
+              <UiIcon name="star" size={i === 1 ? 54 : 42} />
+            </View>
           ))}
         </View>
 
@@ -124,12 +126,12 @@ export default function VictoryScreen() {
 
         <View style={styles.stats}>
           {[
-            { n: score, l: 'SCORE', e: '⭐' },
-            { n: `x${combo}`, l: 'BEST COMBO', e: '🔥' },
-            { n: facts, l: 'FACTS', e: '🧠' },
+            { n: score, l: 'SCORE', e: 'star' },
+            { n: `x${combo}`, l: 'BEST COMBO', e: 'flame' },
+            { n: facts, l: 'FACTS', e: 'bulb' },
           ].map((s) => (
             <Chunky key={s.l} color={C.paper} depth={4} radius={R.m} style={{ flex: 1 }} innerStyle={styles.stat}>
-              <Text style={{ fontSize: 16 }}>{s.e}</Text>
+              <UiIcon name={s.e} size={22} />
               <Text style={styles.statNum}>{s.n}</Text>
               <Text style={styles.statLbl}>{s.l}</Text>
             </Chunky>
@@ -138,12 +140,16 @@ export default function VictoryScreen() {
 
         <Chunky color={C.paper} depth={6} radius={R.xl} style={{ marginTop: 16 }} innerStyle={{ padding: 16 }}>
           <View style={styles.cardHead}>
-            <Text style={styles.kicker}>📖 ADDED TO YOUR COOKBOOK</Text>
+            <UiIcon name="book" size={18} />
+            <Text style={styles.kicker}>ADDED TO YOUR COOKBOOK</Text>
           </View>
           <Text style={styles.cardTitle}>{dish.cultureCard.title}</Text>
           <Text style={styles.body}>{dish.cultureCard.body}</Text>
           <View style={[styles.dyk, { backgroundColor: tint(C.palm, 0.7) }]}>
-            <Text style={styles.dykLbl}>💡 DID YOU KNOW?</Text>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+              <UiIcon name="bulb" size={16} />
+              <Text style={styles.dykLbl}>DID YOU KNOW?</Text>
+            </View>
             <Text style={styles.dykText}>{dish.cultureCard.didYouKnow}</Text>
           </View>
 
@@ -151,7 +157,7 @@ export default function VictoryScreen() {
           <View style={styles.chips}>
             {dish.correctIngredients.map((id) => (
               <View key={id} style={[styles.chip, { backgroundColor: tint(C.leaf, 0.8) }]}>
-                <Text style={{ fontSize: 14 }}>{ing(id).emoji}</Text>
+                <FoodIcon id={id} size={22} />
                 <Text style={styles.chipText}>{ing(id).label}</Text>
               </View>
             ))}
@@ -160,7 +166,7 @@ export default function VictoryScreen() {
           <View style={styles.chips}>
             {dish.wrongIngredients.slice(0, 6).map((id) => (
               <View key={id} style={[styles.chip, { backgroundColor: tint(C.chili, 0.82) }]}>
-                <Text style={{ fontSize: 14 }}>{ing(id).emoji}</Text>
+                <FoodIcon id={id} size={22} />
                 <Text style={[styles.chipText, { textDecorationLine: 'line-through' }]}>{ing(id).label}</Text>
               </View>
             ))}
@@ -178,9 +184,9 @@ export default function VictoryScreen() {
               onPress={() => router.replace({ pathname: '/game', params: { countryId: next.id, dishIndex: '0' } })}
             />
           ) : (
-            <ChunkyButton label="CLAIM THE THRONE 👑" color={C.palm} size="lg" onPress={() => router.replace('/leaderboard')} />
+            <ChunkyButton label="CLAIM THE THRONE" icon={<UiIcon name="crown" size={24} />} color={C.palm} size="lg" onPress={() => router.replace('/leaderboard')} />
           )}
-          <ChunkyButton label="BACK TO MAP" color={C.paper} icon={<Text style={{ fontSize: 16 }}>🗺️</Text>} onPress={() => router.replace('/world-map')} />
+          <ChunkyButton label="BACK TO MAP" color={C.paper} icon={<UiIcon name="map" size={20} />} onPress={() => router.replace('/world-map')} />
         </View>
       </ScrollView>
     </SafeScreen>
@@ -237,7 +243,7 @@ const styles = StyleSheet.create({
   stat: { alignItems: 'center', paddingVertical: 8 },
   statNum: { fontFamily: F.display, fontSize: 22, color: C.ink },
   statLbl: { fontFamily: F.black, fontSize: 9.5, color: C.muted, letterSpacing: 0.6 },
-  cardHead: { flexDirection: 'row' },
+  cardHead: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   kicker: { fontFamily: F.black, fontSize: 11, color: C.leafDark, letterSpacing: 0.8 },
   cardTitle: { fontFamily: F.display, fontSize: 24, color: C.ink, marginTop: 6 },
   body: { fontFamily: F.bold, fontSize: 15, color: C.inkSoft, lineHeight: 21, marginTop: 4 },

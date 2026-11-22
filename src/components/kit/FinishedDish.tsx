@@ -2,7 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import { View, Text, StyleSheet, Animated, Easing } from 'react-native';
 import Svg, { Ellipse, Path, G, Defs, RadialGradient, LinearGradient, Stop, Circle } from 'react-native-svg';
 import { Dish } from '../../types/Country';
-import { MASTER_INGREDIENTS } from '../../data/ingredients/master-ingredients';
+import { FoodIcon } from '../art/FoodIcon';
 import { C, tint, shade } from '../../theme';
 
 type Style = 'rice' | 'grain' | 'swallow' | 'stew' | 'grill';
@@ -28,11 +28,11 @@ const TOPPINGS = [
 const SWALLOW_COLOR: Record<string, string> = { akume: '#F4E3A1', amiwo: '#E99B5C', tô: '#EFE6C9', fufu: '#FBF4E2', pounded: '#FFF8E7' };
 
 /** The completed dish, plated: built from the recipe so every one of the 32 dishes looks different. */
-export const FinishedDish: React.FC<{ dish: Dish; color: string; size?: number }> = ({ dish, color, size = 230 }) => {
+export const FinishedDish: React.FC<{ dish: Dish; color: string; size?: number; still?: boolean }> = ({ dish, color, size = 230, still }) => {
   const style = plateStyleFor(dish);
   const n = dish.name.toLowerCase();
   const toppings = TOPPINGS.filter((t) => dish.correctIngredients.includes(t)).slice(0, 4);
-  const emojis = toppings.map((t) => MASTER_INGREDIENTS[t]?.emoji ?? '🍲');
+  
   const h = size * 0.8;
 
   const steam = useRef(new Animated.Value(0)).current;
@@ -146,25 +146,28 @@ export const FinishedDish: React.FC<{ dish: Dish; color: string; size?: number }
       </Svg>
 
       {/* toppings as stickers */}
-      {emojis.map((e, i) => (
-        <Animated.Text
-          key={i}
-          style={[
-            styles.topping,
-            {
-              fontSize: size * (style === 'grill' ? 0.19 : 0.16),
-              left: size * spots[i][0] - size * 0.07,
-              top: h * spots[i][1],
-              transform: [{ scale: pop }, { rotate: `${(i % 2 ? 1 : -1) * 14}deg` }],
-            },
-          ]}
-        >
-          {e}
-        </Animated.Text>
-      ))}
+      {toppings.map((t, i) => {
+        const ts = size * (style === 'grill' ? 0.26 : 0.21);
+        return (
+          <Animated.View
+            key={t}
+            pointerEvents="none"
+            style={[
+              styles.topping,
+              {
+                left: size * spots[i][0] - ts / 2,
+                top: h * spots[i][1] - ts * 0.25,
+                transform: [{ scale: still ? 1 : pop }, { rotate: `${(i % 2 ? 1 : -1) * 14}deg` }],
+              },
+            ]}
+          >
+            <FoodIcon id={t} size={ts} />
+          </Animated.View>
+        );
+      })}
 
       {/* steam */}
-      {[0, 1, 2].map((i) => {
+      {!still && [0, 1, 2].map((i) => {
         const t = Animated.modulo(Animated.add(steam, i / 3), 1);
         return (
           <Animated.View
@@ -190,12 +193,7 @@ export const FinishedDish: React.FC<{ dish: Dish; color: string; size?: number }
 };
 
 const styles = StyleSheet.create({
-  topping: {
-    position: 'absolute',
-    textShadowColor: 'rgba(42,26,16,0.35)',
-    textShadowOffset: { width: 0, height: 2 },
-    textShadowRadius: 0,
-  },
+  topping: { position: 'absolute' },
   puff: {
     position: 'absolute',
     width: 18,
