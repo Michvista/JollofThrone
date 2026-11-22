@@ -148,10 +148,8 @@ export default function GameScreen() {
               fallDistance={field.h - 40}
               fieldWidth={field.w}
               ringColor={country.palette.primary}
-              onTap={(id, ingredientId, ok, golden) => {
-                g.handleIngredientTap(ingredientId, ok, golden);
-                g.removeIngredient(id);
-              }}
+              onTap={(_id, ingredientId, ok, golden) => g.handleIngredientTap(ingredientId, ok, golden)}
+              onRemove={g.removeIngredient}
               onMiss={(id) => {
                 g.handleMiss(item.isCorrect && !item.isGolden);
                 g.removeIngredient(id);

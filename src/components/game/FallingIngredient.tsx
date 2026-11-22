@@ -8,6 +8,7 @@ import Animated, {
   withRepeat,
   withSequence,
   runOnJS,
+  cancelAnimation,
   Easing,
 } from 'react-native-reanimated';
 import { Ingredient } from '../../types/Ingredient';
@@ -26,7 +27,10 @@ interface FallingIngredientProps {
   fallDistance: number;
   fieldWidth: number;
   ringColor: string;
+  /** fired the instant the finger touches down (score, sound, haptics) */
   onTap: (id: string, ingredientId: string, isCorrect: boolean, isGolden?: boolean) => void;
+  /** fired after the pop/shake animation, to unmount the token */
+  onRemove: (id: string) => void;
   onMiss: (id: string) => void;
 }
 
@@ -41,6 +45,7 @@ const FallingIngredientComponent: React.FC<FallingIngredientProps> = ({
   fieldWidth,
   ringColor,
   onTap,
+  onRemove,
   onMiss,
 }) => {
   const translateY = useSharedValue(-TOKEN - 10);
@@ -76,11 +81,14 @@ const FallingIngredientComponent: React.FC<FallingIngredientProps> = ({
   const handlePress = () => {
     if (tapped.value) return;
     tapped.value = true;
+    // respond immediately: the falling token must not wait for its own animation
+    onTap(id, ingredient.id, isCorrect, isGolden);
+    cancelAnimation(translateY); // freeze the fall where it was touched
     if (isCorrect) {
       flash.value = 1;
       scale.value = withSequence(
         withTiming(1.35, { duration: 90 }),
-        withTiming(0, { duration: 140 }, () => runOnJS(onTap)(id, ingredient.id, isCorrect, isGolden))
+        withTiming(0, { duration: 140 }, () => runOnJS(onRemove)(id))
       );
     } else {
       flash.value = -1;
@@ -88,7 +96,7 @@ const FallingIngredientComponent: React.FC<FallingIngredientProps> = ({
         withTiming(10, { duration: 50 }),
         withTiming(-10, { duration: 50 }),
         withTiming(6, { duration: 50 }),
-        withTiming(0, { duration: 80 }, () => runOnJS(onTap)(id, ingredient.id, isCorrect, isGolden))
+        withTiming(0, { duration: 80 }, () => runOnJS(onRemove)(id))
       );
     }
   };
@@ -107,7 +115,7 @@ const FallingIngredientComponent: React.FC<FallingIngredientProps> = ({
 
   return (
     <Animated.View style={[styles.wrap, { left: startX }, anim]}>
-      <Pressable onPress={handlePress} hitSlop={14} accessibilityLabel={ingredient.label}>
+      <Pressable onPressIn={handlePress} hitSlop={18} accessibilityLabel={ingredient.label} accessibilityRole="button">
         <View style={styles.shadow} />
         <Animated.View style={[styles.face, { borderColor: C.ink }, faceAnim]}>
           <View style={[styles.ring, { borderColor: isGolden ? C.palmDark : ringColor }]} />

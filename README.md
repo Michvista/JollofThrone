@@ -1,182 +1,323 @@
 # Jollof Throne 👑🍲
-> Claim the Jollof Throne by mastering 16 West African dishes.
+### West Africa Kitchen Wars
+
+> Cook your way across 16 West African kitchens. Catch the right ingredients, dodge the impostors, out-cook a rival chef who fights back, and claim the Jollof Throne.
 
 [![Mavuly Hackathon 2026](https://img.shields.io/badge/Mavuly%20Hackathon-2026%20Entry-008751.svg)](https://mavuly.com/hackathon)
 [![React Native](https://img.shields.io/badge/React%20Native-0.88-61DAFB.svg)](https://reactnative.dev/)
 [![Expo](https://img.shields.io/badge/Expo-SDK%2058-000020.svg)](https://expo.dev/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-Strict-3178C6.svg)](https://www.typescriptlang.org/)
+[![Web](https://img.shields.io/badge/Web-Vercel%20ready-000000.svg)](#-play-on-the-web--deploy-to-vercel)
+
+<p align="center">
+  <img src="docs/art/og-image.png" alt="Jollof Throne" width="720"/>
+</p>
 
 ---
 
-## 🌍 Overview
+## 📖 Contents
 
-The **Jollof Wars** have raged across dinner tables, street markets, and social media for decades. Every West African nation claims undisputed culinary supremacy.
-
-**Jollof Throne: West Africa Kitchen Wars** is a fast-paced, replayable mobile arcade rhythm game designed for players who understand authentic West African food culture. Step into 16 national arenas from Lagos to Dakar, Banjul to Yamoussoukro, and Praia to Niamey. Tap the true, authentic ingredients that belong in each sacred pot, dodge foreign impostors, outcook the rival CPU chef, and claim the **Jollof Throne**!
-
----
-
-## 🎨 "Market Day" Redesign
-
-A bright, tactile 2.5D look: chunky ink outlines, hard drop-shadows, a spinning sunburst title screen, a cast-iron pot on a real wood fire, and a fully hand-built vector art set (no emojis): ~40 illustrated ingredient shapes coloured per ingredient, custom UI icons, rival chef portraits and plated finished dishes.
-
-| Home | Live Kitchen Map | Order Ticket | Gameplay |
-| :---: | :---: | :---: | :---: |
-| <img src="docs/screenshots/1-home.png" width="180"/> | <img src="docs/screenshots/2-map.png" width="180"/> | <img src="docs/screenshots/3-game-intro.png" width="180"/> | <img src="docs/screenshots/4-game-fact.png" width="180"/> |
-| **Kitchen Quiz** | **Served!** | **Cookbook** | **Hall of Chefs** |
-| <img src="docs/screenshots/5-game-quiz.png" width="180"/> | <img src="docs/screenshots/6-victory.png" width="180"/> | <img src="docs/screenshots/7-cookbook.png" width="180"/> | <img src="docs/screenshots/8-leaderboard.png" width="180"/> |
-
-**New gameplay layers**
-- 📜 **Signature recipe card**: collect the dish's 6 key ingredients for a +10% bonus.
-- 🧠 **Fact Unlocked**: the first time each ingredient lands in your pot, you learn something real about it.
-- 🧩 **Kitchen Quiz**: a mid-round question (impostor ingredient, dish origin, local dish names). Get it right for +10%; get it wrong and the rival gains ground.
-- 🌶️ **Golden Pepper → Spice Rush**: 1.5x fill for 5 seconds.
-- 👩🏾‍🍳 **Named rival chefs** for each kitchen, with their own trash talk.
-- 🗺️ **Live Kitchen Map**: real country outlines (Natural Earth), each capital's real local time and what's typically being eaten there right now, a campaign route, and "Kitchen Radio" food facts.
+1. [The game in 30 seconds](#-the-game-in-30-seconds)
+2. [Screenshots](#-screenshots)
+3. [How to play](#-how-to-play)
+4. [The 16 kitchens](#-the-16-kitchens)
+5. [Built from scratch: the custom art](#-built-from-scratch-the-custom-art)
+6. [The live kitchen map](#-the-live-kitchen-map)
+7. [Gameplay systems](#-gameplay-systems)
+8. [Learning through play](#-learning-through-play)
+9. [Mobile web & Vercel](#-play-on-the-web--deploy-to-vercel)
+10. [Under the hood](#-under-the-hood)
+11. [Project structure](#-project-structure)
+12. [Run it locally](#-run-it-locally)
+13. [The build journey](#-the-build-journey)
+14. [Cultural dedication](#-cultural-dedication)
 
 ---
 
-## 🌐 Play on the web (mobile-first) and deploy to Vercel
+## ⚡ The game in 30 seconds
 
-The game runs as a mobile web app with the same code as the native build.
+The **Jollof Wars** have raged across dinner tables, street markets and social media for decades. Every West African nation claims culinary supremacy. This game settles it in the kitchen.
 
-- **Phones:** full-screen. Pinch-zoom and double-tap zoom are off, so fast taps register. Pull-to-refresh is off mid-game, and the layout uses dynamic viewport height so the browser bar never hides the pot.
-- **Home screen:** installable via "Add to Home Screen" (web manifest, app icons, theme colour, splash while loading).
-- **Tablets and desktop:** the game is centred in a phone-sized column.
-- **Sharing:** links show a preview image (`public/og-image.png`).
-
-### Deploy
-
-1. Push this repo to GitHub.
-2. In Vercel, click **Add New → Project**, then import the repo.
-3. Leave the settings as they are. `vercel.json` already sets:
-   - build command: `npm run build:web` (`expo export --platform web`)
-   - output directory: `dist`
-   - an SPA rewrite so deep links like `/world-map` work on refresh
-   - long-term caching for the hashed JS bundles
-4. Click **Deploy**.
-
-### Run the web build locally
-
-```bash
-npm install
-npm run build:web      # outputs to dist/
-npx serve -s dist      # or: npm run web (dev server)
-```
-
----
-
-## 🍽️ 16 Countries Covered
-
-Every country features authentic local recipes, native ingredient names, unique color palettes, and custom SVG textile background patterns (Adire, Kente, Bogolan, Azulejo, Tuareg, and more):
-
-| Flag | Country | Primary Dish | Native Dish Title | Difficulty | Textile Pattern Motif |
-| :---: | :--- | :--- | :--- | :---: | :--- |
-| 🇳🇬 | **Nigeria** | Party Jollof Rice | *Jollof Iresi* | Level 1 ⭐ | Adire indigo geometric diamond grid |
-| 🇬🇭 | **Ghana** | Waakye | *Waakye* | Level 2 ⭐⭐ | Kente woven strip loom weave |
-| 🇸🇳 | **Senegal** | Thiéboudienne (UNESCO) | *Ceebu Jën* | Level 3 ⭐⭐⭐ | Wolof geometric textile motif |
-| 🇨🇮 | **Côte d'Ivoire** | Attiéké + Poisson Braisé | *Attiéké* | Level 3 ⭐⭐⭐ | Baoulé diamond gold & emerald |
-| 🇬🇲 | **The Gambia** | Domoda & Benachin | *Domoda* | Level 2 ⭐⭐ | Groundnut tie-dye radial ring |
-| 🇬🇳 | **Guinea** | Poulet Yassa Guinéen | *Yassa Sigui* | Level 3 ⭐⭐⭐ | Fula geometric chevron bands |
-| 🇬🇼 | **Guinea-Bissau** | Caldo de Mancarra | *Caldo di Mancarra* | Level 4 ⭐⭐⭐⭐ | Lusophone-African Azulejo floral medallion |
-| 🇱🇷 | **Liberia** | Palava Sauce | *Palava Sauce* | Level 3 ⭐⭐⭐ | Quilted Americo-Liberian patchwork grid |
-| 🇲🇱 | **Mali** | Tigadèguèna (Peanut Stew) | *Tigadèguèna* | Level 4 ⭐⭐⭐⭐ | Bogolanfini mud-cloth hatchings |
-| 🇲🇷 | **Mauritania** | Thiébou Yapp | *Ceebu Yapp* | Level 4 ⭐⭐⭐⭐ | Islamic 8-pointed star tessellation |
-| 🇳🇪 | **Niger** | Dambou & Kilishi | *Dambou* | Level 5 ⭐⭐⭐⭐⭐ | Tuareg Agadez cross motif |
-| 🇸🇱 | **Sierra Leone** | Plasas | *Plasas* | Level 4 ⭐⭐⭐⭐ | Gara fabric tie-dye swirl |
-| 🇹🇬 | **Togo** | Akume + Gboma Dessi | *Akume* | Level 3 ⭐⭐⭐ | Kpokpo traditional woven stripe |
-| 🇧🇯 | **Benin** | Amiwo & Gbegiri | *Amiwo* | Level 3 ⭐⭐⭐ | Dahomey Fon appliqué warrior chevrons |
-| 🇧🇫 | **Burkina Faso** | Tô + Sauce Gombo | *Tô* | Level 4 ⭐⭐⭐⭐ | Faso Danfani handwoven cotton weave |
-| 🇨🇻 | **Cape Verde** | Cachupa Rica & Xerém | *Cachupa* | Level 5 ⭐⭐⭐⭐⭐ | Atlantic Azulejo crescent wave tile |
-
----
-
-## 🎮 How to Play
-
-1. **Pick an Arena**: Start in Nigeria and progress across all 16 nations of West Africa.
-2. **Watch the Ingredients Fall**: Authentic items (Scotch bonnet, locust beans, smoked fish, crayfish, broken rice, etc.) fall from the kitchen ceiling.
-3. **Tap Correct Ingredients**:
-   - Each correct ingredient adds **+5% fill** to your pot and **+10 points**.
-   - Hitting 3 or more correct ingredients in a row triggers **COMBO MODE 🔥** (bonus pot acceleration + score multipliers!).
-4. **Avoid Wrong Ingredients**:
-   - Tapping an ingredient that doesn't belong burns the pot (**-2% fill penalty**, **-5 points**, breaks your combo, and flashes red).
-5. **Beat the Rival Chef**:
-   - The CPU rival chef's pot continuously cooks.
-   - Fill your pot to **100%** before the rival chef does, or hold the highest fill when the 60-second timer runs out.
-6. **Collect Culture Cards**:
-   - Each victory unlocks the country's official **Culture Card** with authentic food history facts, UNESCO origins, and culinary trivia added to your **Royal Cookbook**.
-
----
-
-## 🏆 Replayability & Win Criteria
-
-Built strictly around the **Mavuly Hackathon 2026** criteria (*"Build something people would actually open twice"*):
-- **16-Country Progressive Campaign**: Overcoming each nation unlocks the next challenge along the West African map.
-- **Dynamic Difficulty Scaler**: Fall speed, spawn intervals, and false ingredient deception ratios accelerate as the round timer ticks.
-- **The Royal Cookbook (Trophy Room)**: 16+ unlockable recipe secret cards documenting centuries of culinary heritage.
-- **High Scores & Culinary Ranks**: Earn promotions from *Kitchen Apprentice* 👨🏾‍🍳 to *Party Jollof Maestro* 🍲, up to the ultimate *Emperor of the Jollof Throne* 👑.
-
----
-
-## 🚀 How to Run
-
-### Prerequisites
-- Node.js (v18 or newer)
-- npm or yarn
-- Expo Go app on your iOS or Android device (or an emulator/simulator)
-
-### Installation
-```bash
-# Clone the repository
-git clone https://github.com/Michvista/Jollof-Throne.git
-cd Jollof-Throne
-
-# Install dependencies
-npm install
-
-# Start the Expo development server
-npx expo start
-```
-
-### Running on Device
-1. Scan the displayed QR code with the **Expo Go** app (Android) or **Camera** app (iOS).
-2. Or press `a` for Android Emulator, `i` for iOS Simulator, or `w` for Web Browser.
-
----
-
-## 📱 APK Download
-
-Direct build link for testing on real Android hardware:
-- **Download APK**: [Jollof Throne Android Build](https://expo.dev/artifacts/eas/jollof-throne.apk) *(or build directly via `npx eas build -p android --profile preview`)*
-
----
-
-## 🛠️ Tech Stack
-
-- **Framework**: React Native with Expo SDK 58
-- **Navigation**: Expo Router (v58 file-based routing)
-- **Language**: TypeScript (100% strict, zero `any` types)
-- **Animations**: React Native Reanimated (60fps thread-decoupled `useSharedValue`)
-- **Graphics**: React Native SVG (16 custom hand-crafted cultural textile patterns)
-- **Icons**: Iconoir (`iconoir-react-native` lightweight, clean SVG iconography)
-- **Audio & Haptics**: Expo AV (preloaded sound effects) & Expo Haptics
-- **Storage**: AsyncStorage (persistent offline unlocked stages, cookbook cards, and high scores)
-- **Typography**: `@expo-google-fonts/inter` & `@expo-google-fonts/playfair-display`
+- **16 countries, 32 dishes.** From Party Jollof in Lagos to Cachupa in Praia.
+- **60-second cook-offs.** Ingredients fall into your kitchen. Tap the ones that belong in the dish, dodge the impostors from other kitchens, and fill your pot before the rival chef fills theirs.
+- **A rival who fights back.** Each kitchen has a named chef who chases you, goes into stirring frenzies, and profits from your mistakes.
+- **Learn as you cook.** Every ingredient you catch unlocks a real food fact. Each round has a Kitchen Quiz, and every win adds a recipe card to your cookbook.
+- **One codebase, three platforms.** iOS, Android, and a mobile-first web app you can install on your home screen.
 
 ---
 
 ## 📸 Screenshots
 
-| Splash & Coronation | Arena World Map | Kitchen Battle (60fps) |
-| :---: | :---: | :---: |
-| ![Splash Screen](assets/screenshots/splash.png) | ![World Map](assets/screenshots/world-map.png) | ![Kitchen Game](assets/screenshots/game.png) |
+| Home | Live Kitchen Map | Order Ticket | Cooking |
+| :---: | :---: | :---: | :---: |
+| <img src="docs/screenshots/1-home.png" width="190"/> | <img src="docs/screenshots/2-map.png" width="190"/> | <img src="docs/screenshots/3-game-intro.png" width="190"/> | <img src="docs/screenshots/4-game-fact.png" width="190"/> |
+| **Kitchen Quiz** | **Served!** | **Cookbook** | **Hall of Chefs** |
+| <img src="docs/screenshots/5-game-quiz.png" width="190"/> | <img src="docs/screenshots/6-victory.png" width="190"/> | <img src="docs/screenshots/7-cookbook.png" width="190"/> | <img src="docs/screenshots/8-leaderboard.png" width="190"/> |
 
-| Victory Culture Card | Royal Cookbook | Leaderboard & Titles |
-| :---: | :---: | :---: |
-| ![Culture Card](assets/screenshots/culture-card.png) | ![Cookbook](assets/screenshots/cookbook.png) | ![Leaderboard](assets/screenshots/leaderboard.png) |
+**Every finished dish is drawn from its own recipe:**
+
+<p align="center"><img src="docs/art/dish-gallery.png" alt="Plated finished dishes" width="820"/></p>
+
+**Before → after the "Market Day" redesign:**
+
+<p align="center"><img src="docs/art/before-after.png" alt="Before and after the redesign" width="820"/></p>
 
 ---
 
-## 📜 Cultural Dedication
+## 🎮 How to play
 
-*Jollof Throne* honors the culinary artisans, market women, street stall cooks, and grandmothers across West Africa whose recipes have fed generations and crossed oceans.
+1. **Pick a kitchen on the map.** You start in Nigeria. Each win unlocks the next country along the campaign route.
+2. **Read the order ticket.** It shows the dish, its local name, its **6 signature ingredients**, and the rival chef you're up against.
+3. **Light the fire.** After a 3-2-1 countdown, ingredients start falling.
+4. **Tap what belongs in the pot:**
+
+   | Action | Effect |
+   | :--- | :--- |
+   | ✅ Tap a real ingredient | **+3% pot**, +10 pts, builds your combo |
+   | 🔥 3+ in a row (combo) | bonus fill and a score multiplier |
+   | 📜 Collect all 6 signature ingredients | **SIGNATURE RECIPE: +10%** and +100 pts |
+   | 🌶️ Tap the Golden Pepper | **SPICE RUSH:** 1.5× fill for 5 s |
+   | ❌ Tap an impostor | **−5% pot**, −15 pts, combo broken, **rival +2%** |
+   | ⬇️ Let a real ingredient drop | combo broken, **rival grabs it (+1%)** |
+
+5. **Kitchen Quiz.** Halfway through the round (or once your pot reaches 45%), the game pauses for a question. A right answer gives **+10%**; a wrong one gives the rival a big push.
+6. **Win the cook-off.** Fill your pot to 100% first, or have the fuller pot when the 60-second clock runs out.
+7. **Get served.** You see your plated dish, earn up to 3 stars, read the dish's story, and the recipe card goes into your cookbook.
+
+---
+
+## 🍽️ The 16 kitchens
+
+| | Country | Capital | National staple | Heritage dish | Heat | Rival chef |
+| :---: | :--- | :--- | :--- | :--- | :---: | :--- |
+| 🇳🇬 | Nigeria | Abuja | Party Jollof Rice | Egusi Soup + Pounded Yam | 🔥 | Aunty Bisi |
+| 🇬🇭 | Ghana | Accra | Waakye | Fufu + Palm Nut Soup | 🔥🔥 | Auntie Akos |
+| 🇸🇳 | Senegal | Dakar | Thiéboudienne | Poulet Yassa | 🔥🔥🔥 | Yaay Fatou |
+| 🇨🇮 | Côte d'Ivoire | Yamoussoukro | Attiéké + Poisson Braisé | Kedjenou | 🔥🔥🔥 | Tantie Awa |
+| 🇬🇲 | The Gambia | Banjul | Domoda | Benachin | 🔥🔥 | Ma Isatou |
+| 🇬🇳 | Guinea | Conakry | Poulet Yassa Guinéen | Sauce Feuille | 🔥🔥🔥 | Chef Mamadou |
+| 🇬🇼 | Guinea-Bissau | Bissau | Caldo de Mancarra | Arroz de Cabidela | 🔥🔥🔥🔥 | Dona Nhima |
+| 🇱🇷 | Liberia | Monrovia | Palava Sauce | Palm Butter Soup | 🔥🔥🔥 | Ma Musu |
+| 🇲🇱 | Mali | Bamako | Tigadèguèna | Tô | 🔥🔥🔥🔥 | Mama Kadia |
+| 🇲🇷 | Mauritania | Nouakchott | Thiébou Yapp | Méchoui | 🔥🔥🔥🔥 | Lalla Mariem |
+| 🇳🇪 | Niger | Niamey | Dambou | Kilishi | 🔥🔥🔥🔥🔥 | Hadjia Zara |
+| 🇸🇱 | Sierra Leone | Freetown | Plasas | Groundnut Soup | 🔥🔥🔥🔥 | Ma Fatmata |
+| 🇹🇬 | Togo | Lomé | Akume + Gboma Dessi | Tolo (Chicken Peanut Stew) | 🔥🔥🔥 | Dada Afi |
+| 🇧🇯 | Benin | Porto-Novo | Amiwo | Gbegiri | 🔥🔥🔥 | Mama Sena |
+| 🇧🇫 | Burkina Faso | Ouagadougou | Tô + Sauce Gombo | Riz Gras | 🔥🔥🔥🔥 | Tantie Rasmata |
+| 🇨🇻 | Cape Verde | Praia | Cachupa Rica | Xerém | 🔥🔥🔥🔥🔥 | Nha Bia |
+
+Each dish defines its real ingredients plus a list of **impostors**: ingredients from *other* West African kitchens that a casual player might confuse (banku in a jollof pot, broken rice in Nigerian jollof, and so on).
+
+---
+
+## 🎨 Built from scratch: the custom art
+
+The game ships with **no emojis, no stock icons and no image assets for gameplay**. Everything you see is vector art drawn in code with `react-native-svg`, in one consistent style.
+
+### The "Market Day" design system (`src/theme`)
+
+The first version used a dark background with gold serif text, which looked like every other AI-generated game. It was replaced with a warm, tactile, toy-like system:
+
+- **Palette:** cream paper `#FFF3DC`, ink `#2A1A10`, chili, jollof orange, palm-oil yellow, leaf green, sky and plum, plus `shade()`, `tint()` and `onColor()` helpers that pick readable text automatically.
+- **Chunky surfaces:** every card, pill and button (`Chunky`, `ChunkyButton`, `IconBubble`) has a 2.5px ink outline and a solid offset shadow, so it looks like a raised sticker. Buttons physically press down into their shadow and have a glossy highlight.
+- **Type:** *Lilita One* for chunky arcade headlines and *Nunito* (600–900) for body text. Big titles are SVG text with a thick ink stroke and a drop layer (`OutlineTitle`).
+- **Backdrops:** a slowly rotating arcade **sunburst**, dotted paper, a tiled **kitchen wall**, and **party bunting** coloured in each country's flag colours.
+
+### Ingredient art: 48 hand-built shapes → all 114 ingredients (`FoodIcon`)
+
+<p align="center"><img src="docs/art/ingredients.png" alt="Ingredient art sheet" width="460"/></p>
+
+Each ingredient maps to `[shape, mainColour, accentColour]`, so one well-drawn base shape covers a whole family:
+
+- 🐟 **fish** draws grouper (pale), tilapia (grey), fried fish (orange), smoked catfish (brown), stockfish (bleached) and more.
+- 🫙 **jar** draws groundnut paste, shito, harissa, mustard and peanut butter, each with its own content and lid colours.
+- 🫘 **beans** draws black-eyed peas (with their black "eye"), kidney beans, egusi seeds, iru/dawadawa and cloves.
+- Others: scotch bonnet vs. chili vs. bell pepper, rice bowl, burlap grain sack, spice mound, oil bottles, stock cube, yam and cassava with cut flesh, plantain vs. alloco slices, palm-nut cluster, cow tripe honeycomb, snail, crab, shrimp, clams, kenkey in its husk, a banku ball, sorghum stalks, and a sparkling **Golden Pepper**.
+
+### UI icons (31) and rival chef portraits (16) (`UiIcon`, `ChefAvatar`)
+
+<p align="center"><img src="docs/art/icons-and-chefs.png" alt="UI icons and chef portraits" width="460"/></p>
+
+- **Icons:** stopwatch, star, flame, cookbook, trophy, crown, map, lock, quiz bubble, scroll, radio, sun/moon/sunrise, pot, and rank icons (wooden spoon, skewer, party popper, chef's hat), all in the same outline style.
+- **Chef portraits:** each rival has a portrait with a headwrap (gele) in their country's colours. Chef Mamadou wears a toque and beard.
+
+### Illustrated set pieces
+
+| Piece | What it does |
+| :--- | :--- |
+| **`Pot`** | 2.5D cast-iron pot with gradient body, rim lip, handles and highlights, sitting on a log fire with **flickering animated flames**. The stew surface **grows as the pot fills**, gets rice grains and greens, and steam puffs rise. It shakes when you tap an impostor and wears a crown when you win. |
+| **`FinishedDish`** | Plates the finished dish from its recipe in **5 styles**: rice mound (jollof red, waakye brown or white rice with a separate sauce), swallow + soup bowl (fufu, pounded yam, akume, tô), grain mound with sauce (attiéké, cachupa, dambou), stew bowl, and grill plate. Real toppings from the recipe are placed on top, with steam. |
+| **`Flag`** | All 16 national flags drawn as vectors (stars, crescents and Cape Verde's ring of 10 stars included), because emoji flags don't render on Windows or many Android devices. |
+| **`WestAfricaMap`** | Real country outlines (see below). |
+| **App icon & share card** | Generated from the same SVG art: home-screen icons (192/512/maskable/Apple) and a 1200×630 link-preview image. |
+
+---
+
+## 🗺️ The live kitchen map
+
+- **Real geography:** country outlines come from **Natural Earth 1:50m** data (public domain, via `world-atlas`), projected with Mercator and fitted to the 16 countries. A build script turned them into compact SVG paths in `src/data/map/westAfricaShapes.ts`, together with real capital-city pin positions. Neighbouring countries are drawn as sand-coloured context.
+- **Your campaign at a glance:** conquered kitchens are filled in their national colour, unlocked ones are tinted, and locked ones are hatched. Your next battle **pulses**, a dotted **campaign route** links the capitals you've reached, open kitchens puff **steam**, and the selected country lifts off the map on a hard shadow.
+- **Actually live:** the header clock shows Lagos time, and each capital's card shows its **real local time** and what people are typically eating there right now (e.g. *13:38 in Yamoussoukro → Lunch: Garba (attiéké & tuna)*). The map dims and shows a moon at night.
+- **Kitchen Radio:** an "ON AIR" ticker rotating through food facts from all 32 dishes.
+
+---
+
+## ⚙️ Gameplay systems
+
+### Rival chef AI (`useOpponentBot`)
+The rival isn't a fixed-speed progress bar:
+- **Chases:** cooks up to 50% faster when you're ahead, and eases off (down to −35%) when it's far ahead, so rounds stay tense.
+- **Frenzies:** every 7–12 s it goes into a ~3 s stirring frenzy at about 2× speed. Its pot turns red and shakes, a 🔥 FRENZY tag appears, and a banner calls it out.
+- **Closes:** in the last 15 seconds it pushes 25% harder if it's behind.
+- **Punishes:** it gains whenever you tap an impostor or let a real ingredient drop.
+
+### Difficulty & balancing (`difficultyFormula`)
+Spawn rate, fall speed, decoy ratio and rival speed all ramp **every 8 seconds** within a round and with each country's **heat level (1–5)**. The balance was tuned by running automated players through real rounds in a headless browser:
+
+| Simulated player | Typical result |
+| :--- | :--- |
+| 60% accuracy, occasional mis-taps | loses most kitchens |
+| 85% accuracy | wins, including Cape Verde (heat 5) |
+
+### Other systems
+- **Signature recipe card:** 6 ingredient slots in the HUD tick off as you catch them.
+- **Combo meter:** builds with each correct catch and turns red "ON FIRE" at 3+.
+- **Golden Pepper:** ~4% spawn chance; it falls faster and triggers Spice Rush.
+- **Instant touch response:** a tap counts the moment your finger touches down, and the token freezes where you touched it while it pops, so fast-falling items never "miss" a real tap.
+- **Fair timer:** a 1-second countdown independent of renders, which pauses during the quiz and when the app goes to the background.
+- **Progress saving:** unlocked kitchens, best scores and your cookbook are stored on the device with AsyncStorage.
+
+---
+
+## 🧠 Learning through play
+
+- **87 ingredient facts** (`src/data/lore/ingredientFacts.ts`). One appears the first time each ingredient lands in your pot. A few examples:
+  - "gumbo" comes from *ki-ngombo*, a Bantu word for okra
+  - Nigeria grows about two-thirds of the world's yams
+  - attiéké joined UNESCO's heritage list in 2024
+  - stockfish is Norwegian cod that Nigeria has bought for over a century
+- **32 culture cards:** a story and a "Did you know?" for every dish, shown on the victory screen and collected in the cookbook.
+- **Kitchen Quiz generator** (`trivia.ts`): questions are built from the game's own recipe data, so the answers are always consistent with what you just cooked. There are three question types:
+  - *Which ingredient does NOT belong in this dish?*
+  - *Which country is famous for this dish?*
+  - *What is this dish's local name?*
+- **Fact of the Day** on the home screen.
+- **Victory breakdown:** after each win you see "What goes in the pot" and "Impostors you dodged".
+
+---
+
+## 🌐 Play on the web & deploy to Vercel
+
+The same codebase builds a **mobile-first web app**:
+
+- **Touch-tuned:** pinch-zoom and double-tap zoom are disabled so rapid taps register, pull-to-refresh is off mid-game, there's no tap highlight or text selection, and the layout uses dynamic viewport height (`100dvh`) so the browser bar never covers the pot.
+- **Sound that works on phones:** a dedicated **Web Audio engine** (`src/hooks/audio/webAudio.ts`) decodes each clip once and unlocks audio on your first touch, which mobile Safari and Chrome require. It plays overlapping sounds with low latency and, on iOS 17+, still plays when the ringer switch is on silent. Android browsers also vibrate on catches and mistakes.
+- **Installable (PWA):** a web manifest, app icons, theme colour, standalone display and a "Lighting the fire…" boot splash.
+- **Desktop & tablets:** the game is centred in a phone-sized column.
+- **Link previews:** Open Graph and Twitter tags with the custom share card.
+
+<p align="center"><img src="docs/art/desktop-web.png" alt="Desktop web view" width="640"/></p>
+
+### Deploy to Vercel
+1. In Vercel, click **Add New → Project** and import this repo.
+2. Set **Application Preset** to **Other**. Leave everything else as it is; `vercel.json` already provides:
+   - build command: `npm run build:web` (`expo export --platform web`)
+   - output directory: `dist`
+   - an SPA rewrite so deep links like `/world-map` survive a refresh
+   - immutable caching for the hashed bundles
+3. No environment variables are needed. Click **Deploy**.
+
+### Build the web version locally
+```bash
+npm install
+npm run build:web     # static site in dist/
+npx serve -s dist     # preview it
+```
+
+---
+
+## 🛠️ Under the hood
+
+| Area | Choice |
+| :--- | :--- |
+| Framework | React Native 0.88 + **Expo SDK 58** (iOS, Android, Web) |
+| Navigation | Expo Router (file-based, SPA on web) |
+| Language | TypeScript (strict) |
+| Animation | React Native Reanimated 4 for the falling ingredients; RN Animated for UI juice (springs, flicker, steam, confetti) |
+| Graphics | **react-native-svg**: every icon, ingredient, flag, pot, dish and the map |
+| Audio | expo-audio on native; a custom Web Audio engine on web |
+| Haptics | expo-haptics on native; `navigator.vibrate` on Android web |
+| Fonts | Lilita One + Nunito via `@expo-google-fonts` |
+| Storage | AsyncStorage (localStorage on web) |
+| Map data | Natural Earth 1:50m via `world-atlas`, `topojson-client`, `d3-geo` (build-time only) |
+| Hosting | Vercel static hosting |
+
+---
+
+## 🗂️ Project structure
+
+```
+app/                         Screens (Expo Router)
+  index.tsx                  Home: sunburst, crowned pot, fact of the day
+  world-map.tsx              Live kitchen map, country panel, Kitchen Radio
+  game.tsx                   The cook-off
+  culture-card.tsx           "Served!" victory screen
+  cookbook.tsx               Collectible recipe cards
+  leaderboard.tsx            Hall of Chefs: ranks, bests, history
+  _layout.tsx                Fonts, web phone-column, splash handling
+public/                      Web shell: index.html, manifest, icons, share image
+src/
+  theme/                     "Market Day" design tokens + colour helpers
+  components/
+    art/FoodIcon.tsx         48 ingredient shapes → 114 ingredients
+    art/UiIcon.tsx           31 UI icons + ChefAvatar portraits
+    kit/                     Chunky, Pot, FinishedDish, Flag, OutlineTitle, Backdrops
+    game/                    FallingIngredient, HUD (recipe strip, quiz, ticket, banners)
+    map/WestAfricaMap.tsx    Interactive SVG map
+  data/
+    countries/               16 countries × 2 dishes (ingredients, impostors, culture cards)
+    ingredients/             Master ingredient list (labels + local names)
+    lore/                    Ingredient facts, rivals, meal times, quiz generator
+    map/                     Generated country outlines + capital pins
+  hooks/
+    game/                    Game loop, rival AI, spawner, difficulty, combo
+    audio/                   Sound effects (native + Web Audio), haptics
+    storage/                 Unlocks, best scores, cookbook
+docs/                        Screenshots and art sheets used in this README
+```
+
+---
+
+## 🚀 Run it locally
+
+**Prerequisites:** Node.js 20+, npm, and the **Expo Go** app on your phone (or an emulator/simulator).
+
+```bash
+git clone https://github.com/Michvista/Jollof-Throne.git
+cd Jollof-Throne
+npm install
+npx expo start
+```
+
+- Scan the QR code with Expo Go (Android) or the Camera app (iOS).
+- Or press `a` for Android, `i` for iOS, or `w` for web.
+- To build an Android APK: `npx eas build -p android --profile preview`
+
+---
+
+## 🧭 The build journey
+
+| Stage | What changed |
+| :--- | :--- |
+| **v1: Hackathon build** | 16-country campaign, falling-ingredient gameplay, CPU rival, culture cards, cookbook, leaderboard. |
+| **Market Day redesign** | Replaced the dark/gold look with the bright sticker design system. Added the SVG pot on a live fire, kitchen wall and bunting, sunburst title, order ticket with countdown, named rival chefs, the live map built from real geography, ingredient facts, signature recipe card, Kitchen Quiz and Golden Pepper. Fixed a countdown timer that stalled and a win screen that never appeared. |
+| **Harder & smarter** | Rival AI with chasing, frenzies, a closing push and punishment for mistakes. Tougher tuning checked with simulated players. Plated finished dish at the end of each round. |
+| **Custom art set** | Every emoji replaced with hand-built vector art: 48 ingredient shapes, 31 UI icons, 16 chef portraits, 16 vector flags and 5 plating styles. Unused legacy components and libraries removed. |
+| **Mobile web** | Vercel-ready PWA with a touch-tuned viewport, Web Audio sound engine, instant touch-down taps, Android vibration, app icons, share card and a desktop phone-column. |
+
+---
+
+## 📜 Cultural dedication
+
+*Jollof Throne* honours the market women, street-stall cooks, chefs and grandmothers across West Africa whose recipes have fed generations and crossed oceans. The rival chefs are fictional and the rivalry is playful. Every kitchen on this map is a winner.

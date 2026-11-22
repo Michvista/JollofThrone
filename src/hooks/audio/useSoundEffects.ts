@@ -1,7 +1,8 @@
 import { useEffect, useRef, useCallback } from 'react';
 import { Platform } from 'react-native';
+import { webAudio } from './webAudio';
 
-// Safe dynamic loader to prevent ExponentAV crashes in environments where native module is absent
+// expo-audio is loaded defensively so a missing native module never crashes the game.
 let expoAudioModule: any = null;
 try {
   expoAudioModule = require('expo-audio');
@@ -9,137 +10,70 @@ try {
   expoAudioModule = null;
 }
 
-let expoAvModule: any = null;
-if (!expoAudioModule) {
-  try {
-    expoAvModule = require('expo-av');
-  } catch {
-    expoAvModule = null;
-  }
-}
+const IS_WEB = Platform.OS === 'web';
 
-let webUserHasInteracted = false;
-if (Platform.OS === 'web' && typeof window !== 'undefined') {
-  const registerInteraction = () => {
-    webUserHasInteracted = true;
-    window.removeEventListener('pointerdown', registerInteraction);
-    window.removeEventListener('keydown', registerInteraction);
-  };
-  window.addEventListener('pointerdown', registerInteraction);
-  window.addEventListener('keydown', registerInteraction);
-}
+const SOURCES: Record<string, any> = {
+  correct: require('../../../assets/sounds/correct.wav'),
+  wrong: require('../../../assets/sounds/wrong.wav'),
+  combo: require('../../../assets/sounds/combo.wav'),
+  win: require('../../../assets/sounds/win.wav'),
+  lose: require('../../../assets/sounds/lose.wav'),
+  throne: require('../../../assets/sounds/throne.wav'),
+};
 
+const VOLUME: Record<string, number> = { correct: 0.7, wrong: 0.8, combo: 0.75, win: 0.9, lose: 0.9, throne: 0.9 };
+
+/**
+ * Sound effects.
+ * - Web: Web Audio engine (unlocked on first touch, overlapping, low latency).
+ * - iOS/Android: expo-audio players, one per clip.
+ */
 export const useSoundEffects = () => {
-  const audioPlayersRef = useRef<{ [key: string]: any }>({});
-  const avSoundsRef = useRef<{ [key: string]: any }>({});
+  const players = useRef<Record<string, any>>({});
 
   useEffect(() => {
-    let isMounted = true;
-
-    const loadSounds = async () => {
-      const soundSources: Record<string, any> = {
-        correct: require('../../../assets/sounds/correct.mp3'),
-        wrong: require('../../../assets/sounds/wrong.mp3'),
-        combo: require('../../../assets/sounds/combo.mp3'),
-        win: require('../../../assets/sounds/win.mp3'),
-        lose: require('../../../assets/sounds/lose.mp3'),
-        throne: require('../../../assets/sounds/throne.mp3'),
-      };
-
-      // 1. Try modern expo-audio (SDK 58 native audio standard)
-      if (expoAudioModule && typeof expoAudioModule.createAudioPlayer === 'function') {
-        try {
-          for (const [key, source] of Object.entries(soundSources)) {
-            try {
-              const player = expoAudioModule.createAudioPlayer(source);
-              if (isMounted) {
-                audioPlayersRef.current[key] = player;
-              }
-            } catch {
-              // Player create error handled safely
-            }
-          }
-          return;
-        } catch {
-          // Fallback handled safely
-        }
+    if (IS_WEB) {
+      webAudio.init(SOURCES);
+      return;
+    }
+    if (!expoAudioModule?.createAudioPlayer) return;
+    try {
+      expoAudioModule.setAudioModeAsync?.({ playsInSilentMode: true }).catch?.(() => {});
+    } catch {
+      // older expo-audio
+    }
+    for (const [key, source] of Object.entries(SOURCES)) {
+      try {
+        const p = expoAudioModule.createAudioPlayer(source);
+        p.volume = VOLUME[key] ?? 0.8;
+        players.current[key] = p;
+      } catch {
+        // a missing clip is never fatal
       }
-
-      // 2. Fallback to legacy expo-av if present and functional
-      if (expoAvModule && expoAvModule.Audio) {
-        try {
-          await expoAvModule.Audio.setAudioModeAsync({
-            playsInSilentModeIOS: true,
-            staysActiveInBackground: false,
-            shouldDuckAndroid: true,
-          });
-
-          for (const [key, source] of Object.entries(soundSources)) {
-            try {
-              const { sound } = await expoAvModule.Audio.Sound.createAsync(source, {
-                shouldPlay: false,
-              });
-              if (isMounted) {
-                avSoundsRef.current[key] = sound;
-              } else {
-                sound.unloadAsync();
-              }
-            } catch {
-              // Sound create error handled safely
-            }
-          }
-        } catch {
-          // Audio mode error handled safely
-        }
-      }
-    };
-
-    loadSounds();
-
+    }
     return () => {
-      isMounted = false;
-      Object.values(avSoundsRef.current).forEach((sound) => {
-        if (sound && typeof sound.unloadAsync === 'function') {
-          sound.unloadAsync().catch(() => {});
+      Object.values(players.current).forEach((p) => {
+        try {
+          p?.release?.();
+        } catch {
+          // ignore
         }
       });
-      Object.values(audioPlayersRef.current).forEach((player) => {
-        if (player && typeof player.release === 'function') {
-          try {
-            player.release();
-          } catch {
-            // ignore release error
-          }
-        }
-      });
+      players.current = {};
     };
   }, []);
 
   const playSound = useCallback((name: string) => {
-    if (Platform.OS === 'web' && !webUserHasInteracted) {
+    if (IS_WEB) {
+      webAudio.play(name, VOLUME[name] ?? 0.8);
       return;
     }
-
     try {
-      // 1. Check expo-audio player
-      const player = audioPlayersRef.current[name];
-      if (player) {
-        if (typeof player.seekTo === 'function') {
-          player.seekTo(0);
-        }
-        if (typeof player.play === 'function') {
-          player.play();
-        }
-        return;
-      }
-
-      // 2. Check expo-av sound
-      const avSound = avSoundsRef.current[name];
-      if (avSound && typeof avSound.replayAsync === 'function') {
-        avSound.replayAsync().catch(() => {});
-      }
+      const p = players.current[name];
+      p?.seekTo?.(0);
+      p?.play?.();
     } catch {
-      // Playback error caught safely - no crashes
+      // playback errors never crash the game
     }
   }, []);
 

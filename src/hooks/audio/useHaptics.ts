@@ -2,9 +2,24 @@ import { useCallback } from 'react';
 import * as Haptics from 'expo-haptics';
 import { Platform } from 'react-native';
 
+/** Android browsers support navigator.vibrate (iOS Safari silently ignores it). */
+const webVibrate = (pattern: number | number[]) => {
+  try {
+    if (typeof navigator !== 'undefined' && typeof (navigator as any).vibrate === 'function') {
+      (navigator as any).vibrate(pattern);
+    }
+  } catch {
+    // unsupported
+  }
+};
+
 export const useHaptics = () => {
   const triggerSuccess = useCallback(() => {
-    if (Platform.OS !== 'web') {
+    if (Platform.OS === 'web') {
+      webVibrate(12);
+      return;
+    }
+    {
       try {
         Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
       } catch {
@@ -14,7 +29,11 @@ export const useHaptics = () => {
   }, []);
 
   const triggerError = useCallback(() => {
-    if (Platform.OS !== 'web') {
+    if (Platform.OS === 'web') {
+      webVibrate([40, 40, 40]);
+      return;
+    }
+    {
       try {
         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
       } catch {
@@ -24,7 +43,11 @@ export const useHaptics = () => {
   }, []);
 
   const triggerCombo = useCallback(() => {
-    if (Platform.OS !== 'web') {
+    if (Platform.OS === 'web') {
+      webVibrate(25);
+      return;
+    }
+    {
       try {
         Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
       } catch {
@@ -34,7 +57,11 @@ export const useHaptics = () => {
   }, []);
 
   const triggerWin = useCallback(() => {
-    if (Platform.OS !== 'web') {
+    if (Platform.OS === 'web') {
+      webVibrate([30, 60, 80]);
+      return;
+    }
+    {
       try {
         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       } catch {
