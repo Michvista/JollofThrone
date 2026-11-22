@@ -11,6 +11,7 @@ import { useBestScores } from '../src/hooks/storage/useBestScores';
 import { Chunky, ChunkyButton, IconBubble } from '../src/components/kit/Chunky';
 import { Pot } from '../src/components/kit/Pot';
 import { Flag } from '../src/components/kit/Flag';
+import { FinishedDish } from '../src/components/kit/FinishedDish';
 import { Bunting, KitchenWall } from '../src/components/kit/Backdrops';
 import {
   TimerPill,
@@ -42,6 +43,7 @@ export default function GameScreen() {
   const g = useGameLoop({
     country,
     dishIndex,
+    rivalName: rival.name,
     onGameEnd: (won, finalScore) => {
       recordScore({
         countryId: country.id,
@@ -76,7 +78,7 @@ export default function GameScreen() {
             facts: String(g.collected.length),
           },
         });
-      }, 1600);
+      }, 2400);
       return () => clearTimeout(t);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -140,7 +142,7 @@ export default function GameScreen() {
               isCorrect={item.isCorrect}
               isGolden={item.isGolden}
               xNormalized={item.x}
-              fallDuration={g.difficultyParams.fallDuration + 600}
+              fallDuration={g.difficultyParams.fallDuration}
               fallDistance={field.h - 40}
               fieldWidth={field.w}
               ringColor={country.palette.primary}
@@ -148,17 +150,22 @@ export default function GameScreen() {
                 g.handleIngredientTap(ingredientId, ok, golden);
                 g.removeIngredient(id);
               }}
-              onMiss={g.removeIngredient}
+              onMiss={(id) => {
+                g.handleMiss(item.isCorrect && !item.isGolden);
+                g.removeIngredient(id);
+              }}
             />
           );
         })}
 
         <FactToast factKey={g.factPop?.key} ingredientId={g.factPop?.ingredientId} />
-        <BonusBanner bannerKey={g.bonusBanner?.key} text={g.bonusBanner?.text} color={g.bonusBanner?.color} />
+        {g.status === 'playing' && (
+          <BonusBanner bannerKey={g.bonusBanner?.key} text={g.bonusBanner?.text} color={g.bonusBanner?.color} />
+        )}
 
         <Animated.View pointerEvents="none" style={[styles.stampWrap, { opacity: stamp, transform: [{ scale: stamp }, { rotate: '8deg' }] }]}>
           <Chunky color={C.chili} depth={4} radius={R.s} innerStyle={{ paddingHorizontal: 14, paddingVertical: 6 }}>
-            <Text style={styles.stampText}>IMPOSTOR! −2%</Text>
+            <Text style={styles.stampText}>IMPOSTOR! −5%</Text>
           </Chunky>
         </Animated.View>
       </View>
@@ -178,7 +185,7 @@ export default function GameScreen() {
             </Chunky>
           </View>
           <View style={styles.side}>
-            <RivalCard fill={g.opponentFill} name={rival.name} emoji={rival.emoji} color={shade(country.palette.potFill, 0.1)} />
+            <RivalCard fill={g.opponentFill} name={rival.name} emoji={rival.emoji} color={shade(country.palette.potFill, 0.1)} rushing={g.rivalRushing} />
           </View>
         </View>
       </View>
@@ -191,6 +198,7 @@ export default function GameScreen() {
       {g.status === 'won' && (
         <View style={styles.overlay} pointerEvents="none">
           <Text style={styles.served}>SERVED!</Text>
+          <FinishedDish dish={g.activeDish} color={country.palette.potFill} size={250} />
           <Text style={styles.servedSub}>{g.activeDish.name} is ready 👑</Text>
         </View>
       )}

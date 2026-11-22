@@ -6,6 +6,7 @@ import { Sunburst } from '../src/components/kit/Backdrops';
 import { Chunky, ChunkyButton } from '../src/components/kit/Chunky';
 import { OutlineTitle } from '../src/components/kit/OutlineTitle';
 import { Flag } from '../src/components/kit/Flag';
+import { FinishedDish } from '../src/components/kit/FinishedDish';
 import { COUNTRIES_MAP, ALL_COUNTRIES } from '../src/data/countries';
 import { MASTER_INGREDIENTS } from '../src/data/ingredients/master-ingredients';
 import { useCookbook } from '../src/hooks/storage/useCookbook';
@@ -109,14 +110,12 @@ export default function VictoryScreen() {
         </View>
 
         <Animated.View style={[styles.plateWrap, { transform: [{ scale: pop }] }]}>
-          <View style={styles.plateShadow} />
-          <View style={styles.plate}>
-            <View style={styles.plateInner}>
-              <Text style={{ fontSize: 76 }}>{dish.cultureCard.emoji}</Text>
-            </View>
-          </View>
+          <FinishedDish dish={dish} color={country.palette.potFill} size={Math.min(300, w - 40)} />
           <View style={styles.flagSticker}>
             <Flag id={country.id} size={26} radius={5} />
+          </View>
+          <View style={styles.dishTag}>
+            <Text style={styles.dishTagText}>YOUR FINISHED DISH</Text>
           </View>
         </Animated.View>
 
@@ -192,7 +191,15 @@ const styles = StyleSheet.create({
   wrap: { alignSelf: 'center', padding: 16, paddingBottom: 36, alignItems: 'stretch' },
   starsRow: { flexDirection: 'row', justifyContent: 'center', gap: 6, marginTop: -2 },
   star: { fontSize: 36 },
-  plateWrap: { alignSelf: 'center', marginTop: 10, width: 170, height: 170 },
+  plateWrap: { alignSelf: 'center', marginTop: 18, alignItems: 'center' },
+  dishTag: {
+    marginTop: 6,
+    backgroundColor: C.ink,
+    borderRadius: 999,
+    paddingHorizontal: 12,
+    paddingVertical: 4,
+  },
+  dishTagText: { fontFamily: F.black, fontSize: 11, color: C.palm, letterSpacing: 1 },
   plateShadow: { position: 'absolute', top: 8, left: 0, width: 170, height: 170, borderRadius: 85, backgroundColor: C.ink },
   plate: {
     width: 170,
@@ -214,7 +221,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  flagSticker: { position: 'absolute', right: 4, top: 8, transform: [{ rotate: '12deg' }] },
+  flagSticker: { position: 'absolute', right: 0, top: 0, transform: [{ rotate: '12deg' }] },
   dishName: {
     fontFamily: F.display,
     fontSize: 32,

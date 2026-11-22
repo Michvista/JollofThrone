@@ -14,11 +14,13 @@ import { makeTrivia, TriviaQuestion } from '../../data/lore/trivia';
 export type GameStatus = 'intro' | 'playing' | 'quiz' | 'won' | 'lost' | 'paused';
 
 export const SIGNATURE_COUNT = 6;
-const RUSH_MS = 6000;
+const RUSH_MS = 5000;
+const RUSH_MULT = 1.5;
 
 interface UseGameLoopProps {
   country: Country;
   dishIndex?: number;
+  rivalName?: string;
   onGameEnd?: (won: boolean, score: number) => void;
 }
 
@@ -27,7 +29,7 @@ export interface FactPop {
   ingredientId: string;
 }
 
-export const useGameLoop = ({ country, dishIndex = 0, onGameEnd }: UseGameLoopProps) => {
+export const useGameLoop = ({ country, dishIndex = 0, rivalName = 'Rival', onGameEnd }: UseGameLoopProps) => {
   const activeDish: Dish = country.dishes[dishIndex] || country.dishes[0];
   const signature = useMemo(
     () => Array.from(new Set(activeDish.correctIngredients)).slice(0, SIGNATURE_COUNT),
@@ -55,6 +57,8 @@ export const useGameLoop = ({ country, dishIndex = 0, onGameEnd }: UseGameLoopPr
   scoreRef.current = score;
   const fillRef = useRef(playerFill);
   fillRef.current = playerFill;
+  const timeRef = useRef(timeLeft);
+  timeRef.current = timeLeft;
   const seenRef = useRef<Set<string>>(new Set());
   const onGameEndRef = useRef(onGameEnd);
   onGameEndRef.current = onGameEnd;
@@ -93,13 +97,20 @@ export const useGameLoop = ({ country, dishIndex = 0, onGameEnd }: UseGameLoopPr
     [clearAllIngredients, soundEffects, haptics]
   );
 
+  function banner(text: string, color: string) {
+    setBonusBanner({ key: Date.now(), text, color });
+  }
+
   const endGameRef = useRef(endGame);
   endGameRef.current = endGame;
 
-  const { opponentFill, resetOpponent, bumpOpponent } = useOpponentBot({
+  const { opponentFill, rushing: rivalRushing, resetOpponent, bumpOpponent } = useOpponentBot({
     fillPerSecond: difficultyParams.opponentFillPerSecond,
     isPlaying,
+    playerFillRef: fillRef,
+    timeLeftRef: timeRef,
     onOpponentFilled: () => endGameRef.current(false),
+    onRush: () => banner(`🔥 ${rivalName} is stirring like crazy!`, '#E5432D'),
   });
   const oppRef = useRef(opponentFill);
   oppRef.current = opponentFill;
@@ -115,61 +126,82 @@ export const useGameLoop = ({ country, dishIndex = 0, onGameEnd }: UseGameLoopPr
     []
   );
 
-  const banner = (text: string, color: string) => setBonusBanner({ key: Date.now(), text, color });
+
+  // live values for callbacks captured by already-falling tokens
+  const live = useRef({ combo: 0, rushUntil: 0, signatureDone: false });
+  live.current.combo = combo;
+  live.current.rushUntil = rushUntil;
+  live.current.signatureDone = signatureDone;
+  const fx = useRef({ soundEffects, haptics, incrementCombo, resetCombo, bumpOpponent });
+  fx.current = { soundEffects, haptics, incrementCombo, resetCombo, bumpOpponent };
 
   const handleIngredientTap = useCallback(
     (ingredientId: string, isCorrect: boolean, isGolden?: boolean) => {
       if (statusRef.current !== 'playing') return;
+      const { soundEffects: sfx, haptics: hx } = fx.current;
       if (isGolden) {
         setRushUntil(Date.now() + RUSH_MS);
+        live.current.rushUntil = Date.now() + RUSH_MS;
         setScore((s) => s + 50);
-        addFill(4);
-        banner('🌶️ SPICE RUSH! x2', '#FFC23D');
-        soundEffects.playCombo();
-        haptics.triggerCombo();
+        addFill(3);
+        banner('🌶️ SPICE RUSH! x1.5', '#FFC23D');
+        sfx.playCombo();
+        hx.triggerCombo();
         return;
       }
       if (isCorrect) {
-        const nextCombo = combo + 1;
-        const mult = Date.now() < rushUntil ? 2 : 1;
-        incrementCombo();
+        const nextCombo = live.current.combo + 1;
+        live.current.combo = nextCombo;
+        const mult = Date.now() < live.current.rushUntil ? RUSH_MULT : 1;
+        fx.current.incrementCombo();
         setScore((s) => s + scoring.calculateScoreChange(true, nextCombo) * mult);
         addFill(scoring.calculateFillChange(true, nextCombo) * mult);
         if (nextCombo >= 3) {
-          soundEffects.playCombo();
-          haptics.triggerCombo();
+          sfx.playCombo();
+          hx.triggerCombo();
         } else {
-          soundEffects.playCorrect();
-          haptics.triggerSuccess();
+          sfx.playCorrect();
+          hx.triggerSuccess();
         }
-        // first time this round: unlock its fact + tick recipe card
         if (!seenRef.current.has(ingredientId)) {
           seenRef.current.add(ingredientId);
           setFactPop({ key: Date.now(), ingredientId });
           setCollected((prev) => {
             const next = [...prev, ingredientId];
-            if (!signatureDone && signature.every((id) => next.includes(id))) {
+            if (!live.current.signatureDone && signature.every((id) => next.includes(id))) {
+              live.current.signatureDone = true;
               setSignatureDone(true);
               setScore((s) => s + 100);
-              addFill(12);
-              banner('📜 SIGNATURE RECIPE! +12%', '#22A06B');
+              addFill(10);
+              banner('📜 SIGNATURE RECIPE! +10%', '#22A06B');
             }
             return next;
           });
         }
       } else {
-        resetCombo();
+        live.current.combo = 0;
+        fx.current.resetCombo();
+        fx.current.bumpOpponent(2);
         setScore((s) => Math.max(0, s + scoring.calculateScoreChange(false, 0)));
         addFill(scoring.calculateFillChange(false, 0));
         setWrongEffectTrigger((p) => p + 1);
         setIsHitWrong(true);
         setTimeout(() => setIsHitWrong(false), 300);
-        soundEffects.playWrong();
-        haptics.triggerError();
+        sfx.playWrong();
+        hx.triggerError();
       }
     },
-    [combo, rushUntil, incrementCombo, resetCombo, addFill, soundEffects, haptics, signature, signatureDone]
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [addFill, signature]
   );
+
+  /** A real ingredient fell past the pot: combo breaks and the rival grabs it. */
+  const handleMiss = useCallback((wasCorrect: boolean) => {
+    if (statusRef.current !== 'playing' || !wasCorrect) return;
+    live.current.combo = 0;
+    fx.current.resetCombo();
+    fx.current.bumpOpponent(1);
+  }, []);
 
   // countdown timer — 1s ticks, independent of fill updates
   useEffect(() => {
@@ -203,7 +235,7 @@ export const useGameLoop = ({ country, dishIndex = 0, onGameEnd }: UseGameLoopPr
       const right = index === trivia.answer;
       if (right) {
         setScore((s) => s + 75);
-        addFill(12);
+        addFill(10);
         soundEffects.playCombo();
         haptics.triggerCombo();
       } else {
@@ -269,6 +301,8 @@ export const useGameLoop = ({ country, dishIndex = 0, onGameEnd }: UseGameLoopPr
     rushActive,
     bonusBanner,
     handleIngredientTap,
+    handleMiss,
+    rivalRushing,
     removeIngredient,
     restartGame,
     startGame,

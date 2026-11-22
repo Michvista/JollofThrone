@@ -27,10 +27,10 @@ A bright, tactile 2.5D look: chunky ink outlines, hard drop-shadows, a spinning 
 | <img src="docs/screenshots/5-game-quiz.png" width="180"/> | <img src="docs/screenshots/6-victory.png" width="180"/> | <img src="docs/screenshots/7-cookbook.png" width="180"/> | <img src="docs/screenshots/8-leaderboard.png" width="180"/> |
 
 **New gameplay layers**
-- 📜 **Signature recipe card**: collect the dish's 6 key ingredients for a +12% bonus.
+- 📜 **Signature recipe card**: collect the dish's 6 key ingredients for a +10% bonus.
 - 🧠 **Fact Unlocked**: the first time each ingredient lands in your pot, you learn something real about it.
-- 🧩 **Kitchen Quiz**: a mid-round question (impostor ingredient, dish origin, local dish names). Get it right for +12%; get it wrong and the rival gains ground.
-- 🌶️ **Golden Pepper → Spice Rush**: double fill for 6 seconds.
+- 🧩 **Kitchen Quiz**: a mid-round question (impostor ingredient, dish origin, local dish names). Get it right for +10%; get it wrong and the rival gains ground.
+- 🌶️ **Golden Pepper → Spice Rush**: 1.5x fill for 5 seconds.
 - 👩🏾‍🍳 **Named rival chefs** for each kitchen, with their own trash talk.
 - 🗺️ **Live Kitchen Map**: real country outlines (Natural Earth), each capital's real local time and what's typically being eaten there right now, a campaign route, and "Kitchen Radio" food facts.
 

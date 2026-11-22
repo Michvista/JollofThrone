@@ -1,54 +1,90 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, MutableRefObject } from 'react';
 import { GAME_CONFIG } from '../../constants/gameConfig';
 
 interface UseOpponentBotProps {
   fillPerSecond: number;
   isPlaying: boolean;
+  playerFillRef: MutableRefObject<number>;
+  timeLeftRef: MutableRefObject<number>;
   onOpponentFilled?: () => void;
+  onRush?: () => void;
 }
 
+const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
+
+/**
+ * Rival chef AI.
+ * - Chases: speeds up when you're ahead, eases off when it's far ahead (keeps games tight).
+ * - Rushes: every 7–12s it goes into a 3s "stirring frenzy" at ~2x speed.
+ * - Closer: in the last 15s it pushes harder if it's behind.
+ * - Punishes: the game bumps it when you tap impostors or let real ingredients drop.
+ */
 export const useOpponentBot = ({
   fillPerSecond,
   isPlaying,
+  playerFillRef,
+  timeLeftRef,
   onOpponentFilled,
+  onRush,
 }: UseOpponentBotProps) => {
   const [opponentFill, setOpponentFill] = useState<number>(0);
-  const onOpponentFilledRef = useRef(onOpponentFilled);
-  onOpponentFilledRef.current = onOpponentFilled;
+  const [rushing, setRushing] = useState(false);
+  const fillRef = useRef(0);
+  const onFilledRef = useRef(onOpponentFilled);
+  onFilledRef.current = onOpponentFilled;
+  const onRushRef = useRef(onRush);
+  onRushRef.current = onRush;
+  const rushUntil = useRef(0);
+  const nextRush = useRef(0);
+  const rateRef = useRef(fillPerSecond);
+  rateRef.current = fillPerSecond;
 
   useEffect(() => {
     if (!isPlaying) return;
+    if (!nextRush.current) nextRush.current = Date.now() + 6000 + Math.random() * 4000;
 
     const interval = setInterval(() => {
-      setOpponentFill((prev) => {
-        if (prev >= 100) return prev;
+      const now = Date.now();
+      const prev = fillRef.current;
+      if (prev >= 100) return;
 
-        const jitter = (Math.random() - 0.5) * 0.6; // random between -0.3 and 0.3
-        const increment = fillPerSecond * (GAME_CONFIG.OPPONENT_TICK_MS / 1000) + jitter;
-        const nextFill = Math.min(100, Math.max(0, prev + increment));
+      // schedule frenzies
+      if (now >= nextRush.current && now > rushUntil.current) {
+        rushUntil.current = now + 2600 + Math.random() * 900;
+        nextRush.current = rushUntil.current + 7000 + Math.random() * 5000;
+        setRushing(true);
+        onRushRef.current?.();
+      }
+      const isRushing = now < rushUntil.current;
+      if (!isRushing) setRushing(false);
 
-        if (nextFill >= 100 && onOpponentFilledRef.current) {
-          onOpponentFilledRef.current();
-        }
+      const gap = playerFillRef.current - prev;
+      let mult = 1 + clamp(gap / 50, -0.35, 0.5);
+      if (isRushing) mult *= 2.1;
+      if (timeLeftRef.current <= 15 && gap > 0) mult *= 1.25;
+      mult *= 0.85 + Math.random() * 0.3;
 
-        return nextFill;
-      });
+      const next = clamp(prev + rateRef.current * (GAME_CONFIG.OPPONENT_TICK_MS / 1000) * mult, 0, 100);
+      fillRef.current = next;
+      setOpponentFill(next);
+      if (next >= 100) onFilledRef.current?.();
     }, GAME_CONFIG.OPPONENT_TICK_MS);
 
     return () => clearInterval(interval);
-  }, [isPlaying, fillPerSecond]);
+  }, [isPlaying, playerFillRef, timeLeftRef]);
 
   const resetOpponent = () => {
+    fillRef.current = 0;
+    rushUntil.current = 0;
+    nextRush.current = 0;
+    setRushing(false);
     setOpponentFill(0);
   };
 
   const bumpOpponent = (amount: number) => {
-    setOpponentFill((prev) => Math.min(99, prev + amount));
+    fillRef.current = Math.min(99, fillRef.current + amount);
+    setOpponentFill(fillRef.current);
   };
 
-  return {
-    opponentFill,
-    resetOpponent,
-    bumpOpponent,
-  };
+  return { opponentFill, rushing, resetOpponent, bumpOpponent };
 };

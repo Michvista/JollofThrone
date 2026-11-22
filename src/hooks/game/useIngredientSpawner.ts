@@ -22,8 +22,8 @@ export const useIngredientSpawner = ({
 
   const spawnIngredient = useCallback(() => {
     idCounter.current += 1;
-    // ~6% chance of a Golden Pepper power-up (never two in a row)
-    const golden = idCounter.current > 4 && Math.random() < 0.06;
+    // ~4% chance of a Golden Pepper power-up (never two in a row)
+    const golden = idCounter.current > 4 && Math.random() < 0.04;
     const picked = golden
       ? { ingredientId: 'golden-pepper', isCorrect: true }
       : ingredientWeighting.pickIngredient(dish, wrongRatio);

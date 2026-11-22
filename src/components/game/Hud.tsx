@@ -151,7 +151,7 @@ export const ComboBadge: React.FC<{ combo: number; rush: boolean }> = ({ combo, 
       </Animated.View>
       {rush && (
         <Chunky color={C.palm} depth={3} radius={R.pill} innerStyle={{ paddingHorizontal: 8, paddingVertical: 2 }}>
-          <Text style={styles.rushText}>🌶️ x2</Text>
+          <Text style={styles.rushText}>🌶️ x1.5</Text>
         </Chunky>
       )}
     </View>
@@ -159,9 +159,20 @@ export const ComboBadge: React.FC<{ combo: number; rush: boolean }> = ({ combo, 
 };
 
 /* ---------- Rival ---------- */
-export const RivalCard: React.FC<{ fill: number; name: string; emoji: string; color: string }> = ({ fill, name, emoji, color }) => (
+export const RivalCard: React.FC<{ fill: number; name: string; emoji: string; color: string; rushing?: boolean }> = ({
+  fill,
+  name,
+  emoji,
+  color,
+  rushing,
+}) => (
   <View style={{ alignItems: 'center', width: 104 }}>
-    <Pot size={84} fill={fill} color={color} fire steam={false} metal="enamel" enamelColor={C.sky} />
+    {rushing && (
+      <View style={styles.rushTag}>
+        <Text style={styles.rushTagText}>🔥 FRENZY</Text>
+      </View>
+    )}
+    <Pot size={84} fill={fill} color={color} fire steam={!!rushing} shake={rushing} metal="enamel" enamelColor={rushing ? C.chili : C.sky} />
     <Chunky color={C.paper} depth={3} radius={R.s} style={{ marginTop: -4 }} innerStyle={styles.rival}>
       <Text style={styles.rivalName} numberOfLines={1}>
         {emoji} {name}
@@ -231,8 +242,9 @@ export const IntroCard: React.FC<{
           </View>
           <View style={styles.rules}>
             <Text style={styles.rule}>👆 Tap the ingredients that belong in the pot</Text>
-            <Text style={styles.rule}>🚫 Dodge the impostors from other kitchens</Text>
-            <Text style={styles.rule}>🌶️ Golden pepper = SPICE RUSH (double fill)</Text>
+            <Text style={styles.rule}>🚫 Impostors cost −5% and feed your rival</Text>
+            <Text style={styles.rule}>⬇️ Let a real ingredient drop? The rival grabs it</Text>
+            <Text style={styles.rule}>🌶️ Golden pepper = SPICE RUSH (x1.5 fill)</Text>
             <Text style={styles.rule}>🧠 Answer the Kitchen Quiz mid-round for a boost</Text>
           </View>
           <View style={styles.vsRow}>
@@ -266,7 +278,7 @@ export const TriviaCard: React.FC<{
       <Animated.View style={{ width: '100%', maxWidth: 380, transform: [{ scale: pop }] }}>
         <View style={styles.quizTag}>
           <Chunky color={C.plum} depth={4} radius={R.pill} innerStyle={{ paddingHorizontal: 14, paddingVertical: 5 }}>
-            <Text style={styles.quizTagText}>🧠 KITCHEN QUIZ · +12% IF RIGHT</Text>
+            <Text style={styles.quizTagText}>🧠 KITCHEN QUIZ · +10% IF RIGHT</Text>
           </Chunky>
         </View>
         <Chunky color={C.paper} depth={7} radius={R.xl} innerStyle={{ padding: 18, paddingTop: 26 }}>
@@ -298,7 +310,7 @@ export const TriviaCard: React.FC<{
           {picked !== null && (
             <View style={{ marginTop: 14, gap: 12 }}>
               <Text style={[styles.verdict, { color: right ? C.leafDark : C.chiliDark }]}>
-                {right ? '✅ Correct! Pot +12%' : '❌ Not quite. Rival gains ground!'}
+                {right ? '✅ Correct! Pot +10%' : '❌ Not quite. Rival gains ground!'}
               </Text>
               <Text style={styles.explain}>{q.explain}</Text>
               <ChunkyButton label="BACK TO THE POT" color={C.jollof} onPress={onDone} />
@@ -370,6 +382,18 @@ const styles = StyleSheet.create({
   comboLbl: { fontFamily: F.black, fontSize: 9, color: C.inkSoft, letterSpacing: 0.8 },
   rushText: { fontFamily: F.display, fontSize: 13, color: C.ink },
 
+  rushTag: {
+    position: 'absolute',
+    top: -14,
+    zIndex: 5,
+    backgroundColor: C.chili,
+    borderRadius: 8,
+    borderWidth: 2,
+    borderColor: C.ink,
+    paddingHorizontal: 6,
+    paddingVertical: 1,
+  },
+  rushTagText: { fontFamily: F.black, fontSize: 10, color: C.white },
   rival: { paddingHorizontal: 7, paddingVertical: 4, width: 104, alignItems: 'center' },
   rivalName: { fontFamily: F.black, fontSize: 10, color: C.ink },
   bar: { width: '100%', height: 7, borderRadius: 4, backgroundColor: C.creamDeep, marginTop: 3, overflow: 'hidden' },
