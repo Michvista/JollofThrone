@@ -42,6 +42,7 @@ Each item is a separate dated commit. Judges can open any commit to see the exac
 | 30 Nov | **Daily Challenge.** Same dish and same ingredient sequence for everyone each day (seeded, works offline), first try counts, day streaks and a Wordle-style share card. **Kitchen Rush:** an endless mode with 3 lives and timed orders. **96 collectible stars.** First round eased for new players. | "A reason to play more than once"; gameplay & engagement; public interest | `ad2618d` |
 | 30 Nov | **40% lighter download.** Only the font weights in use are bundled, sounds are compressed, and the offline cache dropped from 5.4 to 3.3 MB. Playable in ~7 s on Fast 3G. **Android APK config** (`eas.json`). | "Real-world constraints such as poor connectivity" | `2abb9b6` |
 | 30 Nov | **End-to-end test extended** to Daily, Rush and Settings: **35/35 checks pass**, 0 console errors. Accessible switch states. | "No broken flows or console errors" | `a6e1970` |
+| 1 Dec | **Android build readiness.** `expo-doctor` 20/20: added the missing native packages (would have crashed the APK on launch), moved to the SDK 58 splash-screen plugin, applied Expo updates. Quiz answers are now labelled for screen readers. | "Does it run without breaking?" | _see git log_ |
 | _date_ | _next improvement (e.g. a fix from playtest feedback)_ | | |
 
 ---

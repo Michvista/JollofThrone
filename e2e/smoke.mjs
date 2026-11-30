@@ -79,7 +79,7 @@ const playRound = async (labels, maxMs = 75000) => {
     }
     if (await page.getByText('KITCHEN QUIZ').count()) {
       quiz = true;
-      const opts = page.locator('[tabindex="0"]');
+      const opts = page.locator('[aria-label^="Answer:"]');
       const n = await opts.count();
       const box = await opts.nth(n - 1).boundingBox().catch(() => null);
       if (box) await touch(box.x + box.width / 2, box.y + box.height / 2, 80);

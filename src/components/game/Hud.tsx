@@ -384,6 +384,8 @@ export const TriviaCard: React.FC<{
                 <Pressable
                   key={i}
                   disabled={picked !== null}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Answer: ${o.label}`}
                   onPress={() => {
                     setPicked(i);
                     setRight(onAnswer(i));

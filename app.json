@@ -12,7 +12,16 @@
     ],
     "plugins": [
       "expo-router",
-      "expo-audio"
+      "expo-audio",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 220,
+          "resizeMode": "contain",
+          "backgroundColor": "#FF7A1A"
+        }
+      ]
     ],
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
@@ -38,11 +47,6 @@
       "description": "Cook your way across 16 West African kitchens and claim the Jollof Throne.",
       "output": "single",
       "bundler": "metro"
-    },
-    "splash": {
-      "image": "./assets/splash-icon.png",
-      "resizeMode": "contain",
-      "backgroundColor": "#FF7A1A"
     }
   }
 }
