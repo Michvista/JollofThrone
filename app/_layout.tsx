@@ -26,12 +26,45 @@ export default function RootLayout() {
   const pathname = usePathname();
   const { mode } = useGlobalSearchParams<{ mode?: string }>();
   useMusic(trackForRoute(pathname, mode));
+  // apply a deferred update once the player is out of a round
+  useEffect(() => {
+    if (Platform.OS === 'web' && typeof window !== 'undefined' && (window as any).__jtPendingReload && !pathname.startsWith('/game')) {
+      window.location.reload();
+    }
+  }, [pathname]);
 
   // web: register the offline service worker (production builds only)
   useEffect(() => {
     if (Platform.OS !== 'web' || __DEV__ || typeof navigator === 'undefined') return;
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('/sw.js').catch(() => {});
+      // Auto-update: when a newer version of the game has been deployed, the new
+      // service worker takes over and the page reloads once onto the new version.
+      let hasVersion = !!navigator.serviceWorker.controller;
+      let reloaded = false;
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (!hasVersion) {
+          hasVersion = true; // very first install: nothing old to replace
+          return;
+        }
+        if (reloaded) return;
+        // never interrupt a round: defer until the player leaves the game screen
+        if (window.location.pathname.startsWith('/game')) {
+          (window as any).__jtPendingReload = true;
+          return;
+        }
+        reloaded = true;
+        window.location.reload();
+      });
+      navigator.serviceWorker
+        .register('/sw.js', { updateViaCache: 'none' })
+        .then((reg) => {
+          reg.update().catch(() => {});
+          // also check for updates whenever the player comes back to the tab/app
+          document.addEventListener('visibilitychange', () => {
+            if (!document.hidden) reg.update().catch(() => {});
+          });
+        })
+        .catch(() => {});
     }
     // Vercel Web Analytics: anonymous visit counts (no cookies). Enable it in the Vercel dashboard.
     try {
