@@ -13,10 +13,12 @@ let ctx: Ctx | null = null;
 const buffers: Record<string, AudioBuffer> = {};
 let started = false;
 
-let music: { src: AudioBufferSourceNode; gain: GainNode } | null = null;
+let music: { src: AudioBufferSourceNode; gain: GainNode; id: string } | null = null;
 let musicWanted = false;
+let musicId = '';
 let musicModule: any = null;
 let musicLoop = 0; // seconds of one loop; the file holds two copies
+let starting = false;
 
 const getCtx = (): Ctx | null => {
   if (ctx) return ctx;
@@ -71,13 +73,31 @@ const loadBuffer = async (name: string, mod: any) => {
   return buffers[name];
 };
 
+const fadeOut = (m: NonNullable<typeof music>, secs = 0.6) => {
+  const c = getCtx();
+  const now = c?.currentTime ?? 0;
+  try {
+    m.gain.gain.cancelScheduledValues(now);
+    m.gain.gain.setValueAtTime(m.gain.gain.value, now);
+    m.gain.gain.linearRampToValueAtTime(0, now + secs);
+    m.src.stop(now + secs + 0.05);
+  } catch {
+    /* ignore */
+  }
+};
+
 const startMusicNow = async () => {
   const c = getCtx();
-  if (!c || !musicModule || music) return;
+  if (!c || !musicModule || starting) return;
+  if (music && music.id === musicId) return; // already playing this track
   if (c.state !== 'running') return; // waits for the first touch
+  starting = true;
   try {
-    const buf = await loadBuffer('__music', musicModule);
-    if (!buf || !musicWanted || music) return;
+    const id = musicId;
+    const loop = musicLoop;
+    const buf = await loadBuffer(`__music:${id}`, musicModule);
+    if (!buf || !musicWanted || id !== musicId) return;
+    if (music) fadeOut(music); // crossfade from the previous track
     const src = c.createBufferSource();
     const gain = c.createGain();
     gain.gain.value = 0;
@@ -85,15 +105,35 @@ const startMusicNow = async () => {
     src.buffer = buf;
     src.loop = true;
     // loop the middle window of the doubled file: seamless whatever the MP3 padding
-    src.loopStart = musicLoop * 0.5;
-    src.loopEnd = musicLoop * 1.5;
+    src.loopStart = loop * 0.5;
+    src.loopEnd = loop * 1.5;
     src.connect(gain).connect(c.destination);
     src.start(0);
-    music = { src, gain };
+    music = { src, gain, id };
   } catch {
     /* music is optional */
+  } finally {
+    starting = false;
+    // the wanted track may have changed while this one was loading
+    if (musicWanted && music?.id !== musicId) startMusicNow();
   }
 };
+
+// Pause everything when the player leaves the tab/app (or locks the phone); resume on return.
+if (typeof document !== 'undefined') {
+  document.addEventListener('visibilitychange', () => {
+    const c = ctx;
+    if (!c) return;
+    if (document.hidden) {
+      c.suspend().catch(() => {});
+    } else {
+      c.resume().catch(() => {});
+      armed = false; // some browsers need a fresh touch to resume
+      armUnlock();
+    }
+  });
+  window.addEventListener('pagehide', () => ctx?.suspend().catch(() => {}));
+}
 
 let armed = false;
 /** Listen for the first touch anywhere in the app to unlock audio (browsers require a gesture). */
@@ -113,22 +153,18 @@ const armUnlock = () => {
 };
 
 export const webAudio = {
-  setMusic(mod: any, loopSeconds: number, on: boolean) {
+  /** Play (or crossfade to) a looping track, or stop music when `on` is false. */
+  setMusic(id: string, mod: any, loopSeconds: number, on: boolean) {
     armUnlock();
+    musicId = id;
     musicModule = mod;
     musicLoop = loopSeconds;
     musicWanted = on;
     if (on) startMusicNow();
     else if (music) {
-      const c = getCtx();
       const m = music;
       music = null;
-      try {
-        m.gain.gain.linearRampToValueAtTime(0, (c?.currentTime ?? 0) + 0.3);
-        m.src.stop((c?.currentTime ?? 0) + 0.35);
-      } catch {
-        /* ignore */
-      }
+      fadeOut(m, 0.3);
     }
   },
 

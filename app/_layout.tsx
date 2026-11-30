@@ -11,7 +11,8 @@ import { Nunito_700Bold } from '@expo-google-fonts/nunito/700Bold';
 import { Nunito_800ExtraBold } from '@expo-google-fonts/nunito/800ExtraBold';
 import { Nunito_900Black } from '@expo-google-fonts/nunito/900Black';
 import { C, MAX_APP_WIDTH } from '../src/theme';
-import { useMusic } from '../src/hooks/audio/useMusic';
+import { useMusic, trackForRoute } from '../src/hooks/audio/useMusic';
+import { usePathname, useGlobalSearchParams } from 'expo-router';
 
 export default function RootLayout() {
   const [fontsLoaded] = useFonts({
@@ -22,7 +23,9 @@ export default function RootLayout() {
     Nunito_900Black,
   });
 
-  useMusic();
+  const pathname = usePathname();
+  const { mode } = useGlobalSearchParams<{ mode?: string }>();
+  useMusic(trackForRoute(pathname, mode));
 
   // web: register the offline service worker (production builds only)
   useEffect(() => {

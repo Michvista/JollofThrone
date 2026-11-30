@@ -6,9 +6,11 @@ export interface Settings {
   music: boolean;
   sfx: boolean;
   vibration: boolean;
+  /** 'auto' = each screen picks its own track; or a fixed track id */
+  track: string;
 }
 
-const DEFAULTS: Settings = { music: true, sfx: true, vibration: true };
+const DEFAULTS: Settings = { music: true, sfx: true, vibration: true, track: 'auto' };
 let state: Settings = { ...DEFAULTS };
 let loaded = false;
 const listeners = new Set<(s: Settings) => void>();
