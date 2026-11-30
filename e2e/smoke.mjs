@@ -24,6 +24,19 @@ const correctLabels = (countryId, dishIndex = 0) => {
   return [...block.matchAll(/'([^']+)'/g)].map((m) => LABEL[m[1]]).concat('Golden Pepper');
 };
 
+// labels for any dish, looked up by its display name (Daily / Rush pick dishes at runtime)
+const labelsForDish = (name) => {
+  for (const f of readdirSync('src/data/countries')) {
+    const src = readFileSync(`src/data/countries/${f}`, 'utf8');
+    for (const blk of src.split("      name: '").slice(1)) {
+      if (blk.split("'")[0] !== name) continue;
+      const ids = [...blk.split('correctIngredients: [')[1].split(']')[0].matchAll(/'([^']+)'/g)].map((m) => m[1]);
+      return ids.map((id) => LABEL[id]).concat('Golden Pepper');
+    }
+  }
+  return [];
+};
+
 const results = [];
 const check = (name, ok, extra = '') => {
   results.push({ name, ok });
@@ -59,6 +72,7 @@ const playRound = async (labels, maxMs = 75000) => {
   while (Date.now() - t0 < maxMs) {
     if (await page.getByText('SERVED!').count()) return { result: 'won', quiz };
     if (await page.getByText('POT BURNT').count()) return { result: 'lost', quiz };
+    if (await page.getByText('KITCHEN CLOSED').count()) return { result: 'lost', quiz };
     if (await page.getByText('BACK TO THE POT').count()) {
       await tapText('BACK TO THE POT');
       continue;
@@ -88,6 +102,8 @@ try {
   await page.goto(BASE);
   check('Home loads', await visible('PLAY', 15000));
   check('Fact of the day shown', await visible('FACT OF THE DAY'));
+  check('Daily Challenge card on home', await visible('DAILY #'));
+  check('Kitchen Rush card on home', await visible('Kitchen Rush'));
   await tapText('How to play');
   check('How to play opens', await visible('Skip the impostors'));
   await tapText('GOT IT');
@@ -130,6 +146,40 @@ try {
   await tapText('REMATCH');
   await page.waitForTimeout(1500);
   check('Rematch restarts the round', !(await page.getByText('POT BURNT').count()));
+
+  // 6b. Settings: toggles persist
+  await page.goto(`${BASE}/settings`);
+  check('Settings opens', await visible('Sound effects'));
+  check('Three settings toggles', (await page.locator('[role="switch"]').count()) === 3);
+  const sw = page.locator('[role="switch"]').first();
+  const sb = await sw.boundingBox();
+  await touch(sb.x + sb.width / 2, sb.y + sb.height / 2, 80);
+  await page.waitForTimeout(400);
+  await page.reload();
+  await visible('Sound effects');
+  await page.waitForTimeout(800); // saved settings load asynchronously
+  check('Music toggle saved after reload', (await page.locator('[role="switch"]').first().getAttribute('aria-checked')) === 'false');
+  const sb2 = await page.locator('[role="switch"]').first().boundingBox();
+  await touch(sb2.x + sb2.width / 2, sb2.y + sb2.height / 2, 80); // back on
+
+  // 6c. Daily Challenge: play today's dish to the share card
+  await page.goto(`${BASE}/game?mode=daily`);
+  check('Daily ticket shown', await visible('DAILY CHALLENGE #'));
+  const dailyDish = (await page.getByText(/“.*”/).first().locator('xpath=preceding-sibling::*[1]').innerText().catch(() => '')).trim();
+  await tapText('LIGHT THE FIRE');
+  await page.waitForTimeout(2600);
+  const rd = await playRound(labelsForDish(dailyDish), 80000);
+  check(`Daily round finished (${dailyDish || 'dish'})`, rd.result === 'won' || rd.result === 'lost', rd.result);
+  check('Daily share card + streak', (await visible('SHARE RESULT', 6000)) && (await visible('Streak 1')));
+  await page.goto(BASE);
+  check('Home shows Daily as played', await visible('day streak') && (await visible(' pts · next in')));
+
+  // 6d. Kitchen Rush starts with lives and an order timer
+  await page.goto(`${BASE}/game?mode=rush`);
+  check('Rush ticket shown', await visible('KITCHEN RUSH'));
+  await tapText('LIGHT THE FIRE');
+  await page.waitForTimeout(6500);
+  check('Rush running (orders card + falling ingredients)', (await visible('ORDERS SERVED')) && (await page.locator('[aria-label]').count()) > 3);
 
   // 7. Deep links survive a refresh
   for (const [route, title] of [['/world-map', 'Kitchen Map'], ['/cookbook', 'Cookbook'], ['/leaderboard', 'Hall of Chefs']]) {

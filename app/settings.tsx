@@ -12,7 +12,7 @@ import { STORAGE_KEYS } from '../src/utils/storage/storageKeys';
 import { C, F, R } from '../src/theme';
 
 const Toggle: React.FC<{ on: boolean; onPress: () => void; label: string }> = ({ on, onPress, label }) => (
-  <Pressable onPress={onPress} accessibilityRole="switch" accessibilityState={{ checked: on }} accessibilityLabel={label} hitSlop={8}>
+  <Pressable onPress={onPress} accessibilityRole="switch" accessibilityState={{ checked: on }} aria-checked={on} accessibilityLabel={label} hitSlop={8}>
     <View style={[styles.track, { backgroundColor: on ? C.leaf : '#D8CBB4' }]}>
       <View style={[styles.knob, { transform: [{ translateX: on ? 24 : 0 }] }]} />
     </View>
