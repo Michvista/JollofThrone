@@ -13,6 +13,8 @@
   <img src="docs/art/og-image.png" alt="Jollof Throne" width="720"/>
 </p>
 
+> 🏁 **Mavuly Hackathon 2026:** entered as an existing game with documented improvements. See **[HACKATHON.md](HACKATHON.md)** for what was built before and during the hackathon, the playtest results, and the end-to-end test report.
+
 ---
 
 ## 📖 Contents
@@ -216,6 +218,7 @@ The same codebase builds a **mobile-first web app**:
 - **Installable (PWA):** a web manifest, app icons, theme colour, standalone display and a "Lighting the fire…" boot splash.
 - **Desktop & tablets:** the game is centred in a phone-sized column.
 - **Link previews:** Open Graph and Twitter tags with the custom share card.
+- **Works offline:** a generated service worker caches the whole game after the first visit, so it loads and plays with no data.
 
 <p align="center"><img src="docs/art/desktop-web.png" alt="Desktop web view" width="640"/></p>
 
@@ -284,7 +287,10 @@ src/
     game/                    Game loop, rival AI, spawner, difficulty, combo
     audio/                   Sound effects (native + Web Audio), haptics
     storage/                 Unlocks, best scores, cookbook
-docs/                        Screenshots and art sheets used in this README
+e2e/smoke.mjs                End-to-end test (real touch events, offline, console errors)
+scripts/build-sw.mjs         Generates the offline service worker after the web build
+docs/                        Screenshots, art sheets, PLAYTEST.md, DEMO_SCRIPT.md
+HACKATHON.md                 Hackathon improvement log
 ```
 
 ---
@@ -304,6 +310,12 @@ npx expo start
 - Or press `a` for Android, `i` for iOS, or `w` for web.
 - To build an Android APK: `npx eas build -p android --profile preview`
 
+### Tests
+```bash
+npm run build:web && npx serve -s dist -l 8099   # terminal 1
+npm run test:e2e                                 # terminal 2: 24 end-to-end checks
+```
+
 ---
 
 ## 🧭 The build journey
@@ -315,6 +327,7 @@ npx expo start
 | **Harder & smarter** | Rival AI with chasing, frenzies, a closing push and punishment for mistakes. Tougher tuning checked with simulated players. Plated finished dish at the end of each round. |
 | **Custom art set** | Every emoji replaced with hand-built vector art: 48 ingredient shapes, 31 UI icons, 16 chef portraits, 16 vector flags and 5 plating styles. Unused legacy components and libraries removed. |
 | **Mobile web** | Vercel-ready PWA with a touch-tuned viewport, Web Audio sound engine, instant touch-down taps, Android vibration, app icons, share card and a desktop phone-column. |
+| **Hackathon week (from 30 Nov)** | Plays fully offline (service worker), first-round coaching and a "How to play" guide, Challenge-a-friend sharing, feedback links and analytics for playtesting, and a 24-check end-to-end test. Details in [HACKATHON.md](HACKATHON.md). |
 
 ---
 
