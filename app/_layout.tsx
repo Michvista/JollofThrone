@@ -28,6 +28,13 @@ export default function RootLayout() {
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('/sw.js').catch(() => {});
     }
+    // Vercel Web Analytics: anonymous visit counts (no cookies). Enable it in the Vercel dashboard.
+    try {
+      // eslint-disable-next-line @typescript-eslint/no-var-requires
+      require('@vercel/analytics').inject({ mode: 'production' });
+    } catch {
+      // analytics are optional
+    }
   }, []);
 
   // web: remove the HTML boot splash once the game can paint

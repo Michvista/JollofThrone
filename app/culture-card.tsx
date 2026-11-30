@@ -14,6 +14,10 @@ import { C, F, R, tint } from '../src/theme';
 import { FoodIcon } from '../src/components/art/FoodIcon';
 import { UiIcon, ChefAvatar } from '../src/components/art/UiIcon';
 import { useScreen } from '../src/hooks/useScreen';
+import { Linking, Pressable } from 'react-native';
+import { shareText } from '../src/utils/share';
+import { FEEDBACK_URL } from '../src/config';
+import { rivalFor } from '../src/data/lore/rivals';
 
 const ing = (id: string) => MASTER_INGREDIENTS[id] ?? { id, emoji: '', label: id };
 
@@ -187,14 +191,31 @@ export default function VictoryScreen() {
           ) : (
             <ChunkyButton label="CLAIM THE THRONE" icon={<UiIcon name="crown" size={24} />} color={C.palm} size="lg" onPress={() => router.replace('/leaderboard')} />
           )}
+          <ChunkyButton
+            label="CHALLENGE A FRIEND"
+            color={C.sky}
+            icon={<UiIcon name="party" size={20} />}
+            onPress={() =>
+              shareText(
+                `I just cooked ${dish.name} and beat ${rivalFor(country.id).name} in the ${country.name} kitchen with ${score} pts on Jollof Throne. Can you beat me?`
+              )
+            }
+          />
           <ChunkyButton label="BACK TO MAP" color={C.paper} icon={<UiIcon name="map" size={20} />} onPress={() => router.replace('/world-map')} />
         </View>
+        {FEEDBACK_URL ? (
+          <Pressable onPress={() => Linking.openURL(FEEDBACK_URL)} style={styles.feedback}>
+            <Text style={styles.feedbackText}>Enjoying it? Tell us what you think in 1 minute</Text>
+          </Pressable>
+        ) : null}
       </ScrollView>
     </SafeScreen>
   );
 }
 
 const styles = StyleSheet.create({
+  feedback: { marginTop: 16, alignSelf: 'center', paddingVertical: 8, paddingHorizontal: 14, borderRadius: 999, backgroundColor: 'rgba(42,26,16,0.35)' },
+  feedbackText: { fontFamily: F.black, fontSize: 13, color: C.white, textDecorationLine: 'underline' },
   wrap: { alignSelf: 'center', padding: 16, paddingBottom: 36, alignItems: 'stretch' },
   starsRow: { flexDirection: 'row', justifyContent: 'center', gap: 6, marginTop: -2 },
   star: { fontSize: 36 },

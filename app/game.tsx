@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { View, Text, StyleSheet, Animated, LayoutChangeEvent } from 'react-native';
+import { View, Text, StyleSheet, Animated, LayoutChangeEvent, Linking } from 'react-native';
+import { FEEDBACK_URL } from '../src/config';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { SafeScreen } from '../src/components/layout/SafeScreen';
 import { COUNTRIES_MAP, ALL_COUNTRIES } from '../src/data/countries';
@@ -245,6 +246,11 @@ export default function GameScreen() {
             <View style={{ width: '100%', gap: 12 }}>
               <ChunkyButton label="REMATCH" icon={<UiIcon name="repeat" size={20} />} color={C.jollof} onPress={() => g.restartGame()} />
               <ChunkyButton label="BACK TO MAP" icon={<UiIcon name="map" size={20} />} color={C.paper} size="sm" onPress={exit} />
+              {FEEDBACK_URL ? (
+                <Text style={styles.feedbackLink} onPress={() => Linking.openURL(FEEDBACK_URL)}>
+                  Give feedback on this round
+                </Text>
+              ) : null}
             </View>
           </Chunky>
         </View>
@@ -268,6 +274,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   bunting: { position: 'absolute', top: -2, left: 0, right: 0 },
+  feedbackLink: { fontFamily: F.black, fontSize: 13, color: C.inkSoft, textAlign: 'center', textDecorationLine: 'underline', marginTop: 2 },
   coachBar: { position: 'absolute', left: 10, right: 10, bottom: 10, zIndex: 70 },
   coachInner: { paddingHorizontal: 12, paddingVertical: 8 },
   coachText: { fontFamily: F.black, fontSize: 13, color: C.white, textAlign: 'center', lineHeight: 18 },

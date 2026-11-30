@@ -27,7 +27,8 @@ self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
-  if (url.origin !== self.location.origin) return; // analytics etc. go straight to network
+  if (url.origin !== self.location.origin) return;
+  if (url.pathname.startsWith('/_vercel/')) return; // analytics go straight to the network
 
   // Pages (any route, e.g. /world-map): try the network briefly, fall back to the cached app shell.
   if (req.mode === 'navigate') {

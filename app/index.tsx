@@ -1,6 +1,8 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { View, Text, StyleSheet, Animated, Easing, ScrollView } from 'react-native';
 import { useRouter } from 'expo-router';
+import { Linking } from 'react-native';
+import { FEEDBACK_URL } from '../src/config';
 import { SafeScreen } from '../src/components/layout/SafeScreen';
 import { Sunburst } from '../src/components/kit/Backdrops';
 import { Chunky, ChunkyButton, IconBubble } from '../src/components/kit/Chunky';
@@ -169,6 +171,11 @@ export default function HomeScreen() {
           <Text style={styles.footer}>Made with love for West African kitchens</Text>
           <UiIcon name="heart" size={14} />
         </View>
+        {FEEDBACK_URL ? (
+          <Text style={[styles.footer, { textDecorationLine: 'underline', marginTop: 8 }]} onPress={() => Linking.openURL(FEEDBACK_URL)}>
+            Playtesting? Share your feedback
+          </Text>
+        ) : null}
       </ScrollView>
     </SafeScreen>
   );
