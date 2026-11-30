@@ -13,6 +13,8 @@
   <img src="docs/art/og-image.png" alt="Jollof Throne" width="720"/>
 </p>
 
+<p align="center"><b>▶ Play now: <a href="https://jollofthroneplay.vercel.app">jollofthroneplay.vercel.app</a></b> (any phone browser, works offline after the first visit)</p>
+
 > 🏁 **Mavuly Hackathon 2026:** entered as an existing game with documented improvements. See **[HACKATHON.md](HACKATHON.md)** for what was built before and during the hackathon, the playtest results, and the end-to-end test report.
 
 ---

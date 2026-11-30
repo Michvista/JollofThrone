@@ -5,7 +5,7 @@
 
 Jollof Throne was started before the hackathon and is entered as an **existing game**, as the rules allow ("Enter with a mobile game you already have"). This file documents exactly what existed on **30 November 2026** and what was improved during the hackathon (30 Nov – 6 Dec 2026).
 
-- **Play it:** _add your Vercel link here_
+- **Play it:** https://jollofthroneplay.vercel.app (works on any phone browser; add it to your home screen to install)
 - **Demo video:** _add your video link here_
 - **Repository:** https://github.com/Michvista/JollofThrone
 - **Built by:** Michvista, with AI-assisted development (Claude). See [Authorship & AI use](README.md#-authorship--ai-use).
