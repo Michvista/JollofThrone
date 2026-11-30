@@ -22,17 +22,19 @@
 1. [The game in 30 seconds](#-the-game-in-30-seconds)
 2. [Screenshots](#-screenshots)
 3. [How to play](#-how-to-play)
-4. [The 16 kitchens](#-the-16-kitchens)
-5. [Built from scratch: the custom art](#-built-from-scratch-the-custom-art)
-6. [The live kitchen map](#-the-live-kitchen-map)
-7. [Gameplay systems](#-gameplay-systems)
-8. [Learning through play](#-learning-through-play)
-9. [Mobile web & Vercel](#-play-on-the-web--deploy-to-vercel)
-10. [Under the hood](#-under-the-hood)
-11. [Project structure](#-project-structure)
-12. [Run it locally](#-run-it-locally)
-13. [The build journey](#-the-build-journey)
-14. [Cultural dedication](#-cultural-dedication)
+4. [Three ways to play](#-three-ways-to-play)
+5. [The 16 kitchens](#-the-16-kitchens)
+6. [Built from scratch: the custom art](#-built-from-scratch-the-custom-art)
+7. [The live kitchen map](#-the-live-kitchen-map)
+8. [Gameplay systems](#-gameplay-systems)
+9. [Learning through play](#-learning-through-play)
+10. [Mobile web & Vercel](#-play-on-the-web--deploy-to-vercel)
+11. [Under the hood](#-under-the-hood)
+12. [Project structure](#-project-structure)
+13. [Run it locally](#-run-it-locally)
+14. [The build journey](#-the-build-journey)
+15. [Authorship & AI use](#-authorship--ai-use)
+16. [Cultural dedication](#-cultural-dedication)
 
 ---
 
@@ -44,6 +46,9 @@ The **Jollof Wars** have raged across dinner tables, street markets and social m
 - **60-second cook-offs.** Ingredients fall into your kitchen. Tap the ones that belong in the dish, dodge the impostors from other kitchens, and fill your pot before the rival chef fills theirs.
 - **A rival who fights back.** Each kitchen has a named chef who chases you, goes into stirring frenzies, and profits from your mistakes.
 - **Learn as you cook.** Every ingredient you catch unlocks a real food fact. Each round has a Kitchen Quiz, and every win adds a recipe card to your cookbook.
+- **Three modes.** The 16-kitchen campaign, a **Daily Challenge** that's the same for everyone (with streaks and a shareable result), and **Kitchen Rush**, an endless mode.
+- **Plenty to collect.** 96 stars, 32 recipe cards, 6 chef ranks and personal bests.
+- **Built for real phones.** Works offline, loads light on slow data, and has an original soundtrack with a mute switch.
 - **One codebase, three platforms.** iOS, Android, and a mobile-first web app you can install on your home screen.
 
 ---
@@ -55,6 +60,8 @@ The **Jollof Wars** have raged across dinner tables, street markets and social m
 | <img src="docs/screenshots/1-home.png" width="190"/> | <img src="docs/screenshots/2-map.png" width="190"/> | <img src="docs/screenshots/3-game-intro.png" width="190"/> | <img src="docs/screenshots/4-game-fact.png" width="190"/> |
 | **Kitchen Quiz** | **Served!** | **Cookbook** | **Hall of Chefs** |
 | <img src="docs/screenshots/5-game-quiz.png" width="190"/> | <img src="docs/screenshots/6-victory.png" width="190"/> | <img src="docs/screenshots/7-cookbook.png" width="190"/> | <img src="docs/screenshots/8-leaderboard.png" width="190"/> |
+| **Daily Challenge** | **Kitchen Rush** | **Settings** | |
+| <img src="docs/screenshots/9-daily.png" width="190"/> | <img src="docs/screenshots/10-rush.png" width="190"/> | <img src="docs/screenshots/11-settings.png" width="190"/> | |
 
 **Every finished dish is drawn from its own recipe:**
 
@@ -85,6 +92,35 @@ The **Jollof Wars** have raged across dinner tables, street markets and social m
 5. **Kitchen Quiz.** Halfway through the round (or once your pot reaches 45%), the game pauses for a question. A right answer gives **+10%**; a wrong one gives the rival a big push.
 6. **Win the cook-off.** Fill your pot to 100% first, or have the fuller pot when the 60-second clock runs out.
 7. **Get served.** You see your plated dish, earn up to 3 stars, read the dish's story, and the recipe card goes into your cookbook.
+
+---
+
+## 🕹️ Three ways to play
+
+### 1. Campaign: 16 kitchens, 32 dishes
+Travel from Nigeria to Cape Verde. Each kitchen has a national staple and a heritage dish, a named rival chef, and a heat level from 1 to 5. Winning unlocks the next country.
+
+### 2. Daily Challenge: same dish for everyone
+- **One dish a day, worked out from the date.** It needs no server, so it works offline, and days roll over at midnight WAT.
+- **The same ingredient sequence and quiz for every player,** generated from a seeded random number generator (`src/utils/game/rng.ts`). Everyone plays the exact same round, so scores are directly comparable.
+- **Your first try counts.** Later attempts are practice and don't change your official score.
+- **Streaks** count the days you've played in a row.
+- **A shareable result card** for WhatsApp, Wordle-style:
+  ```
+  Jollof Throne Daily #1 🍲
+  Sauce Feuille 🇬🇳
+  ⭐⭐⭐ · 630 pts
+  🔥 Streak 1
+  ```
+
+### 3. Kitchen Rush: endless
+- **3 lives.** Orders come from all 32 dishes, one after another.
+- **Each order has a time limit:** 30 seconds, then 2 seconds less per order, down to 16. Running out of time or tapping an impostor costs a life.
+- **The kitchen gets faster** with every order served. How many can you serve?
+
+### Collect everything
+- **Stars:** up to 3 per dish (for winning, a 5+ combo, and discovering 6+ ingredients). That's **96 stars**, shown on the home screen, the map's dish cards and the Hall of Chefs.
+- **Also tracked:** 32 recipe cards, 6 chef ranks, best scores per kitchen, day streak and your best Rush run.
 
 ---
 
@@ -137,7 +173,7 @@ Each ingredient maps to `[shape, mainColour, accentColour]`, so one well-drawn b
 - 🫘 **beans** draws black-eyed peas (with their black "eye"), kidney beans, egusi seeds, iru/dawadawa and cloves.
 - Others: scotch bonnet vs. chili vs. bell pepper, rice bowl, burlap grain sack, spice mound, oil bottles, stock cube, yam and cassava with cut flesh, plantain vs. alloco slices, palm-nut cluster, cow tripe honeycomb, snail, crab, shrimp, clams, kenkey in its husk, a banku ball, sorghum stalks, and a sparkling **Golden Pepper**.
 
-### UI icons (31) and rival chef portraits (16) (`UiIcon`, `ChefAvatar`)
+### UI icons (36) and rival chef portraits (16) (`UiIcon`, `ChefAvatar`)
 
 <p align="center"><img src="docs/art/icons-and-chefs.png" alt="UI icons and chef portraits" width="460"/></p>
 
@@ -188,7 +224,12 @@ Spawn rate, fall speed, decoy ratio and rival speed all ramp **every 8 seconds**
 - **Golden Pepper:** ~4% spawn chance; it falls faster and triggers Spice Rush.
 - **Instant touch response:** a tap counts the moment your finger touches down, and the token freezes where you touched it while it pops, so fast-falling items never "miss" a real tap.
 - **Fair timer:** a 1-second countdown independent of renders, which pauses during the quiz and when the app goes to the background.
-- **Progress saving:** unlocked kitchens, best scores and your cookbook are stored on the device with AsyncStorage.
+- **Progress saving:** unlocked kitchens, best scores, stars, daily results and your cookbook are stored on the device with AsyncStorage.
+- **Gentle first round:** a player's very first round (Nigeria) has a slower rival and fewer impostors, plus TAP!/SKIP coaching labels for 20 seconds.
+
+### Music, sound & settings
+- **"Market Day":** an **original** 108 BPM loop with kick, talking-drum-style pitched toms, shaker, two-tone bell, kalimba melody and bass. It's synthesised from scratch in code (`scripts/compose-music.py`, numpy + ffmpeg), so there are no samples and no licence issues. The file holds the loop twice and the player loops the middle window, which keeps it seamless.
+- **Settings screen:** music, sound effects and vibration toggles (saved), how to play, reset progress (with confirmation), and credits, licences and privacy notes.
 
 ---
 
@@ -219,6 +260,7 @@ The same codebase builds a **mobile-first web app**:
 - **Desktop & tablets:** the game is centred in a phone-sized column.
 - **Link previews:** Open Graph and Twitter tags with the custom share card.
 - **Works offline:** a generated service worker caches the whole game after the first visit, so it loads and plays with no data.
+- **Light on data:** about 0.9 MB compressed to first paint and 1.3 MB for everything. It was playable in about 7 s on simulated Fast 3G with a 4× slowed CPU, and loads instantly on later visits.
 
 <p align="center"><img src="docs/art/desktop-web.png" alt="Desktop web view" width="640"/></p>
 
@@ -251,7 +293,9 @@ npx serve -s dist     # preview it
 | Graphics | **react-native-svg**: every icon, ingredient, flag, pot, dish and the map |
 | Audio | expo-audio on native; a custom Web Audio engine on web |
 | Haptics | expo-haptics on native; `navigator.vibrate` on Android web |
-| Fonts | Lilita One + Nunito via `@expo-google-fonts` |
+| Fonts | Lilita One + Nunito via `@expo-google-fonts` (only the 4 weights used are bundled) |
+| Music | Original loop synthesised with numpy, encoded with ffmpeg (build-time script) |
+| Randomness | Seeded PRNG (mulberry32) for the Daily Challenge |
 | Storage | AsyncStorage (localStorage on web) |
 | Map data | Natural Earth 1:50m via `world-atlas`, `topojson-client`, `d3-geo` (build-time only) |
 | Hosting | Vercel static hosting |
@@ -267,14 +311,15 @@ app/                         Screens (Expo Router)
   game.tsx                   The cook-off
   culture-card.tsx           "Served!" victory screen
   cookbook.tsx               Collectible recipe cards
-  leaderboard.tsx            Hall of Chefs: ranks, bests, history
+  leaderboard.tsx            Hall of Chefs: ranks, stars, streak, bests, history
+  settings.tsx               Music / sound / vibration, reset, credits
   _layout.tsx                Fonts, web phone-column, splash handling
 public/                      Web shell: index.html, manifest, icons, share image
 src/
   theme/                     "Market Day" design tokens + colour helpers
   components/
     art/FoodIcon.tsx         48 ingredient shapes → 114 ingredients
-    art/UiIcon.tsx           31 UI icons + ChefAvatar portraits
+    art/UiIcon.tsx           36 UI icons + ChefAvatar portraits
     kit/                     Chunky, Pot, FinishedDish, Flag, OutlineTitle, Backdrops
     game/                    FallingIngredient, HUD (recipe strip, quiz, ticket, banners)
     map/WestAfricaMap.tsx    Interactive SVG map
@@ -282,6 +327,7 @@ src/
     countries/               16 countries × 2 dishes (ingredients, impostors, culture cards)
     ingredients/             Master ingredient list (labels + local names)
     lore/                    Ingredient facts, rivals, meal times, quiz generator
+    daily.ts                 Daily Challenge: date → dish, streaks, share card
     map/                     Generated country outlines + capital pins
   hooks/
     game/                    Game loop, rival AI, spawner, difficulty, combo
@@ -289,7 +335,8 @@ src/
     storage/                 Unlocks, best scores, cookbook
 e2e/smoke.mjs                End-to-end test (real touch events, offline, console errors)
 scripts/build-sw.mjs         Generates the offline service worker after the web build
-docs/                        Screenshots, art sheets, PLAYTEST.md, DEMO_SCRIPT.md
+docs/                        Screenshots, art sheets, PLAYTEST.md
+scripts/compose-music.py     Synthesises the original background music
 HACKATHON.md                 Hackathon improvement log
 ```
 
@@ -313,7 +360,7 @@ npx expo start
 ### Tests
 ```bash
 npm run build:web && npx serve -s dist -l 8099   # terminal 1
-npm run test:e2e                                 # terminal 2: 24 end-to-end checks
+npm run test:e2e                                 # terminal 2: 35 end-to-end checks
 ```
 
 ---
@@ -325,9 +372,28 @@ npm run test:e2e                                 # terminal 2: 24 end-to-end che
 | **v1: Hackathon build** | 16-country campaign, falling-ingredient gameplay, CPU rival, culture cards, cookbook, leaderboard. |
 | **Market Day redesign** | Replaced the dark/gold look with the bright sticker design system. Added the SVG pot on a live fire, kitchen wall and bunting, sunburst title, order ticket with countdown, named rival chefs, the live map built from real geography, ingredient facts, signature recipe card, Kitchen Quiz and Golden Pepper. Fixed a countdown timer that stalled and a win screen that never appeared. |
 | **Harder & smarter** | Rival AI with chasing, frenzies, a closing push and punishment for mistakes. Tougher tuning checked with simulated players. Plated finished dish at the end of each round. |
-| **Custom art set** | Every emoji replaced with hand-built vector art: 48 ingredient shapes, 31 UI icons, 16 chef portraits, 16 vector flags and 5 plating styles. Unused legacy components and libraries removed. |
+| **Custom art set** | Every emoji replaced with hand-built vector art: 48 ingredient shapes, 31 UI icons (36 today), 16 chef portraits, 16 vector flags and 5 plating styles. Unused legacy components and libraries removed. |
 | **Mobile web** | Vercel-ready PWA with a touch-tuned viewport, Web Audio sound engine, instant touch-down taps, Android vibration, app icons, share card and a desktop phone-column. |
-| **Hackathon week (from 30 Nov)** | Plays fully offline (service worker), first-round coaching and a "How to play" guide, Challenge-a-friend sharing, feedback links and analytics for playtesting, and a 24-check end-to-end test. Details in [HACKATHON.md](HACKATHON.md). |
+| **Hackathon week (from 30 Nov)** | Plays fully offline, first-round coaching and a "How to play" guide, playtesting tools, **Daily Challenge** with streaks and share cards, **Kitchen Rush** endless mode, 96 collectible stars, an **original soundtrack** with a settings screen, a 40% lighter download, an Android APK config, and a 35-check end-to-end test. Details in [HACKATHON.md](HACKATHON.md). |
+
+---
+
+## ✍️ Authorship & AI use
+
+**Built by [Michvista](https://github.com/Michvista), with AI-assisted development (Claude).**
+
+In the interest of transparency, here's who did what:
+
+- **Michvista (creator):**
+  - the idea and game concept
+  - choosing the 16 kitchens and 32 dishes, their ingredients and impostors
+  - creative and design direction: what the game should feel like, what to change and what to cut
+  - every decision on features and scope
+  - playtesting with real players
+  - the presentation and demo
+- **Claude (AI coding assistant):** helped write and refactor code, implemented the vector art set and illustrations in SVG, wrote the music-synthesis script, ran balancing simulations and automated tests, and drafted documentation, all under the creator's direction and review.
+
+The commit history shows this collaboration openly: AI-assisted commits carry a `Co-Authored-By: Claude` line.
 
 ---
 

@@ -8,6 +8,7 @@ Jollof Throne was started before the hackathon and is entered as an **existing g
 - **Play it:** _add your Vercel link here_
 - **Demo video:** _add your video link here_
 - **Repository:** https://github.com/Michvista/JollofThrone
+- **Built by:** Michvista, with AI-assisted development (Claude). See [Authorship & AI use](README.md#-authorship--ai-use).
 
 ---
 
@@ -36,8 +37,12 @@ Each item is a separate dated commit. Judges can open any commit to see the exac
 | 30 Nov | **Plays offline.** A service worker caches the whole game after the first visit, so it loads and plays with no internet. | "Real-world constraints such as poor or no internet connectivity" | `5aaea55` |
 | 30 Nov | **First-time player guidance.** On the first round, falling ingredients are labelled TAP! / SKIP / BONUS!, with a tip banner, for 20 seconds. Plus a 5-step "How to play" guide on the home screen. | "Clear and understandable within the first 30 seconds" | `8e3bd4c` |
 | 30 Nov | **Playtesting tools.** A "Challenge a friend" share button, feedback-form links in the game, anonymous visit analytics, and a playtest kit (`docs/PLAYTEST.md`). | "Real users have tested the product" / "Would people actually play it?" | `c3b6958` |
-| 30 Nov | **End-to-end test.** `e2e/smoke.mjs` plays every flow with real touch events on an emulated phone, including offline, and fails on any console error. Result: **24/24 checks pass**. | "Works end to end with no broken flows or console errors" | `cb60f46` |
-| _date_ | _next improvement_ | | |
+| 30 Nov | **End-to-end test.** `e2e/smoke.mjs` plays every flow with real touch events on an emulated phone, including offline, and fails on any console error. | "Works end to end with no broken flows or console errors" | `cb60f46` |
+| 30 Nov | **Original soundtrack + settings.** A 108 BPM market-drums loop synthesised in code (no licence issues), plus music, sound effects and vibration toggles, reset progress, and credits. | Polish; "play on buses and in class" (mute) | `f60407c` |
+| 30 Nov | **Daily Challenge.** Same dish and same ingredient sequence for everyone each day (seeded, works offline), first try counts, day streaks and a Wordle-style share card. **Kitchen Rush:** an endless mode with 3 lives and timed orders. **96 collectible stars.** First round eased for new players. | "A reason to play more than once"; gameplay & engagement; public interest | `ad2618d` |
+| 30 Nov | **40% lighter download.** Only the font weights in use are bundled, sounds are compressed, and the offline cache dropped from 5.4 to 3.3 MB. Playable in ~7 s on Fast 3G. **Android APK config** (`eas.json`). | "Real-world constraints such as poor connectivity" | `2abb9b6` |
+| 30 Nov | **End-to-end test extended** to Daily, Rush and Settings: **35/35 checks pass**, 0 console errors. Accessible switch states. | "No broken flows or console errors" | `a6e1970` |
+| _date_ | _next improvement (e.g. a fix from playtest feedback)_ | | |
 
 ---
 
@@ -63,7 +68,7 @@ Each item is a separate dated commit. Judges can open any commit to see the exac
 ```bash
 npm run build:web           # production web build + offline service worker
 npx serve -s dist -l 8099   # serve it
-npm run test:e2e            # 24 end-to-end checks on an emulated iPhone
+npm run test:e2e            # 35 end-to-end checks on an emulated iPhone
 ```
 
-Most recent run (30 Nov 2026): **24/24 passed, 0 console errors.**
+Most recent run (30 Nov 2026): **35/35 passed, 0 console errors.**
