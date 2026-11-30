@@ -3,12 +3,14 @@ import { Dish } from '../../types/Country';
 import { FallingIngredientState } from '../../types/GameState';
 import { ingredientWeighting } from '../../utils/game/ingredientWeighting';
 import { GAME_CONFIG } from '../../constants/gameConfig';
+import { Rng } from '../../utils/game/rng';
 
 interface UseIngredientSpawnerProps {
   dish: Dish;
   wrongRatio: number;
   spawnInterval: number;
   isPlaying: boolean;
+  rng?: Rng;
 }
 
 export const useIngredientSpawner = ({
@@ -16,6 +18,7 @@ export const useIngredientSpawner = ({
   wrongRatio,
   spawnInterval,
   isPlaying,
+  rng = Math.random,
 }: UseIngredientSpawnerProps) => {
   const [activeIngredients, setActiveIngredients] = useState<FallingIngredientState[]>([]);
   const idCounter = useRef(0);
@@ -23,15 +26,15 @@ export const useIngredientSpawner = ({
   const spawnIngredient = useCallback(() => {
     idCounter.current += 1;
     // ~4% chance of a Golden Pepper power-up (never two in a row)
-    const golden = idCounter.current > 4 && Math.random() < 0.04;
+    const golden = idCounter.current > 4 && rng() < 0.04;
     const picked = golden
       ? { ingredientId: 'golden-pepper', isCorrect: true }
-      : ingredientWeighting.pickIngredient(dish, wrongRatio);
+      : ingredientWeighting.pickIngredient(dish, wrongRatio, rng);
 
     const newIngredient: FallingIngredientState = {
       id: `ing-${idCounter.current}-${Date.now()}`,
       ingredientId: picked.ingredientId,
-      x: 0.06 + Math.random() * 0.76, // 0.06 to 0.82
+      x: 0.06 + rng() * 0.76, // 0.06 to 0.82
       spawnTime: Date.now(),
       isCorrect: picked.isCorrect,
       isGolden: golden,
@@ -45,7 +48,7 @@ export const useIngredientSpawner = ({
           : prev;
       return [...trimmed, newIngredient];
     });
-  }, [dish, wrongRatio]);
+  }, [dish, wrongRatio, rng]);
 
   useEffect(() => {
     if (!isPlaying) return;

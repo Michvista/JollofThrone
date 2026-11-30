@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, MutableRefObject } from 'react';
 import { GAME_CONFIG } from '../../constants/gameConfig';
+import { Rng } from '../../utils/game/rng';
 
 interface UseOpponentBotProps {
   fillPerSecond: number;
@@ -8,6 +9,7 @@ interface UseOpponentBotProps {
   timeLeftRef: MutableRefObject<number>;
   onOpponentFilled?: () => void;
   onRush?: () => void;
+  rng?: Rng;
 }
 
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
@@ -26,7 +28,10 @@ export const useOpponentBot = ({
   timeLeftRef,
   onOpponentFilled,
   onRush,
+  rng = Math.random,
 }: UseOpponentBotProps) => {
+  const rngRef = useRef(rng);
+  rngRef.current = rng;
   const [opponentFill, setOpponentFill] = useState<number>(0);
   const [rushing, setRushing] = useState(false);
   const fillRef = useRef(0);
@@ -41,7 +46,7 @@ export const useOpponentBot = ({
 
   useEffect(() => {
     if (!isPlaying) return;
-    if (!nextRush.current) nextRush.current = Date.now() + 6000 + Math.random() * 4000;
+    if (!nextRush.current) nextRush.current = Date.now() + 6000 + rngRef.current() * 4000;
 
     const interval = setInterval(() => {
       const now = Date.now();
@@ -50,8 +55,8 @@ export const useOpponentBot = ({
 
       // schedule frenzies
       if (now >= nextRush.current && now > rushUntil.current) {
-        rushUntil.current = now + 2600 + Math.random() * 900;
-        nextRush.current = rushUntil.current + 7000 + Math.random() * 5000;
+        rushUntil.current = now + 2600 + rngRef.current() * 900;
+        nextRush.current = rushUntil.current + 7000 + rngRef.current() * 5000;
         setRushing(true);
         onRushRef.current?.();
       }
@@ -62,7 +67,7 @@ export const useOpponentBot = ({
       let mult = 1 + clamp(gap / 50, -0.35, 0.5);
       if (isRushing) mult *= 2.1;
       if (timeLeftRef.current <= 15 && gap > 0) mult *= 1.25;
-      mult *= 0.85 + Math.random() * 0.3;
+      mult *= 0.85 + rngRef.current() * 0.3;
 
       const next = clamp(prev + rateRef.current * (GAME_CONFIG.OPPONENT_TICK_MS / 1000) * mult, 0, 100);
       fillRef.current = next;

@@ -9,16 +9,20 @@ export interface TriviaQuestion {
   explain: string;
 }
 
-const pick = <T,>(arr: T[], n: number) => [...arr].sort(() => Math.random() - 0.5).slice(0, n);
+import { Rng, shuffle } from '../../utils/game/rng';
+
+let R: Rng = Math.random;
+const pick = <T,>(arr: T[], n: number) => shuffle(R, arr).slice(0, n);
 const ing = (id: string) => MASTER_INGREDIENTS[id] ?? { id, emoji: '', label: id };
 
 /**
  * Builds a quick 3-option "Kitchen Quiz" question from the game's own recipe
  * data, so answers are always consistent with what the player is cooking.
  */
-export const makeTrivia = (country: Country, dish: Dish): TriviaQuestion => {
+export const makeTrivia = (country: Country, dish: Dish, rng: Rng = Math.random): TriviaQuestion => {
+  R = rng;
   const kinds = ['impostor', 'origin', 'native'] as const;
-  const kind = kinds[Math.floor(Math.random() * kinds.length)];
+  const kind = kinds[Math.floor(rng() * kinds.length)];
 
   if (kind === 'origin') {
     const others = ALL_COUNTRIES.filter((c) => c.id !== country.id);

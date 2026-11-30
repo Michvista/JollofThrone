@@ -205,6 +205,39 @@ export const RivalCard: React.FC<{ fill: number; name: string; look: ChefLook; c
   </View>
 );
 
+/* ---------- Kitchen Rush: lives + orders ---------- */
+export const LivesPill: React.FC<{ lives: number; max?: number }> = ({ lives, max = 3 }) => (
+  <Chunky color={C.paper} depth={3} radius={R.pill} innerStyle={styles.pill}>
+    {Array.from({ length: max }).map((_, i) => (
+      <View key={i} style={i >= lives && { opacity: 0.2 }}>
+        <UiIcon name="heart" size={18} />
+      </View>
+    ))}
+  </Chunky>
+);
+
+export const OrderCard: React.FC<{ orders: number; elapsed: number; lives: number }> = ({ orders, elapsed, lives }) => (
+  <View style={{ alignItems: 'center', width: 104 }}>
+    <Chunky color={C.palm} depth={4} radius={R.m} innerStyle={{ alignItems: 'center', paddingVertical: 8, width: 100 }}>
+      <View style={{ flexDirection: 'row', gap: 2, marginBottom: 2 }}>
+        {[0, 1, 2].map((i) => (
+          <View key={i} style={i >= lives && { opacity: 0.2 }}>
+            <UiIcon name="heart" size={18} />
+          </View>
+        ))}
+      </View>
+      <Text style={styles.comboLbl}>ORDERS SERVED</Text>
+      <Text style={[styles.comboNum, { fontSize: 30, lineHeight: 34 }]}>{orders}</Text>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3 }}>
+        <UiIcon name="timer" size={12} />
+        <Text style={styles.comboLbl}>
+          {Math.floor(elapsed / 60)}:{String(elapsed % 60).padStart(2, '0')}
+        </Text>
+      </View>
+    </Chunky>
+  </View>
+);
+
 /* ---------- Intro / order ticket ---------- */
 export const IntroCard: React.FC<{
   country: Country;
@@ -212,7 +245,9 @@ export const IntroCard: React.FC<{
   signature: string[];
   rival: { name: string; look: ChefLook; taunt: string };
   onStart: () => void;
-}> = ({ country, dish, signature, rival, onStart }) => {
+  mode?: 'campaign' | 'daily' | 'rush';
+  dailyNo?: number;
+}> = ({ country, dish, signature, rival, onStart, mode = 'campaign', dailyNo }) => {
   const [count, setCount] = useState<number | null>(null);
   const pop = useRef(new Animated.Value(0)).current;
   useEffect(() => {
@@ -244,7 +279,10 @@ export const IntroCard: React.FC<{
           <View style={[styles.ticketTop, { backgroundColor: country.palette.primary }]}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
               <Flag id={country.id} size={14} radius={3} />
-              <Text style={styles.ticketKicker}>TODAY’S ORDER · {country.name.toUpperCase()}</Text>
+              <Text style={styles.ticketKicker}>
+                {mode === 'daily' ? `DAILY CHALLENGE #${dailyNo}` : mode === 'rush' ? 'KITCHEN RUSH · FIRST ORDER' : 'TODAY’S ORDER'} ·{' '}
+                {country.name.toUpperCase()}
+              </Text>
             </View>
             <Text style={styles.ticketDish}>{dish.name}</Text>
             {dish.nativeName ? <Text style={styles.ticketNative}>“{dish.nativeName}”</Text> : null}
@@ -261,26 +299,50 @@ export const IntroCard: React.FC<{
             ))}
           </View>
           <View style={styles.rules}>
-            {[
-              ['tap', 'Tap the ingredients that belong in the pot'],
-              ['ban', 'Impostors cost −5% and feed your rival'],
-              ['down', 'Let a real ingredient drop? The rival grabs it'],
-              ['golden', 'Golden pepper = SPICE RUSH (x1.5 fill)'],
-              ['quiz', 'Answer the Kitchen Quiz mid-round for a boost'],
-            ].map(([icon, text]) => (
+            {(mode === 'rush'
+              ? [
+                  ['tap', 'Fill the pot to serve the order, then a new one arrives'],
+                  ['heart', 'You have 3 lives. Each impostor tapped costs one'],
+                  ['timer', 'Each order has a time limit. Too slow costs a life'],
+                  ['flame', 'Every order served makes the kitchen faster'],
+                  ['golden', 'Golden pepper = SPICE RUSH (x1.5 fill)'],
+                ]
+              : [
+                  ['tap', 'Tap the ingredients that belong in the pot'],
+                  ['ban', 'Impostors cost −5% and feed your rival'],
+                  ['down', 'Let a real ingredient drop? The rival grabs it'],
+                  ['golden', 'Golden pepper = SPICE RUSH (x1.5 fill)'],
+                  [
+                    'quiz',
+                    mode === 'daily'
+                      ? 'Same dish & ingredients for everyone today. Your first try counts!'
+                      : 'Answer the Kitchen Quiz mid-round for a boost',
+                  ],
+                ]
+            ).map(([icon, text]) => (
               <View key={icon} style={styles.ruleRow}>
                 {icon === 'golden' ? <FoodIcon id="golden-pepper" size={18} /> : <UiIcon name={icon} size={18} />}
                 <Text style={styles.rule}>{text}</Text>
               </View>
             ))}
           </View>
-          <View style={styles.vsRow}>
-            <ChefAvatar look={rival.look} size={50} />
-            <View style={{ flex: 1 }}>
-              <Text style={styles.vsName}>VS {rival.name}</Text>
-              <Text style={styles.vsTaunt}>“{rival.taunt}”</Text>
+          {mode === 'rush' ? (
+            <View style={[styles.vsRow, { backgroundColor: tint(C.palm, 0.7) }]}>
+              <UiIcon name="trophy" size={44} />
+              <View style={{ flex: 1 }}>
+                <Text style={[styles.vsName, { color: C.ink }]}>How long can you last?</Text>
+                <Text style={styles.vsTaunt}>Orders come from all 16 kitchens.</Text>
+              </View>
             </View>
-          </View>
+          ) : (
+            <View style={styles.vsRow}>
+              <ChefAvatar look={rival.look} size={50} />
+              <View style={{ flex: 1 }}>
+                <Text style={styles.vsName}>VS {rival.name}</Text>
+                <Text style={styles.vsTaunt}>“{rival.taunt}”</Text>
+              </View>
+            </View>
+          )}
           <ChunkyButton label="LIGHT THE FIRE" icon={<UiIcon name="flame" size={24} />} color={C.leaf} size="lg" onPress={() => setCount(3)} />
         </Chunky>
       </Animated.View>

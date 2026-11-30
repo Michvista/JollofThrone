@@ -6,6 +6,7 @@ import { Sunburst } from '../src/components/kit/Backdrops';
 import { Chunky, IconBubble } from '../src/components/kit/Chunky';
 import { Flag } from '../src/components/kit/Flag';
 import { useBestScores } from '../src/hooks/storage/useBestScores';
+import { useStars, useDaily, useRushBest } from '../src/hooks/storage/useProgress';
 import { COUNTRIES_MAP, ALL_COUNTRIES } from '../src/data/countries';
 import { C, F, R, tint } from '../src/theme';
 import { FoodIcon } from '../src/components/art/FoodIcon';
@@ -25,6 +26,9 @@ export default function LeaderboardScreen() {
   const { scores, bestScoresByCountry } = useBestScores();
   const conquered = new Set(scores.filter((s) => s.won).map((s) => s.countryId));
   const total = Object.values(bestScoresByCountry).reduce((a, b) => a + b, 0);
+  const { total: starTotal } = useStars();
+  const daily = useDaily();
+  const { best: rush } = useRushBest();
   const rankIdx = RANKS.reduce((acc, r, i) => (conquered.size >= r.at ? i : acc), 0);
   const rank = RANKS[rankIdx];
   const nextRank = RANKS[rankIdx + 1];
@@ -67,11 +71,13 @@ export default function LeaderboardScreen() {
 
         <View style={styles.statsRow}>
           {[
-            { n: total, l: 'TOTAL BEST', e: 'star' },
+            { n: `${starTotal}/96`, l: 'STARS', e: 'star' },
             { n: `${conquered.size}/16`, l: 'KITCHENS', e: 'crown' },
             { n: wins, l: 'WINS', e: 'trophy' },
+            { n: daily.streak, l: 'DAY STREAK', e: 'flame' },
+            { n: rush.orders, l: 'RUSH BEST', e: 'pot' },
           ].map((s) => (
-            <Chunky key={s.l} color={C.paper} depth={4} radius={R.m} style={{ flex: 1 }} innerStyle={styles.stat}>
+            <Chunky key={s.l} color={C.paper} depth={4} radius={R.m} style={{ flexBasis: '30%', flexGrow: 1 }} innerStyle={styles.stat}>
               <UiIcon name={s.e} size={22} />
               <Text style={styles.statNum}>{s.n}</Text>
               <Text style={styles.statLbl}>{s.l}</Text>
@@ -163,7 +169,7 @@ const styles = StyleSheet.create({
   },
   fill: { height: '100%', backgroundColor: C.chili },
   nextText: { fontFamily: F.heavy, fontSize: 12.5, color: C.ink, marginTop: 6, textAlign: 'center' },
-  statsRow: { flexDirection: 'row', gap: 10, marginTop: 16 },
+  statsRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 16 },
   stat: { alignItems: 'center', paddingVertical: 8 },
   statNum: { fontFamily: F.display, fontSize: 22, color: C.ink },
   statLbl: { fontFamily: F.black, fontSize: 9.5, color: C.muted, letterSpacing: 0.6 },

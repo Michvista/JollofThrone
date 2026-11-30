@@ -9,6 +9,10 @@ import { Chunky, ChunkyButton, IconBubble } from '../src/components/kit/Chunky';
 import { OutlineTitle } from '../src/components/kit/OutlineTitle';
 import { Pot } from '../src/components/kit/Pot';
 import { HowToPlay } from '../src/components/game/HowToPlay';
+import { FinishedDish } from '../src/components/kit/FinishedDish';
+import { useStars, useDaily, useRushBest } from '../src/hooks/storage/useProgress';
+import { today, timeToNext } from '../src/data/daily';
+import { Pressable } from 'react-native';
 import { Flag } from '../src/components/kit/Flag';
 import { ALL_COUNTRIES } from '../src/data/countries';
 import { useBestScores } from '../src/hooks/storage/useBestScores';
@@ -65,6 +69,16 @@ export default function HomeScreen() {
   const w = Math.min(width, 480);
   const compact = height < 760;
   const conquered = new Set(scores.filter((s) => s.won).map((s) => s.countryId)).size;
+  const { total: starTotal } = useStars();
+  const dailyStore = useDaily();
+  const { best: rushBest } = useRushBest();
+  const daily = useMemo(() => today(), []);
+  const [clock, setClock] = useState(timeToNext());
+  useEffect(() => {
+    const t = setInterval(() => setClock(timeToNext()), 1000);
+    return () => clearInterval(t);
+  }, []);
+  const played = dailyStore.todayRecord;
 
   const fact = useMemo(() => {
     const all = ALL_COUNTRIES.flatMap((c) => c.dishes.map((d) => ({ c, d })));
@@ -89,10 +103,13 @@ export default function HomeScreen() {
             <Text style={styles.statText}>{conquered}/16</Text>
           </Chunky>
           <Chunky color={C.paper} depth={3} radius={R.pill} innerStyle={styles.stat}>
-            <UiIcon name="book" size={18} />
-            <Text style={styles.statText}>{recipes.length}/32</Text>
+            <UiIcon name="star" size={18} />
+            <Text style={styles.statText}>{starTotal}/96</Text>
           </Chunky>
           <View style={{ flex: 1 }} />
+          <IconBubble label="Settings" size={42} onPress={() => router.push('/settings')}>
+            <UiIcon name="gear" size={24} />
+          </IconBubble>
           <IconBubble label="Ranks" size={42} color={C.palm} onPress={() => router.push('/leaderboard')}>
             <UiIcon name="trophy" size={24} />
           </IconBubble>
@@ -124,12 +141,75 @@ export default function HomeScreen() {
         <View style={styles.actions}>
           <ChunkyButton
             label="PLAY"
-            sublabel="16 KITCHENS · 32 DISHES"
+            sublabel="CAMPAIGN · 16 KITCHENS · 32 DISHES"
             color={C.leaf}
             size="lg"
             icon={<UiIcon name="flame" size={30} />}
             onPress={() => router.push('/world-map')}
           />
+          {/* Daily Challenge */}
+          <Pressable onPress={() => router.push({ pathname: '/game', params: { mode: 'daily' } })} accessibilityRole="button" accessibilityLabel="Daily Challenge">
+            {({ pressed }) => (
+              <Chunky color={C.paper} depth={6} radius={R.xl} pressed={pressed} innerStyle={styles.modeCard}>
+                <View style={styles.modeArt}>
+                  <FinishedDish dish={daily.dish} color={daily.country.palette.potFill} size={92} still />
+                </View>
+                <View style={{ flex: 1 }}>
+                  <View style={styles.modeTagRow}>
+                    <View style={[styles.modeTag, { backgroundColor: C.chili }]}>
+                      <Text style={styles.modeTagText}>DAILY #{daily.number}</Text>
+                    </View>
+                    <Flag id={daily.country.id} size={13} radius={3} />
+                  </View>
+                  <Text style={styles.modeTitle} numberOfLines={1}>
+                    {daily.dish.name}
+                  </Text>
+                  <Text style={styles.modeSub}>
+                    {played
+                      ? `${played.won ? 'Served' : 'Burnt'} · ${played.score.toLocaleString()} pts · next in ${clock}`
+                      : 'Same dish for everyone today'}
+                  </Text>
+                  <View style={styles.modeMeta}>
+                    <UiIcon name="flame" size={15} />
+                    <Text style={styles.modeMetaText}>{dailyStore.streak} day streak</Text>
+                  </View>
+                </View>
+                <View style={[styles.modeGo, played && { backgroundColor: C.palm }]}>
+                  {played ? <UiIcon name="check" size={18} color={C.ink} /> : <UiIcon name="play" size={18} />}
+                </View>
+              </Chunky>
+            )}
+          </Pressable>
+
+          {/* Kitchen Rush */}
+          <Pressable onPress={() => router.push({ pathname: '/game', params: { mode: 'rush' } })} accessibilityRole="button" accessibilityLabel="Kitchen Rush">
+            {({ pressed }) => (
+              <Chunky color={C.plum} depth={6} radius={R.xl} pressed={pressed} innerStyle={styles.modeCard}>
+                <View style={styles.modeArt}>
+                  <UiIcon name="pot" size={64} />
+                </View>
+                <View style={{ flex: 1 }}>
+                  <View style={styles.modeTagRow}>
+                    <View style={[styles.modeTag, { backgroundColor: C.palm }]}>
+                      <Text style={[styles.modeTagText, { color: C.ink }]}>ENDLESS</Text>
+                    </View>
+                  </View>
+                  <Text style={[styles.modeTitle, { color: C.white }]}>Kitchen Rush</Text>
+                  <Text style={[styles.modeSub, { color: 'rgba(255,255,255,0.85)' }]}>3 lives · orders from all 16 kitchens</Text>
+                  <View style={styles.modeMeta}>
+                    <UiIcon name="trophy" size={15} />
+                    <Text style={[styles.modeMetaText, { color: C.white }]}>
+                      Best {rushBest.score.toLocaleString()} pts · {rushBest.orders} orders
+                    </Text>
+                  </View>
+                </View>
+                <View style={[styles.modeGo, { backgroundColor: C.palm }]}>
+                  <UiIcon name="play" size={18} />
+                </View>
+              </Chunky>
+            )}
+          </Pressable>
+
           <View style={styles.row}>
             <ChunkyButton
               label="How to play"
@@ -168,6 +248,9 @@ export default function HomeScreen() {
         <HowToPlay visible={help} onClose={() => setHelp(false)} />
 
         <View style={styles.footerRow}>
+          <Text style={styles.footer}>{recipes.length}/32 recipe cards collected</Text>
+        </View>
+        <View style={[styles.footerRow, { marginTop: 6 }]}>
           <Text style={styles.footer}>Made with love for West African kitchens</Text>
           <UiIcon name="heart" size={14} />
         </View>
@@ -207,5 +290,24 @@ const styles = StyleSheet.create({
   factTitle: { fontFamily: F.display, fontSize: 21, color: C.ink, marginTop: 10 },
   factBody: { fontFamily: F.bold, fontSize: 15, color: C.inkSoft, lineHeight: 21, marginTop: 4 },
   footer: { fontFamily: F.heavy, fontSize: 12, color: 'rgba(42,26,16,0.7)', textAlign: 'center' },
+  modeCard: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 10 },
+  modeArt: { width: 96, alignItems: 'center', justifyContent: 'center' },
+  modeTagRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  modeTag: { borderRadius: 6, borderWidth: 2, borderColor: C.ink, paddingHorizontal: 6, paddingVertical: 1 },
+  modeTagText: { fontFamily: F.black, fontSize: 10, color: C.white, letterSpacing: 0.8 },
+  modeTitle: { fontFamily: F.display, fontSize: 20, color: C.ink, marginTop: 2 },
+  modeSub: { fontFamily: F.bold, fontSize: 12, color: C.inkSoft },
+  modeMeta: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 3 },
+  modeMetaText: { fontFamily: F.black, fontSize: 11.5, color: C.ink },
+  modeGo: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: C.leaf,
+    borderWidth: 2.5,
+    borderColor: C.ink,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   footerRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, marginTop: 18 },
 });

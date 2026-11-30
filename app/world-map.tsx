@@ -16,6 +16,7 @@ import { C, F, R, tint } from '../src/theme';
 import { FoodIcon } from '../src/components/art/FoodIcon';
 import { UiIcon, ChefAvatar } from '../src/components/art/UiIcon';
 import { FinishedDish } from '../src/components/kit/FinishedDish';
+import { useStars } from '../src/hooks/storage/useProgress';
 import { useScreen } from '../src/hooks/useScreen';
 
 
@@ -25,6 +26,7 @@ export default function WorldMapScreen() {
   const { isUnlocked } = useUnlockedCountries();
   const { scores, getBestScore } = useBestScores();
   const { isRecipeCollected } = useCookbook();
+  const starStore = useStars();
 
   const isConquered = (id: string) => scores.some((s) => s.countryId === id && s.won);
   const next = ALL_COUNTRIES.find((c) => isUnlocked(c.id) && !isConquered(c.id));
@@ -219,6 +221,13 @@ export default function WorldMapScreen() {
                             <Text style={styles.dishFact} numberOfLines={2}>
                               {d.cultureCard.body}
                             </Text>
+                            <View style={{ flexDirection: 'row', gap: 2, marginTop: 4 }}>
+                              {[0, 1, 2].map((k) => (
+                                <View key={k} style={k >= starStore.get(country.id, i) && { opacity: 0.2 }}>
+                                  <UiIcon name="star" size={15} />
+                                </View>
+                              ))}
+                            </View>
                           </View>
                           <View style={[styles.playBtn, won && { backgroundColor: C.palm }]}>
                             {won ? <UiIcon name="crown" size={22} /> : <UiIcon name="play" size={18} />}

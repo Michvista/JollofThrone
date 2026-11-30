@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { View, Text, StyleSheet, Animated, LayoutChangeEvent, Linking } from 'react-native';
 import { FEEDBACK_URL } from '../src/config';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -27,30 +27,76 @@ import {
 } from '../src/components/game/Hud';
 import { rivalFor } from '../src/data/lore/rivals';
 import { useTutorial } from '../src/hooks/storage/useTutorial';
+import { useStars, useDaily, useRushBest } from '../src/hooks/storage/useProgress';
+import { GameMode } from '../src/hooks/game/useGameLoop';
+import { today, shareCard } from '../src/data/daily';
+import { starsFor } from '../src/utils/game/stars';
+import { DailyResult, RushResult } from '../src/components/game/ModeResults';
+import { OrderCard } from '../src/components/game/Hud';
+import { Country } from '../src/types/Country';
+
+/** Kitchen Rush: a random order from any of the 32 dishes (never the same twice in a row). */
+const randomOrder = (cur?: { country: Country; dishIndex: number }) => {
+  const all = ALL_COUNTRIES.flatMap((c) => c.dishes.map((_, i) => ({ country: c, dishIndex: i })));
+  let o = all[Math.floor(Math.random() * all.length)];
+  while (cur && o.country.id === cur.country.id && o.dishIndex === cur.dishIndex) o = all[Math.floor(Math.random() * all.length)];
+  return o;
+};
 import { C, F, R, shade } from '../src/theme';
 import { FoodIcon } from '../src/components/art/FoodIcon';
 import { UiIcon, ChefAvatar } from '../src/components/art/UiIcon';
 
 export default function GameScreen() {
   const router = useRouter();
-  const params = useLocalSearchParams<{ countryId: string; dishIndex?: string; autostart?: string }>();
-  const countryId = params.countryId || 'nigeria';
-  const dishIndex = parseInt(params.dishIndex || '0', 10);
-  const country = COUNTRIES_MAP[countryId] || COUNTRIES_MAP.nigeria;
-  const rival = rivalFor(country.id);
+  const params = useLocalSearchParams<{ countryId: string; dishIndex?: string; autostart?: string; mode?: string }>();
+  const mode: GameMode = params.mode === 'daily' || params.mode === 'rush' ? params.mode : 'campaign';
+  const daily = useMemo(() => today(), []);
+  const rushStart = useMemo(() => randomOrder(), []);
+  const start =
+    mode === 'daily'
+      ? { country: daily.country, dishIndex: daily.dishIndex }
+      : mode === 'rush'
+      ? rushStart
+      : {
+          country: COUNTRIES_MAP[params.countryId || 'nigeria'] || COUNTRIES_MAP.nigeria,
+          dishIndex: parseInt(params.dishIndex || '0', 10),
+        };
+  const dishIndex = start.dishIndex;
 
   const { unlockCountry } = useUnlockedCountries();
   const { recordScore } = useBestScores();
   const { firstTime, markDone } = useTutorial();
+  const stars = useStars();
+  const dailyStore = useDaily();
+  const rushBest = useRushBest();
+  const [result, setResult] = useState<{ won: boolean; score: number; stars: number; firstTry: boolean; newBest: boolean } | null>(null);
   const [field, setField] = useState({ w: 360, h: 420 });
   const navigated = useRef(false);
 
   const g = useGameLoop({
-    country,
+    country: start.country,
     dishIndex,
-    rivalName: rival.name,
-    onGameEnd: (won, finalScore) => {
+    rivalName: rivalFor(start.country.id).name,
+    mode,
+    seed: mode === 'daily' ? daily.seed : undefined,
+    assist: firstTime && mode === 'campaign' && start.country.id === 'nigeria',
+    nextOrder: (cur) => randomOrder(cur),
+    onGameEnd: (won, finalScore, extra) => {
       markDone();
+      const st = starsFor(won, extra.maxCombo, extra.facts);
+      if (mode === 'rush') {
+        setResult({ won, score: finalScore, stars: 0, firstTry: false, newBest: finalScore > rushBest.best.score });
+        rushBest.record(finalScore, extra.orders);
+        return;
+      }
+      if (st) stars.record(start.country.id, dishIndex, st);
+      if (mode === 'daily') {
+        const firstTry = !dailyStore.todayRecord;
+        dailyStore.record(daily.number, { score: finalScore, won, stars: st });
+        setResult({ won, score: finalScore, stars: st, firstTry, newBest: false });
+        return;
+      }
+      const country = start.country;
       recordScore({
         countryId: country.id,
         dishName: (country.dishes[dishIndex] || country.dishes[0]).name,
@@ -71,7 +117,7 @@ export default function GameScreen() {
   }, []);
 
   useEffect(() => {
-    if (g.status === 'won' && !navigated.current) {
+    if (mode === 'campaign' && g.status === 'won' && !navigated.current) {
       navigated.current = true;
       const t = setTimeout(() => {
         router.replace({
@@ -107,9 +153,15 @@ export default function GameScreen() {
     setField({ w: width, h: height });
   };
 
-  const exit = () => router.replace('/world-map');
+  const country = g.country;
+  const rival = rivalFor(country.id);
+  const exit = () => router.replace(mode === 'campaign' ? '/world-map' : '/');
+  const retry = () => {
+    setResult(null);
+    g.restartGame();
+  };
   // coaching runs for the first 20 seconds of a player's very first round
-  const coaching = firstTime && g.status === 'playing' && g.timeLeft > 40;
+  const coaching = firstTime && g.status === 'playing' && (mode === 'rush' ? g.elapsed < 20 : g.timeLeft > 40);
   const palette = [country.palette.primary, country.palette.secondary, C.paper, country.palette.potFill];
 
   return (
@@ -126,7 +178,7 @@ export default function GameScreen() {
           </Text>
         </Chunky>
         <View style={{ flex: 1 }} />
-        <TimerPill seconds={g.timeLeft} />
+        <TimerPill seconds={mode === 'rush' ? g.orderTime : g.timeLeft} />
         <ScorePill score={g.score} />
       </View>
       <View style={styles.recipeWrap}>
@@ -183,7 +235,7 @@ export default function GameScreen() {
 
         <Animated.View pointerEvents="none" style={[styles.stampWrap, { opacity: stamp, transform: [{ scale: stamp }, { rotate: '8deg' }] }]}>
           <Chunky color={C.chili} depth={4} radius={R.s} innerStyle={{ paddingHorizontal: 14, paddingVertical: 6 }}>
-            <Text style={styles.stampText}>IMPOSTOR! −5%</Text>
+            <Text style={styles.stampText}>{mode === 'rush' ? 'IMPOSTOR! −1 LIFE' : 'IMPOSTOR! −5%'}</Text>
           </Chunky>
         </Animated.View>
       </View>
@@ -203,17 +255,29 @@ export default function GameScreen() {
             </Chunky>
           </View>
           <View style={styles.side}>
-            <RivalCard fill={g.opponentFill} name={rival.name} look={rival.look} color={shade(country.palette.potFill, 0.1)} rushing={g.rivalRushing} />
+            {mode === 'rush' ? (
+              <OrderCard orders={g.ordersDone} elapsed={g.elapsed} lives={g.lives} />
+            ) : (
+              <RivalCard fill={g.opponentFill} name={rival.name} look={rival.look} color={shade(country.palette.potFill, 0.1)} rushing={g.rivalRushing} />
+            )}
           </View>
         </View>
       </View>
 
       {g.status === 'intro' && (
-        <IntroCard country={country} dish={g.activeDish} signature={g.signature} rival={rival} onStart={g.startGame} />
+        <IntroCard
+          country={country}
+          dish={g.activeDish}
+          signature={g.signature}
+          rival={rival}
+          onStart={g.startGame}
+          mode={mode}
+          dailyNo={daily.number}
+        />
       )}
       {g.status === 'quiz' && g.trivia && <TriviaCard q={g.trivia} onAnswer={g.answerTrivia} onDone={g.resumeFromTrivia} />}
 
-      {g.status === 'won' && (
+      {mode === 'campaign' && g.status === 'won' && (
         <View style={styles.overlay} pointerEvents="none">
           <Text style={styles.served}>SERVED!</Text>
           <FinishedDish dish={g.activeDish} color={country.palette.potFill} size={250} />
@@ -221,7 +285,36 @@ export default function GameScreen() {
         </View>
       )}
 
-      {g.status === 'lost' && (
+      {mode === 'daily' && result && (
+        <DailyResult
+          number={daily.number}
+          dish={g.activeDish}
+          color={country.palette.potFill}
+          won={result.won}
+          score={result.score}
+          stars={result.stars}
+          streak={dailyStore.streak}
+          official={dailyStore.todayRecord}
+          isFirstTry={result.firstTry}
+          share={shareCard(daily.number, dailyStore.todayRecord ?? { ...result, attempts: 1 }, dailyStore.streak)}
+          rival={rival}
+          onRetry={retry}
+          onHome={exit}
+        />
+      )}
+      {mode === 'rush' && result && (
+        <RushResult
+          orders={g.ordersDone}
+          score={result.score}
+          elapsed={g.elapsed}
+          best={Math.max(rushBest.best.score, result.score)}
+          isNewBest={result.newBest}
+          onRetry={retry}
+          onHome={exit}
+        />
+      )}
+
+      {mode === 'campaign' && g.status === 'lost' && (
         <View style={styles.overlay}>
           <Chunky color={C.paper} depth={7} radius={R.xl} style={{ width: '100%', maxWidth: 360 }} innerStyle={{ padding: 20, alignItems: 'center' }}>
             <ChefAvatar look={rival.look} size={84} />
