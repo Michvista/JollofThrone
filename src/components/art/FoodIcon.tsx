@@ -587,6 +587,12 @@ export const INGREDIENT_ART: Record<string, Art> = {
   'dried-millet-stalks': ['sheaf', '#A64B2A'],
   banku: ['ball', '#F6EFD8'],
   'golden-pepper': ['chili', '#FFC23D'],
+  'potato-greens': ['greens', '#4E9A3A'],
+  capitaine: ['fish', '#C9C3B0', '#8A8F7A'],
+  'fermented-milk': ['bowl', '#FFFDF2'],
+  sugar: ['cube', '#FFFFFF'],
+  'wagasi-cheese': ['ball', '#E0533E'],
+  tuna: ['fish', '#7D8FA6', '#4E5F78'],
   kenkey: ['wrapped', '#F3E7C0'],
 };
 

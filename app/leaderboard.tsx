@@ -11,6 +11,7 @@ import { COUNTRIES_MAP, ALL_COUNTRIES } from '../src/data/countries';
 import { C, F, R, tint } from '../src/theme';
 import { FoodIcon } from '../src/components/art/FoodIcon';
 import { UiIcon, ChefAvatar } from '../src/components/art/UiIcon';
+import { TOTAL_STARS } from '../src/data/stats';
 
 const RANKS = [
   { at: 0, title: 'Kitchen Apprentice', icon: 'spoon' },
@@ -71,7 +72,7 @@ export default function LeaderboardScreen() {
 
         <View style={styles.statsRow}>
           {[
-            { n: `${starTotal}/96`, l: 'STARS', e: 'star' },
+            { n: `${starTotal}/${TOTAL_STARS}`, l: 'STARS', e: 'star' },
             { n: `${conquered.size}/16`, l: 'KITCHENS', e: 'crown' },
             { n: wins, l: 'WINS', e: 'trophy' },
             { n: daily.streak, l: 'DAY STREAK', e: 'flame' },

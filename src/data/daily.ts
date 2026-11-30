@@ -10,10 +10,14 @@ const EPOCH = Date.UTC(2026, 10, 30); // Daily #1 = 30 Nov 2026 (WAT)
 const DAY = 86400000;
 const WAT = 3600000;
 
-const ROTATION = shuffle(
-  makeRng(2026),
-  ALL_COUNTRIES.flatMap((c) => c.dishes.map((_, i) => ({ countryId: c.id, dishIndex: i })))
-);
+const slots = (pred: (i: number) => boolean) =>
+  ALL_COUNTRIES.flatMap((c) => c.dishes.map((_, i) => ({ countryId: c.id, dishIndex: i })).filter((x) => pred(x.dishIndex)));
+
+// Launch rotation used the first 32 dishes. Days already published (#1-#3) keep their dish;
+// from #4 on, the 16 newer "local favourite" dishes are mixed in. Deterministic for everyone.
+const LAUNCH = shuffle(makeRng(2026), slots((i) => i < 2));
+const KEEP = 3;
+const ROTATION = [...LAUNCH.slice(0, KEEP), ...shuffle(makeRng(2027), [...LAUNCH.slice(KEEP), ...slots((i) => i >= 2)])];
 
 export const dailyNumber = (now = Date.now()) => Math.floor((now + WAT - EPOCH) / DAY) + 1;
 

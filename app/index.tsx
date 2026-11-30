@@ -21,6 +21,7 @@ import { C, F, R } from '../src/theme';
 import { FoodIcon } from '../src/components/art/FoodIcon';
 import { UiIcon, ChefAvatar } from '../src/components/art/UiIcon';
 import { useScreen } from '../src/hooks/useScreen';
+import { TOTAL_DISHES, TOTAL_KITCHENS, TOTAL_STARS } from '../src/data/stats';
 
 const Floater: React.FC<{ food: string; x: number; y: number; delay: number; rot: number; size?: number }> = ({
   food,
@@ -100,11 +101,11 @@ export default function HomeScreen() {
         <View style={styles.topRow}>
           <Chunky color={C.paper} depth={3} radius={R.pill} innerStyle={styles.stat}>
             <UiIcon name="crown" size={18} />
-            <Text style={styles.statText}>{conquered}/16</Text>
+            <Text style={styles.statText}>{conquered}/{TOTAL_KITCHENS}</Text>
           </Chunky>
           <Chunky color={C.paper} depth={3} radius={R.pill} innerStyle={styles.stat}>
             <UiIcon name="star" size={18} />
-            <Text style={styles.statText}>{starTotal}/96</Text>
+            <Text style={styles.statText}>{starTotal}/{TOTAL_STARS}</Text>
           </Chunky>
           <View style={{ flex: 1 }} />
           <IconBubble label="Settings" size={42} onPress={() => router.push('/settings')}>
@@ -141,7 +142,7 @@ export default function HomeScreen() {
         <View style={styles.actions}>
           <ChunkyButton
             label="PLAY"
-            sublabel="CAMPAIGN · 16 KITCHENS · 32 DISHES"
+            sublabel={`CAMPAIGN · ${TOTAL_KITCHENS} KITCHENS · ${TOTAL_DISHES} DISHES`}
             color={C.leaf}
             size="lg"
             icon={<UiIcon name="flame" size={30} />}
@@ -248,7 +249,7 @@ export default function HomeScreen() {
         <HowToPlay visible={help} onClose={() => setHelp(false)} />
 
         <View style={styles.footerRow}>
-          <Text style={styles.footer}>{recipes.length}/32 recipe cards collected</Text>
+          <Text style={styles.footer}>{recipes.length}/{TOTAL_DISHES} recipe cards collected</Text>
         </View>
         <View style={[styles.footerRow, { marginTop: 6 }]}>
           <Text style={styles.footer}>Made with love for West African kitchens</Text>

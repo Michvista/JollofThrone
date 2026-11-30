@@ -10,24 +10,24 @@ type Style = 'rice' | 'grain' | 'swallow' | 'stew' | 'grill';
 export const plateStyleFor = (dish: Dish): Style => {
   const n = dish.name.toLowerCase();
   const ing = dish.correctIngredients;
-  if (/méchoui|mechoui|kilishi/.test(n)) return 'grill';
-  if (/fufu|pounded|tô|akume|amiwo|banku/.test(n)) return 'swallow';
-  if (/attiéké|xerém|dambou|cachupa/.test(n)) return 'grain';
+  if (/méchoui|mechoui|kilishi|suya|dibi|bicyclette|capitaine|wagasi|alloco|pastel/.test(n)) return 'grill';
+  if (/fufu|pounded|tô|akume|amiwo|banku|fura|ablo/.test(n)) return 'swallow';
+  if (/attiéké|xerém|dambou|cachupa|couscous/.test(n)) return 'grain';
   if (/jollof|rice|riz|benachin|waakye|thi[eé]b|arroz|yassa/.test(n) || ing.some((i) => /rice/.test(i))) return 'rice';
   return 'stew';
 };
 
 // what visibly sits on top of a finished plate, in priority order
 const TOPPINGS = [
-  'chicken', 'guinea-fowl', 'grouper-fish', 'grilled-tilapia', 'fried-fish', 'smoked-fish', 'dried-fish',
+  'chicken', 'guinea-fowl', 'capitaine', 'tuna', 'wagasi-cheese', 'alloco-plantain', 'potato-greens', 'grouper-fish', 'grilled-tilapia', 'fried-fish', 'smoked-fish', 'dried-fish',
   'lamb', 'whole-lamb', 'beef-strips', 'crab', 'smoked-crab', 'snails', 'dried-shrimp', 'smoked-shrimp',
-  'boiled-egg', 'plantain', 'alloco-plantain', 'carrot', 'cabbage', 'eggplant', 'okra', 'cassava',
+  'boiled-egg', 'plantain', 'carrot', 'cabbage', 'eggplant', 'okra', 'cassava',
   'sweet-potato', 'leafy-greens', 'spinach', 'cassava-leaf', 'onion', 'red-pepper', 'habanero', 'tomato', 'lime',
 ];
 
-const SWALLOW_COLOR: Record<string, string> = { akume: '#F4E3A1', amiwo: '#E99B5C', tô: '#EFE6C9', fufu: '#FBF4E2', pounded: '#FFF8E7' };
+const SWALLOW_COLOR: Record<string, string> = { fura: '#E9DCB5', ablo: '#FFF6DC', akume: '#F4E3A1', amiwo: '#E99B5C', tô: '#EFE6C9', fufu: '#FBF4E2', pounded: '#FFF8E7' };
 
-/** The completed dish, plated: built from the recipe so every one of the 32 dishes looks different. */
+/** The completed dish, plated: built from the recipe so every one of the 48 dishes looks different. */
 export const FinishedDish: React.FC<{ dish: Dish; color: string; size?: number; still?: boolean }> = ({ dish, color, size = 230, still }) => {
   const style = plateStyleFor(dish);
   const n = dish.name.toLowerCase();
@@ -45,7 +45,7 @@ export const FinishedDish: React.FC<{ dish: Dish; color: string; size?: number; 
   }, [steam, pop]);
 
   const swallowColor = Object.entries(SWALLOW_COLOR).find(([k]) => n.includes(k))?.[1] ?? '#FBF4E2';
-  const grainColor = /cachupa/.test(n) ? '#E8C25A' : /dambou/.test(n) ? '#B9C98A' : '#FAF3DC';
+  const grainColor = /cachupa/.test(n) ? '#E8C25A' : /dambou/.test(n) ? '#B9C98A' : /couscous/.test(n) ? '#F1DB97' : '#FAF3DC';
   const riceColor = /waakye/.test(n) ? '#9A6450' : /yassa|cabidela/.test(n) ? '#FAF3DC' : /jollof|benachin|thi[eé]b|riz gras/.test(n) ? '#E8662A' : '#FAF3DC';
   const whiteRice = riceColor === '#FAF3DC';
 

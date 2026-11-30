@@ -126,6 +126,12 @@ export const MASTER_INGREDIENTS: Record<string, Ingredient> = {
   'coconut-milk': { id: 'coconut-milk', emoji: '🥥', label: 'Coconut Milk', nativeName: 'Wara Agbon' },
   'dried-millet-stalks': { id: 'dried-millet-stalks', emoji: '🌾', label: 'Sorghum / Millet Stalks', nativeName: 'Waakye Ahaban' },
   'banku': { id: 'banku', emoji: '🍚', label: 'Banku Dumpling', nativeName: 'Banku' },
+  'potato-greens': { id: 'potato-greens', emoji: '🥬', label: 'Potato Greens', nativeName: 'Potato Greens' },
+  'capitaine': { id: 'capitaine', emoji: '🐟', label: 'Capitaine (Nile Perch)', nativeName: 'Capitaine' },
+  'fermented-milk': { id: 'fermented-milk', emoji: '🥛', label: 'Nono (Fermented Milk)', nativeName: 'Nono' },
+  'sugar': { id: 'sugar', emoji: '🧊', label: 'Sugar', nativeName: 'Sukari' },
+  'wagasi-cheese': { id: 'wagasi-cheese', emoji: '🧀', label: 'Wagasi Cheese', nativeName: 'Waagashi' },
+  'tuna': { id: 'tuna', emoji: '🐟', label: 'Atlantic Tuna', nativeName: 'Atum' },
   'golden-pepper': { id: 'golden-pepper', emoji: '🌶️', label: 'Golden Pepper', nativeName: 'Spice Rush' },
   'kenkey': { id: 'kenkey', emoji: '🌽', label: 'Fermented Kenkey', nativeName: 'Ga Kenkey' }
 };

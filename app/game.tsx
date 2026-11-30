@@ -35,7 +35,7 @@ import { DailyResult, RushResult } from '../src/components/game/ModeResults';
 import { OrderCard } from '../src/components/game/Hud';
 import { Country } from '../src/types/Country';
 
-/** Kitchen Rush: a random order from any of the 32 dishes (never the same twice in a row). */
+/** Kitchen Rush: a random order from any dish (never the same twice in a row). */
 const randomOrder = (cur?: { country: Country; dishIndex: number }) => {
   const all = ALL_COUNTRIES.flatMap((c) => c.dishes.map((_, i) => ({ country: c, dishIndex: i })));
   let o = all[Math.floor(Math.random() * all.length)];

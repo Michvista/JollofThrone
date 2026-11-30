@@ -206,7 +206,7 @@ export default function WorldMapScreen() {
                     <Pressable key={d.name} onPress={() => play(i)}>
                       {({ pressed }) => (
                         <Chunky
-                          color={i === 0 ? tint(country.palette.primary, 0.82) : tint(C.jollof, 0.82)}
+                          color={i === 0 ? tint(country.palette.primary, 0.82) : i === 1 ? tint(C.jollof, 0.82) : tint(C.palm, 0.75)}
                           depth={4}
                           radius={R.l}
                           pressed={pressed}
@@ -216,7 +216,7 @@ export default function WorldMapScreen() {
                             <FinishedDish dish={d} color={country.palette.potFill} size={58} still />
                           </View>
                           <View style={{ flex: 1 }}>
-                            <Text style={styles.dishTag}>{i === 0 ? 'NATIONAL STAPLE' : 'HERITAGE DISH'}</Text>
+                            <Text style={styles.dishTag}>{i === 0 ? 'NATIONAL STAPLE' : i === 1 ? 'HERITAGE DISH' : 'LOCAL FAVOURITE'}</Text>
                             <Text style={styles.dishName}>{d.name}</Text>
                             <Text style={styles.dishFact} numberOfLines={2}>
                               {d.cultureCard.body}

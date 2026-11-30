@@ -78,5 +78,33 @@ export const niger: Country = {
         emoji: '🥩',
       },
     },
+    {
+      name: 'Fura da Nono',
+      correctIngredients: [
+        'millet',
+        'fermented-milk',
+        'ginger',
+        'cloves',
+        'black-pepper',
+        'sugar',
+        'water',
+      ],
+      wrongIngredients: [
+        'rice',
+        'palm-oil',
+        'tomato-paste',
+        'egusi-seeds',
+        'smoked-fish',
+        'onion',
+        'cassava-leaf',
+        'curry-powder',
+      ],
+      cultureCard: {
+        title: 'Meal and Drink in One',
+        body: 'Fura are balls of millet dough spiced with ginger and cloves, crumbled into nono, fermented cow’s milk. Sold by Fulani women, the mix is a cooling meal and drink in one across Niger and northern Nigeria.',
+        didYouKnow: 'In the Sahel heat, fura da nono is prized as much for refreshment as for food: filling, tangy and cool.',
+        emoji: '🥛',
+      },
+    },
   ],
 };
