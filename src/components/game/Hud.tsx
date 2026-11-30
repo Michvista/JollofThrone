@@ -238,6 +238,25 @@ export const OrderCard: React.FC<{ orders: number; elapsed: number; lives: numbe
   </View>
 );
 
+/* ---------- Versus: the score to beat ---------- */
+export const TargetCard: React.FC<{ name: string; target?: number; score: number }> = ({ name, target, score }) => (
+  <View style={{ alignItems: 'center', width: 104 }}>
+    <Chunky color={target !== undefined && score > target ? C.leaf : C.paper} depth={4} radius={R.m} innerStyle={{ alignItems: 'center', paddingVertical: 8, width: 100 }}>
+      <Text style={[styles.comboLbl, target !== undefined && score > target && { color: C.white }]} numberOfLines={1}>
+        {target !== undefined ? `BEAT ${name.toUpperCase()}` : 'SET THE SCORE'}
+      </Text>
+      <Text style={[styles.comboNum, { fontSize: 24 }, target !== undefined && score > target && { color: C.white }]}>
+        {target !== undefined ? target.toLocaleString() : '—'}
+      </Text>
+      {target !== undefined && (
+        <View style={[styles.bar, { width: 84 }]}>
+          <View style={[styles.barFill, { width: `${Math.min(100, (score / Math.max(1, target)) * 100)}%`, backgroundColor: C.leaf }]} />
+        </View>
+      )}
+    </Chunky>
+  </View>
+);
+
 /* ---------- Intro / order ticket ---------- */
 export const IntroCard: React.FC<{
   country: Country;
@@ -245,9 +264,12 @@ export const IntroCard: React.FC<{
   signature: string[];
   rival: { name: string; look: ChefLook; taunt: string };
   onStart: () => void;
-  mode?: 'campaign' | 'daily' | 'rush';
+  mode?: 'campaign' | 'daily' | 'rush' | 'versus';
   dailyNo?: number;
-}> = ({ country, dish, signature, rival, onStart, mode = 'campaign', dailyNo }) => {
+  /** versus: custom ticket heading + who you're up against */
+  kicker?: string;
+  opponent?: { title: string; subtitle: string };
+}> = ({ country, dish, signature, rival, onStart, mode = 'campaign', dailyNo, kicker, opponent }) => {
   const [count, setCount] = useState<number | null>(null);
   const pop = useRef(new Animated.Value(0)).current;
   useEffect(() => {
@@ -280,7 +302,7 @@ export const IntroCard: React.FC<{
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
               <Flag id={country.id} size={14} radius={3} />
               <Text style={styles.ticketKicker}>
-                {mode === 'daily' ? `DAILY CHALLENGE #${dailyNo}` : mode === 'rush' ? 'KITCHEN RUSH · FIRST ORDER' : 'TODAY’S ORDER'} ·{' '}
+                {kicker ?? (mode === 'daily' ? `DAILY CHALLENGE #${dailyNo}` : mode === 'rush' ? 'KITCHEN RUSH · FIRST ORDER' : 'TODAY’S ORDER')} ·{' '}
                 {country.name.toUpperCase()}
               </Text>
             </View>
@@ -299,7 +321,14 @@ export const IntroCard: React.FC<{
             ))}
           </View>
           <View style={styles.rules}>
-            {(mode === 'rush'
+            {(mode === 'versus'
+              ? [
+                  ['tap', 'Same dish, same ingredients, same order for both players'],
+                  ['ban', 'Impostors cost −5% of your pot'],
+                  ['timer', 'Fill the pot before the bell: +15 pts per second left'],
+                  ['quiz', 'Answer the Kitchen Quiz for +10%'],
+                ]
+              : mode === 'rush'
               ? [
                   ['tap', 'Fill the pot to serve the order, then a new one arrives'],
                   ['heart', 'You have 3 lives. Each impostor tapped costs one'],
@@ -326,7 +355,15 @@ export const IntroCard: React.FC<{
               </View>
             ))}
           </View>
-          {mode === 'rush' ? (
+          {opponent ? (
+            <View style={[styles.vsRow, { backgroundColor: tint(C.plum, 0.82) }]}>
+              <UiIcon name="trophy" size={44} />
+              <View style={{ flex: 1 }}>
+                <Text style={[styles.vsName, { color: C.plum }]}>{opponent.title}</Text>
+                <Text style={styles.vsTaunt}>{opponent.subtitle}</Text>
+              </View>
+            </View>
+          ) : mode === 'rush' ? (
             <View style={[styles.vsRow, { backgroundColor: tint(C.palm, 0.7) }]}>
               <UiIcon name="trophy" size={44} />
               <View style={{ flex: 1 }}>

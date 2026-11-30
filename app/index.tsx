@@ -211,6 +211,32 @@ export default function HomeScreen() {
             )}
           </Pressable>
 
+          {/* Play a Friend */}
+          <Pressable onPress={() => router.push('/versus')} accessibilityRole="button" accessibilityLabel="Play a Friend">
+            {({ pressed }) => (
+              <Chunky color={C.sky} depth={6} radius={R.xl} pressed={pressed} innerStyle={styles.modeCard}>
+                <View style={[styles.modeArt, { flexDirection: 'row' }]}>
+                  <ChefAvatar look={{ skin: '#8D5A3B', wrap: C.leaf }} size={50} />
+                  <View style={{ marginLeft: -14 }}>
+                    <ChefAvatar look={{ skin: '#6B4128', wrap: C.chili }} size={50} />
+                  </View>
+                </View>
+                <View style={{ flex: 1 }}>
+                  <View style={styles.modeTagRow}>
+                    <View style={[styles.modeTag, { backgroundColor: C.leaf }]}>
+                      <Text style={styles.modeTagText}>2 PLAYERS</Text>
+                    </View>
+                  </View>
+                  <Text style={[styles.modeTitle, { color: C.white }]}>Play a Friend</Text>
+                  <Text style={[styles.modeSub, { color: 'rgba(255,255,255,0.92)' }]}>Same phone, or send a WhatsApp challenge</Text>
+                </View>
+                <View style={[styles.modeGo, { backgroundColor: C.palm }]}>
+                  <UiIcon name="play" size={18} />
+                </View>
+              </Chunky>
+            )}
+          </Pressable>
+
           <View style={styles.row}>
             <ChunkyButton
               label="How to play"

@@ -9,4 +9,5 @@ export const STORAGE_KEYS = {
   DAILY: '@jollof_throne:daily',
   RUSH_BEST: '@jollof_throne:rush_best',
   SETTINGS: '@jollof_throne:settings',
+  PLAYER_NAMES: '@jollof_throne:player_names',
 };

@@ -135,7 +135,7 @@ try {
 
   // 5. Cookbook & leaderboard reflect the win
   await page.goto(`${BASE}/cookbook`);
-  check('Cookbook shows 1 card', await visible('1 / 32'));
+  check('Cookbook shows 1 of 48 cards', await visible('1 / 48'));
   await page.goto(`${BASE}/leaderboard`);
   check('Hall of Chefs shows the win', await visible('WON'));
 
@@ -180,6 +180,16 @@ try {
   await tapText('LIGHT THE FIRE');
   await page.waitForTimeout(6500);
   check('Rush running (orders card + falling ingredients)', (await visible('ORDERS SERVED')) && (await page.locator('[aria-label]').count()) > 3);
+
+  // 6e. Play a Friend: setup screen and pass & play ticket
+  await page.goto(BASE);
+  check('Play a Friend card on home', await visible('Play a Friend'));
+  await page.goto(`${BASE}/versus`);
+  check('Play a Friend screen', await visible('Same phone'));
+  await tapText('START:');
+  check('Pass & play ticket', await visible("PLAYER 1'S TURN"));
+  await page.goto(`${BASE}/game?mode=versus&c=WyJjYXBlLXZlcmRlIiwyLDc1NTEwNjczNiwiQWRhIiwzNTVd`);
+  check('Challenge link opens the same round', (await visible('ADA CHALLENGES YOU')) && (await visible('Beat Ada: 355 pts')));
 
   // 7. Deep links survive a refresh
   for (const [route, title] of [['/world-map', 'Kitchen Map'], ['/cookbook', 'Cookbook'], ['/leaderboard', 'Hall of Chefs']]) {

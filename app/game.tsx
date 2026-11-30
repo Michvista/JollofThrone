@@ -32,7 +32,12 @@ import { GameMode } from '../src/hooks/game/useGameLoop';
 import { today, shareCard } from '../src/data/daily';
 import { starsFor } from '../src/utils/game/stars';
 import { DailyResult, RushResult } from '../src/components/game/ModeResults';
-import { OrderCard } from '../src/components/game/Hud';
+import { OrderCard, TargetCard } from '../src/components/game/Hud';
+import { VersusResult, VersusTurn } from '../src/components/game/ModeResults';
+import { decodeChallenge, duelDish, versusScore, challengeMessage, randomDuel } from '../src/data/versus';
+import { usePersistent } from '../src/hooks/storage/usePersistent';
+import { STORAGE_KEYS } from '../src/utils/storage/storageKeys';
+import { shareText } from '../src/utils/share';
 import { Country } from '../src/types/Country';
 
 /** Kitchen Rush: a random order from any dish (never the same twice in a row). */
@@ -48,13 +53,48 @@ import { UiIcon, ChefAvatar } from '../src/components/art/UiIcon';
 
 export default function GameScreen() {
   const router = useRouter();
-  const params = useLocalSearchParams<{ countryId: string; dishIndex?: string; autostart?: string; mode?: string }>();
-  const mode: GameMode = params.mode === 'daily' || params.mode === 'rush' ? params.mode : 'campaign';
+  const params = useLocalSearchParams<{
+    countryId: string;
+    dishIndex?: string;
+    autostart?: string;
+    mode?: string;
+    // versus
+    turn?: string;
+    cid?: string;
+    d?: string;
+    seed?: string;
+    p1?: string;
+    p2?: string;
+    s1?: string;
+    c?: string;
+  }>();
+  const mode: GameMode =
+    params.mode === 'daily' || params.mode === 'rush' || params.mode === 'versus' ? params.mode : 'campaign';
+  const [names] = usePersistent<{ p1: string; p2: string }>(STORAGE_KEYS.PLAYER_NAMES, { p1: '', p2: '' });
+  const vs = useMemo(() => {
+    if (mode !== 'versus') return null;
+    const ch = decodeChallenge(params.c);
+    if (ch) return { cid: ch.cid, d: ch.d, seed: ch.seed, turn: 'link' as VersusTurn, p1: ch.name, p2: '', s1: ch.score };
+    const turn = (['1', '2', 'host'].includes(params.turn ?? '') ? params.turn : 'host') as VersusTurn;
+    return {
+      cid: params.cid || 'nigeria',
+      d: parseInt(params.d || '0', 10),
+      seed: parseInt(params.seed || '1', 10),
+      turn,
+      p1: params.p1 || 'Player 1',
+      p2: params.p2 || 'Player 2',
+      s1: params.s1 !== undefined ? parseInt(params.s1, 10) : undefined,
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const myName = !vs ? '' : vs.turn === '2' ? vs.p2 : vs.turn === 'link' ? names.p1.trim() || 'You' : vs.p1;
   const daily = useMemo(() => today(), []);
   const rushStart = useMemo(() => randomOrder(), []);
   const start =
     mode === 'daily'
       ? { country: daily.country, dishIndex: daily.dishIndex }
+      : vs
+      ? duelDish(vs)
       : mode === 'rush'
       ? rushStart
       : {
@@ -78,12 +118,16 @@ export default function GameScreen() {
     dishIndex,
     rivalName: rivalFor(start.country.id).name,
     mode,
-    seed: mode === 'daily' ? daily.seed : undefined,
+    seed: mode === 'daily' ? daily.seed : vs ? vs.seed : undefined,
     assist: firstTime && mode === 'campaign' && start.country.id === 'nigeria',
     nextOrder: (cur) => randomOrder(cur),
     onGameEnd: (won, finalScore, extra) => {
       markDone();
       const st = starsFor(won, extra.maxCombo, extra.facts);
+      if (mode === 'versus') {
+        setResult({ won: extra.fill >= 100, score: versusScore(finalScore, extra.fill, extra.timeLeft), stars: 0, firstTry: false, newBest: false });
+        return;
+      }
       if (mode === 'rush') {
         setResult({ won, score: finalScore, stars: 0, firstTry: false, newBest: finalScore > rushBest.best.score });
         rushBest.record(finalScore, extra.orders);
@@ -156,6 +200,8 @@ export default function GameScreen() {
   const country = g.country;
   const rival = rivalFor(country.id);
   const exit = () => router.replace(mode === 'campaign' ? '/world-map' : '/');
+  const vsTarget = vs ? (vs.turn === '2' || vs.turn === 'link' ? vs.s1 : undefined) : undefined;
+  const vsOpponent = vs ? (vs.turn === '1' ? vs.p2 : vs.turn === '2' ? vs.p1 : vs.turn === 'link' ? vs.p1 : 'your friend') : '';
   const retry = () => {
     setResult(null);
     g.restartGame();
@@ -255,7 +301,9 @@ export default function GameScreen() {
             </Chunky>
           </View>
           <View style={styles.side}>
-            {mode === 'rush' ? (
+            {vs ? (
+              <TargetCard name={vsOpponent} target={vsTarget} score={g.score} />
+            ) : mode === 'rush' ? (
               <OrderCard orders={g.ordersDone} elapsed={g.elapsed} lives={g.lives} />
             ) : (
               <RivalCard fill={g.opponentFill} name={rival.name} look={rival.look} color={shade(country.palette.potFill, 0.1)} rushing={g.rivalRushing} />
@@ -273,6 +321,22 @@ export default function GameScreen() {
           onStart={g.startGame}
           mode={mode}
           dailyNo={daily.number}
+          kicker={
+            vs
+              ? vs.turn === '1' || vs.turn === '2'
+                ? `PASS & PLAY · ${myName.toUpperCase()}'S TURN`
+                : vs.turn === 'link'
+                ? `${vs.p1.toUpperCase()} CHALLENGES YOU`
+                : 'FRIEND CHALLENGE · YOU COOK FIRST'
+              : undefined
+          }
+          opponent={
+            vs
+              ? vsTarget !== undefined
+                ? { title: `Beat ${vsOpponent}: ${vsTarget.toLocaleString()} pts`, subtitle: 'Same round they played. Highest score wins.' }
+                : { title: 'Set the score to beat', subtitle: vs.turn === '1' ? `${vs.p2} plays the same round next.` : 'Then send the link to a friend.' }
+              : undefined
+          }
         />
       )}
       {g.status === 'quiz' && g.trivia && <TriviaCard q={g.trivia} onAnswer={g.answerTrivia} onDone={g.resumeFromTrivia} />}
@@ -310,6 +374,35 @@ export default function GameScreen() {
           best={Math.max(rushBest.best.score, result.score)}
           isNewBest={result.newBest}
           onRetry={retry}
+          onHome={exit}
+        />
+      )}
+
+      {vs && result && (
+        <VersusResult
+          turn={vs.turn}
+          me={myName}
+          opponent={vsOpponent}
+          myScore={result.score}
+          target={vsTarget}
+          dishName={g.activeDish.name}
+          potFull={result.won}
+          onPass={() =>
+            router.replace({
+              pathname: '/game',
+              params: { mode: 'versus', turn: '2', cid: vs.cid, d: String(vs.d), seed: String(vs.seed), p1: vs.p1, p2: vs.p2, s1: String(result.score) },
+            })
+          }
+          onShare={() =>
+            shareText(challengeMessage({ cid: vs.cid, d: vs.d, seed: vs.seed, name: myName, score: result.score }), { includeUrl: false })
+          }
+          onRematch={() => {
+            const nd = randomDuel();
+            router.replace({
+              pathname: '/game',
+              params: { mode: 'versus', turn: '1', cid: nd.cid, d: String(nd.d), seed: String(nd.seed), p1: vs.p1, p2: vs.p2 },
+            });
+          }}
           onHome={exit}
         />
       )}

@@ -189,4 +189,86 @@ const styles = StyleSheet.create({
   cardText: { fontFamily: F.heavy, fontSize: 13, color: C.ink, lineHeight: 19 },
   next: { fontFamily: F.black, fontSize: 12, color: C.muted, marginTop: 12, letterSpacing: 0.5 },
   newBest: { fontFamily: F.display, fontSize: 14, color: C.ink },
+  bigScore: { fontFamily: F.display, fontSize: 56, color: C.jollofDark, marginTop: 4 },
+  winner: { backgroundColor: tint(C.palm, 0.55), borderColor: C.ink },
 });
+
+/* ---------- Play a Friend result ---------- */
+export type VersusTurn = '1' | '2' | 'host' | 'link';
+
+export const VersusResult: React.FC<{
+  turn: VersusTurn;
+  me: string;
+  opponent: string;
+  myScore: number;
+  target?: number;
+  dishName: string;
+  potFull: boolean;
+  onPass: () => void;
+  onShare: () => void;
+  onRematch: () => void;
+  onHome: () => void;
+}> = (p) => {
+  const pop = usePop();
+  const decided = p.target !== undefined;
+  const iWin = decided && p.myScore > (p.target ?? 0);
+  const tie = decided && p.myScore === p.target;
+  const headline =
+    p.turn === '1'
+      ? `${p.me} scored`
+      : p.turn === 'host'
+      ? 'Your score to beat'
+      : tie
+      ? 'It’s a tie!'
+      : p.turn === '2'
+      ? `${iWin ? p.me : p.opponent} wins!`
+      : iWin
+      ? `You beat ${p.opponent}!`
+      : `${p.opponent} wins this one`;
+  return (
+    <View style={styles.overlay}>
+      <Animated.View style={{ width: '100%', maxWidth: 380, transform: [{ scale: pop }] }}>
+        <View style={styles.tag}>
+          <Chunky color={C.plum} depth={4} radius={R.pill} innerStyle={styles.tagInner}>
+            <Text style={styles.tagText}>{p.turn === '1' || p.turn === '2' ? 'PASS & PLAY' : 'FRIEND CHALLENGE'}</Text>
+          </Chunky>
+        </View>
+        <Chunky color={C.paper} depth={7} radius={R.xl} innerStyle={{ padding: 18, paddingTop: 26, alignItems: 'center' }}>
+          <UiIcon name={decided ? (iWin || tie ? 'crown' : 'trophy') : 'star'} size={64} />
+          <Text style={[styles.title, { color: C.ink, textAlign: 'center', fontSize: 28 }]}>{headline}</Text>
+          {!decided && <Text style={styles.bigScore}>{p.myScore.toLocaleString()}</Text>}
+          {decided && (
+            <View style={[styles.stats, { marginTop: 12 }]}>
+              <View style={[styles.stat, iWin && styles.winner]}>
+                <Text style={styles.statLbl}>{p.me.toUpperCase()}</Text>
+                <Text style={styles.statNum}>{p.myScore.toLocaleString()}</Text>
+              </View>
+              <View style={[styles.stat, !iWin && !tie && styles.winner]}>
+                <Text style={styles.statLbl}>{p.opponent.toUpperCase()}</Text>
+                <Text style={styles.statNum}>{(p.target ?? 0).toLocaleString()}</Text>
+              </View>
+            </View>
+          )}
+          <Text style={styles.note}>
+            {p.dishName}
+            {p.potFull ? ' · pot full before the bell (+time bonus)' : ''}
+          </Text>
+          <View style={{ width: '100%', gap: 10, marginTop: 12 }}>
+            {p.turn === '1' && (
+              <ChunkyButton label={`PASS TO ${p.opponent.toUpperCase()}`} color={C.leaf} size="lg" icon={<UiIcon name="vibrate" size={22} />} onPress={p.onPass} />
+            )}
+            {p.turn === 'host' && (
+              <ChunkyButton label="SEND CHALLENGE" sublabel="WhatsApp or any app" color={C.leaf} size="lg" icon={<UiIcon name="party" size={22} />} onPress={p.onShare} />
+            )}
+            {p.turn === 'link' && (
+              <ChunkyButton label="CHALLENGE BACK" color={C.leaf} size="lg" icon={<UiIcon name="party" size={22} />} onPress={p.onShare} />
+            )}
+            {p.turn === '2' && <ChunkyButton label="REMATCH (NEW DISH)" color={C.jollof} icon={<UiIcon name="repeat" size={20} />} onPress={p.onRematch} />}
+            <ChunkyButton label="Home" size="sm" color={C.paper} icon={<UiIcon name="back" size={14} />} onPress={p.onHome} />
+          </View>
+          {p.turn === '1' && <Text style={styles.next}>No peeking at the ingredients, {p.opponent}!</Text>}
+        </Chunky>
+      </Animated.View>
+    </View>
+  );
+};

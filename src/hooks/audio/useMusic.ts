@@ -16,6 +16,7 @@ export const trackForRoute = (path: string, mode?: string): TrackId => {
   if (path.startsWith('/game')) {
     if (mode === 'rush') return 'kitchen-rush';
     if (mode === 'daily') return 'daily-special';
+    if (mode === 'versus') return 'daily-special';
     return 'party-smoke';
   }
   if (path === '/' || path === '/culture-card') return 'market-day';

@@ -13,8 +13,8 @@ import { makeTrivia, TriviaQuestion } from '../../data/lore/trivia';
 import { makeRng, Rng } from '../../utils/game/rng';
 
 export type GameStatus = 'intro' | 'playing' | 'quiz' | 'won' | 'lost' | 'paused';
-/** campaign: beat the rival · daily: seeded dish of the day · rush: endless, 3 lives, rotating orders */
-export type GameMode = 'campaign' | 'daily' | 'rush';
+/** campaign: beat the rival · daily: seeded dish of the day · rush: endless, 3 lives, rotating orders · versus: seeded round vs a friend's score */
+export type GameMode = 'campaign' | 'daily' | 'rush' | 'versus';
 export const RUSH_LIVES = 3;
 /** seconds to serve an order in Kitchen Rush: 30s, then 2s less per order, never under 16s */
 export const orderLimit = (served: number) => Math.max(16, 30 - served * 2);
@@ -34,7 +34,7 @@ interface UseGameLoopProps {
   assist?: boolean;
   /** rush: picks the next order */
   nextOrder?: (current: { country: Country; dishIndex: number }) => { country: Country; dishIndex: number };
-  onGameEnd?: (won: boolean, score: number, extra: { maxCombo: number; facts: number; orders: number }) => void;
+  onGameEnd?: (won: boolean, score: number, extra: { maxCombo: number; facts: number; orders: number; timeLeft: number; fill: number }) => void;
 }
 
 export interface FactPop {
@@ -115,7 +115,7 @@ export const useGameLoop = ({
   const haptics = useHaptics();
   const scaled = useDifficultyScaler(
     isRush ? Math.min(64, timeElapsedSeconds + ordersDone * 6) : timeElapsedSeconds,
-    isRush ? Math.min(5, 1 + Math.floor(ordersDone / 3)) : mode === 'daily' ? Math.min(3, country.difficulty) : country.difficulty
+    isRush ? Math.min(5, 1 + Math.floor(ordersDone / 3)) : mode === 'daily' || mode === 'versus' ? Math.min(3, country.difficulty) : country.difficulty
   );
   const difficultyParams = useMemo(
     () =>
@@ -157,6 +157,8 @@ export const useGameLoop = ({
         maxCombo: maxComboRef.current,
         facts: seenRef.current.size,
         orders: ordersRef.current,
+        timeLeft: timeRef.current,
+        fill: fillRef.current,
       });
     },
     [clearAllIngredients, soundEffects, haptics]
@@ -171,7 +173,7 @@ export const useGameLoop = ({
 
   const { opponentFill, rushing: rivalRushing, resetOpponent, bumpOpponent } = useOpponentBot({
     fillPerSecond: difficultyParams.opponentFillPerSecond,
-    isPlaying: isPlaying && !isRush,
+    isPlaying: isPlaying && !isRush && mode !== 'versus',
     rng: streams.rival,
     playerFillRef: fillRef,
     timeLeftRef: timeRef,
