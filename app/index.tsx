@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { View, Text, StyleSheet, Animated, Easing, ScrollView } from 'react-native';
 import { useRouter } from 'expo-router';
 import { SafeScreen } from '../src/components/layout/SafeScreen';
@@ -6,6 +6,7 @@ import { Sunburst } from '../src/components/kit/Backdrops';
 import { Chunky, ChunkyButton, IconBubble } from '../src/components/kit/Chunky';
 import { OutlineTitle } from '../src/components/kit/OutlineTitle';
 import { Pot } from '../src/components/kit/Pot';
+import { HowToPlay } from '../src/components/game/HowToPlay';
 import { Flag } from '../src/components/kit/Flag';
 import { ALL_COUNTRIES } from '../src/data/countries';
 import { useBestScores } from '../src/hooks/storage/useBestScores';
@@ -55,6 +56,7 @@ const Floater: React.FC<{ food: string; x: number; y: number; delay: number; rot
 
 export default function HomeScreen() {
   const router = useRouter();
+  const [help, setHelp] = useState(false);
   const { width, height } = useScreen();
   const { scores } = useBestScores();
   const { recipes } = useCookbook();
@@ -128,12 +130,12 @@ export default function HomeScreen() {
           />
           <View style={styles.row}>
             <ChunkyButton
-              label="Map"
+              label="How to play"
               color={C.sky}
               size="sm"
               style={{ flex: 1 }}
-              icon={<UiIcon name="map" size={20} />}
-              onPress={() => router.push('/world-map')}
+              icon={<UiIcon name="quiz" size={20} />}
+              onPress={() => setHelp(true)}
             />
             <ChunkyButton
               label="Cookbook"
@@ -160,6 +162,8 @@ export default function HomeScreen() {
           </Text>
           <Text style={styles.factBody}>{fact.d.cultureCard.didYouKnow}</Text>
         </Chunky>
+
+        <HowToPlay visible={help} onClose={() => setHelp(false)} />
 
         <View style={styles.footerRow}>
           <Text style={styles.footer}>Made with love for West African kitchens</Text>

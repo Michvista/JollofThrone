@@ -25,6 +25,7 @@ import {
   TriviaCard,
 } from '../src/components/game/Hud';
 import { rivalFor } from '../src/data/lore/rivals';
+import { useTutorial } from '../src/hooks/storage/useTutorial';
 import { C, F, R, shade } from '../src/theme';
 import { FoodIcon } from '../src/components/art/FoodIcon';
 import { UiIcon, ChefAvatar } from '../src/components/art/UiIcon';
@@ -39,6 +40,7 @@ export default function GameScreen() {
 
   const { unlockCountry } = useUnlockedCountries();
   const { recordScore } = useBestScores();
+  const { firstTime, markDone } = useTutorial();
   const [field, setField] = useState({ w: 360, h: 420 });
   const navigated = useRef(false);
 
@@ -47,6 +49,7 @@ export default function GameScreen() {
     dishIndex,
     rivalName: rival.name,
     onGameEnd: (won, finalScore) => {
+      markDone();
       recordScore({
         countryId: country.id,
         dishName: (country.dishes[dishIndex] || country.dishes[0]).name,
@@ -104,6 +107,8 @@ export default function GameScreen() {
   };
 
   const exit = () => router.replace('/world-map');
+  // coaching runs for the first 20 seconds of a player's very first round
+  const coaching = firstTime && g.status === 'playing' && g.timeLeft > 40;
   const palette = [country.palette.primary, country.palette.secondary, C.paper, country.palette.potFill];
 
   return (
@@ -148,6 +153,7 @@ export default function GameScreen() {
               fallDistance={field.h - 40}
               fieldWidth={field.w}
               ringColor={country.palette.primary}
+              coach={coaching}
               onTap={(_id, ingredientId, ok, golden) => g.handleIngredientTap(ingredientId, ok, golden)}
               onRemove={g.removeIngredient}
               onMiss={(id) => {
@@ -157,6 +163,17 @@ export default function GameScreen() {
             />
           );
         })}
+
+        {coaching && (
+          <View style={styles.coachBar} pointerEvents="none">
+            <Chunky color={C.ink} depth={3} shadowColor={C.jollof} radius={R.m} innerStyle={styles.coachInner}>
+              <Text style={styles.coachText}>
+                First round tip: tap the <Text style={{ color: '#7BE0A8' }}>green TAP!</Text> ingredients, skip the{' '}
+                <Text style={{ color: '#FF9A8A' }}>red SKIP</Text> impostors
+              </Text>
+            </Chunky>
+          </View>
+        )}
 
         <FactToast factKey={g.factPop?.key} ingredientId={g.factPop?.ingredientId} />
         {g.status === 'playing' && (
@@ -251,6 +268,9 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   bunting: { position: 'absolute', top: -2, left: 0, right: 0 },
+  coachBar: { position: 'absolute', left: 10, right: 10, bottom: 10, zIndex: 70 },
+  coachInner: { paddingHorizontal: 12, paddingVertical: 8 },
+  coachText: { fontFamily: F.black, fontSize: 13, color: C.white, textAlign: 'center', lineHeight: 18 },
   stampWrap: { position: 'absolute', top: '48%', alignSelf: 'center', zIndex: 95 },
   stampText: { fontFamily: F.display, fontSize: 22, color: C.white },
   counter: { marginTop: -6, borderTopWidth: 2.5, borderColor: C.ink, paddingBottom: 6 },

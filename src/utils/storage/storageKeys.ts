@@ -4,4 +4,5 @@ export const STORAGE_KEYS = {
   COOKBOOK: '@jollof_throne:cookbook',
   CHEF_ROLE: '@jollof_throne:chef_role',
   SOUND_MUTED: '@jollof_throne:sound_muted',
+  TUTORIAL_DONE: '@jollof_throne:tutorial_done',
 };

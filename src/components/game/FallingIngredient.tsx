@@ -14,6 +14,7 @@ import Animated, {
 import { Ingredient } from '../../types/Ingredient';
 import { C, F } from '../../theme';
 import { FoodIcon } from '../art/FoodIcon';
+import { UiIcon } from '../art/UiIcon';
 
 export const TOKEN = 64;
 
@@ -27,6 +28,8 @@ interface FallingIngredientProps {
   fallDistance: number;
   fieldWidth: number;
   ringColor: string;
+  /** first-round coaching: label tokens TAP / SKIP */
+  coach?: boolean;
   /** fired the instant the finger touches down (score, sound, haptics) */
   onTap: (id: string, ingredientId: string, isCorrect: boolean, isGolden?: boolean) => void;
   /** fired after the pop/shake animation, to unmount the token */
@@ -44,6 +47,7 @@ const FallingIngredientComponent: React.FC<FallingIngredientProps> = ({
   fallDistance,
   fieldWidth,
   ringColor,
+  coach,
   onTap,
   onRemove,
   onMiss,
@@ -116,6 +120,12 @@ const FallingIngredientComponent: React.FC<FallingIngredientProps> = ({
   return (
     <Animated.View style={[styles.wrap, { left: startX }, anim]}>
       <Pressable onPressIn={handlePress} hitSlop={18} accessibilityLabel={ingredient.label} accessibilityRole="button">
+        {coach && (
+          <View style={[styles.coach, { backgroundColor: isGolden ? C.palmDark : isCorrect ? C.leaf : C.chili }]}>
+            <UiIcon name={isCorrect ? 'tap' : 'ban'} size={12} />
+            <Text style={styles.coachText}>{isGolden ? 'BONUS!' : isCorrect ? 'TAP!' : 'SKIP'}</Text>
+          </View>
+        )}
         <View style={styles.shadow} />
         <Animated.View style={[styles.face, { borderColor: C.ink }, faceAnim]}>
           <View style={[styles.ring, { borderColor: isGolden ? C.palmDark : ringColor }]} />
@@ -183,5 +193,20 @@ const styles = StyleSheet.create({
     paddingVertical: 2,
     maxWidth: 104,
   },
+  coach: {
+    position: 'absolute',
+    top: -24,
+    alignSelf: 'center',
+    zIndex: 5,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 3,
+    borderRadius: 999,
+    borderWidth: 2,
+    borderColor: C.ink,
+    paddingHorizontal: 7,
+    paddingVertical: 1,
+  },
+  coachText: { fontFamily: F.display, fontSize: 12, color: C.white },
   labelText: { fontFamily: F.heavy, fontSize: 10, color: C.white },
 });
