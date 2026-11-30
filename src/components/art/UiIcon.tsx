@@ -221,6 +221,43 @@ const ICONS: Record<string, (c?: string) => React.ReactNode> = {
   heart: () => (
     <Path d="M32 56 C20 46 6 36 6 22 C6 12 14 6 22 6 C27 6 30 9 32 13 C34 9 37 6 42 6 C50 6 58 12 58 22 C58 36 44 46 32 56Z" fill={C.chili} stroke={K} strokeWidth={SW} strokeLinejoin="round" />
   ),
+  gear: () => (
+    <G>
+      <G fill={C.muted} stroke={K} strokeWidth={3} strokeLinejoin="round">
+        {Array.from({ length: 8 }).map((_, i) => (
+          <Rect key={i} x="27" y="4" width="10" height="14" rx="3" transform={`rotate(${i * 45} 32 32)`} />
+        ))}
+      </G>
+      <Circle cx="32" cy="32" r="19" fill={C.muted} stroke={K} strokeWidth={SW} />
+      <Circle cx="32" cy="32" r="8" fill={C.paper} stroke={K} strokeWidth={3} />
+    </G>
+  ),
+  speaker: (c = C.ink) => (
+    <G>
+      <Path d="M8 24 H20 L36 10 V54 L20 40 H8 Z" fill={C.palm} stroke={K} strokeWidth={SW} strokeLinejoin="round" />
+      <Path d="M44 22 C50 27 50 37 44 42 M50 14 C60 22 60 42 50 50" stroke={c} strokeWidth={4.5} fill="none" strokeLinecap="round" />
+    </G>
+  ),
+  muted: () => (
+    <G>
+      <Path d="M8 24 H20 L36 10 V54 L20 40 H8 Z" fill="#D8D2C8" stroke={K} strokeWidth={SW} strokeLinejoin="round" />
+      <Path d="M44 24 L58 40 M58 24 L44 40" stroke={C.chili} strokeWidth={5} strokeLinecap="round" />
+    </G>
+  ),
+  music: () => (
+    <G>
+      <Path d="M24 46 V12 L54 6 V40" stroke={K} strokeWidth={5} fill="none" strokeLinejoin="round" />
+      <Ellipse cx="17" cy="47" rx="9" ry="7" fill={C.plum} stroke={K} strokeWidth={3} />
+      <Ellipse cx="47" cy="41" rx="9" ry="7" fill={C.plum} stroke={K} strokeWidth={3} />
+    </G>
+  ),
+  vibrate: () => (
+    <G>
+      <Rect x="20" y="6" width="24" height="52" rx="5" fill={C.sky} stroke={K} strokeWidth={SW} />
+      <Rect x="25" y="13" width="14" height="30" rx="2" fill={C.paper} />
+      <Path d="M10 20 L6 26 L10 32 L6 38 L10 44 M54 20 L58 26 L54 32 L58 38 L54 44" stroke={K} strokeWidth={3} fill="none" strokeLinecap="round" />
+    </G>
+  ),
   mystery: () => (
     <G>
       <Path d="M22 22 C22 14 27 10 32 10 C38 10 42 14 42 20 C42 28 32 28 32 36" stroke={C.muted} strokeWidth={7} fill="none" strokeLinecap="round" />

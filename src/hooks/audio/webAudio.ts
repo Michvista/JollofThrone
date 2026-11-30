@@ -13,6 +13,11 @@ let ctx: Ctx | null = null;
 const buffers: Record<string, AudioBuffer> = {};
 let started = false;
 
+let music: { src: AudioBufferSourceNode; gain: GainNode } | null = null;
+let musicWanted = false;
+let musicModule: any = null;
+let musicLoop = 0; // seconds of one loop; the file holds two copies
+
 const getCtx = (): Ctx | null => {
   if (ctx) return ctx;
   if (typeof window === 'undefined') return null;
@@ -32,7 +37,12 @@ const decode = (c: Ctx, data: ArrayBuffer) =>
 const unlock = () => {
   const c = getCtx();
   if (!c) return;
-  if (c.state !== 'running') c.resume().catch(() => {});
+  if (c.state !== 'running')
+    c.resume()
+      .then(() => {
+        if (musicWanted && !music) startMusicNow();
+      })
+      .catch(() => {});
   // a silent blip inside the gesture fully unlocks iOS
   try {
     const b = c.createBuffer(1, 1, 22050);
@@ -43,6 +53,7 @@ const unlock = () => {
   } catch {
     /* ignore */
   }
+  if (musicWanted && !music) startMusicNow();
   if (c.state === 'running') {
     ['pointerdown', 'touchstart', 'touchend', 'mousedown', 'keydown'].forEach((e) =>
       window.removeEventListener(e, unlock, true)
@@ -50,27 +61,86 @@ const unlock = () => {
   }
 };
 
+const loadBuffer = async (name: string, mod: any) => {
+  const c = getCtx();
+  if (!c) return null;
+  if (buffers[name]) return buffers[name];
+  const uri = Asset.fromModule(mod).uri;
+  const res = await fetch(uri);
+  buffers[name] = await decode(c, await res.arrayBuffer());
+  return buffers[name];
+};
+
+const startMusicNow = async () => {
+  const c = getCtx();
+  if (!c || !musicModule || music) return;
+  if (c.state !== 'running') return; // waits for the first touch
+  try {
+    const buf = await loadBuffer('__music', musicModule);
+    if (!buf || !musicWanted || music) return;
+    const src = c.createBufferSource();
+    const gain = c.createGain();
+    gain.gain.value = 0;
+    gain.gain.linearRampToValueAtTime(0.32, c.currentTime + 1.2);
+    src.buffer = buf;
+    src.loop = true;
+    // loop the middle window of the doubled file: seamless whatever the MP3 padding
+    src.loopStart = musicLoop * 0.5;
+    src.loopEnd = musicLoop * 1.5;
+    src.connect(gain).connect(c.destination);
+    src.start(0);
+    music = { src, gain };
+  } catch {
+    /* music is optional */
+  }
+};
+
+let armed = false;
+/** Listen for the first touch anywhere in the app to unlock audio (browsers require a gesture). */
+const armUnlock = () => {
+  if (armed || typeof window === 'undefined') return;
+  armed = true;
+  // iOS 17+: play game sounds even when the ringer switch is on silent
+  try {
+    const nav = navigator as any;
+    if (nav.audioSession) nav.audioSession.type = 'playback';
+  } catch {
+    /* ignore */
+  }
+  ['pointerdown', 'touchstart', 'touchend', 'mousedown', 'keydown'].forEach((e) =>
+    window.addEventListener(e, unlock, { capture: true, passive: true } as any)
+  );
+};
+
 export const webAudio = {
+  setMusic(mod: any, loopSeconds: number, on: boolean) {
+    armUnlock();
+    musicModule = mod;
+    musicLoop = loopSeconds;
+    musicWanted = on;
+    if (on) startMusicNow();
+    else if (music) {
+      const c = getCtx();
+      const m = music;
+      music = null;
+      try {
+        m.gain.gain.linearRampToValueAtTime(0, (c?.currentTime ?? 0) + 0.3);
+        m.src.stop((c?.currentTime ?? 0) + 0.35);
+      } catch {
+        /* ignore */
+      }
+    }
+  },
+
   init(sources: Record<string, any>) {
     if (started || typeof window === 'undefined') return;
     started = true;
-    // iOS 17+: play game sounds even when the ringer switch is on silent
-    try {
-      const nav = navigator as any;
-      if (nav.audioSession) nav.audioSession.type = 'playback';
-    } catch {
-      /* ignore */
-    }
-    ['pointerdown', 'touchstart', 'touchend', 'mousedown', 'keydown'].forEach((e) =>
-      window.addEventListener(e, unlock, { capture: true, passive: true } as any)
-    );
+    armUnlock();
     const c = getCtx();
     if (!c) return;
     Object.entries(sources).forEach(async ([name, mod]) => {
       try {
-        const uri = Asset.fromModule(mod).uri;
-        const res = await fetch(uri);
-        buffers[name] = await decode(c, await res.arrayBuffer());
+        await loadBuffer(name, mod);
       } catch {
         /* missing sound is never fatal */
       }

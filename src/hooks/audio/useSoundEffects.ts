@@ -1,6 +1,7 @@
 import { useEffect, useRef, useCallback } from 'react';
 import { Platform } from 'react-native';
 import { webAudio } from './webAudio';
+import { getSettings } from '../useSettings';
 
 // expo-audio is loaded defensively so a missing native module never crashes the game.
 let expoAudioModule: any = null;
@@ -64,6 +65,7 @@ export const useSoundEffects = () => {
   }, []);
 
   const playSound = useCallback((name: string) => {
+    if (!getSettings().sfx) return;
     if (IS_WEB) {
       webAudio.play(name, VOLUME[name] ?? 0.8);
       return;

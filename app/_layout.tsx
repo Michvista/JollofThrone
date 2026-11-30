@@ -12,6 +12,7 @@ import {
   Nunito_900Black,
 } from '@expo-google-fonts/nunito';
 import { C, MAX_APP_WIDTH } from '../src/theme';
+import { useMusic } from '../src/hooks/audio/useMusic';
 
 export default function RootLayout() {
   const [fontsLoaded] = useFonts({
@@ -21,6 +22,8 @@ export default function RootLayout() {
     Nunito_800ExtraBold,
     Nunito_900Black,
   });
+
+  useMusic();
 
   // web: register the offline service worker (production builds only)
   useEffect(() => {
@@ -73,6 +76,7 @@ export default function RootLayout() {
         <Stack.Screen name="culture-card" />
         <Stack.Screen name="cookbook" />
         <Stack.Screen name="leaderboard" />
+        <Stack.Screen name="settings" />
       </Stack>
       </View>
     </GestureHandlerRootView>

@@ -5,4 +5,8 @@ export const STORAGE_KEYS = {
   CHEF_ROLE: '@jollof_throne:chef_role',
   SOUND_MUTED: '@jollof_throne:sound_muted',
   TUTORIAL_DONE: '@jollof_throne:tutorial_done',
+  STARS: '@jollof_throne:stars',
+  DAILY: '@jollof_throne:daily',
+  RUSH_BEST: '@jollof_throne:rush_best',
+  SETTINGS: '@jollof_throne:settings',
 };

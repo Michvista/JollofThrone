@@ -1,6 +1,7 @@
 import { useCallback } from 'react';
 import * as Haptics from 'expo-haptics';
 import { Platform } from 'react-native';
+import { getSettings } from '../useSettings';
 
 /** Android browsers support navigator.vibrate (iOS Safari silently ignores it). */
 const webVibrate = (pattern: number | number[]) => {
@@ -15,6 +16,7 @@ const webVibrate = (pattern: number | number[]) => {
 
 export const useHaptics = () => {
   const triggerSuccess = useCallback(() => {
+    if (!getSettings().vibration) return;
     if (Platform.OS === 'web') {
       webVibrate(12);
       return;
@@ -29,6 +31,7 @@ export const useHaptics = () => {
   }, []);
 
   const triggerError = useCallback(() => {
+    if (!getSettings().vibration) return;
     if (Platform.OS === 'web') {
       webVibrate([40, 40, 40]);
       return;
@@ -43,6 +46,7 @@ export const useHaptics = () => {
   }, []);
 
   const triggerCombo = useCallback(() => {
+    if (!getSettings().vibration) return;
     if (Platform.OS === 'web') {
       webVibrate(25);
       return;
@@ -57,6 +61,7 @@ export const useHaptics = () => {
   }, []);
 
   const triggerWin = useCallback(() => {
+    if (!getSettings().vibration) return;
     if (Platform.OS === 'web') {
       webVibrate([30, 60, 80]);
       return;
