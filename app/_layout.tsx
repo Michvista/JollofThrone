@@ -22,6 +22,14 @@ export default function RootLayout() {
     Nunito_900Black,
   });
 
+  // web: register the offline service worker (production builds only)
+  useEffect(() => {
+    if (Platform.OS !== 'web' || __DEV__ || typeof navigator === 'undefined') return;
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('/sw.js').catch(() => {});
+    }
+  }, []);
+
   // web: remove the HTML boot splash once the game can paint
   useEffect(() => {
     if (Platform.OS === 'web' && fontsLoaded && typeof document !== 'undefined') {
