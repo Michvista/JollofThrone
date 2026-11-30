@@ -30,8 +30,11 @@ export default function RootLayout() {
     }
     // Vercel Web Analytics: anonymous visit counts (no cookies). Enable it in the Vercel dashboard.
     try {
-      // eslint-disable-next-line @typescript-eslint/no-var-requires
-      require('@vercel/analytics').inject({ mode: 'production' });
+      const host = window.location.hostname;
+      if (host !== 'localhost' && host !== '127.0.0.1') {
+        // eslint-disable-next-line @typescript-eslint/no-var-requires
+        require('@vercel/analytics').inject({ mode: 'production' });
+      }
     } catch {
       // analytics are optional
     }
