@@ -2,7 +2,7 @@
   "expo": {
     "name": "Jollof Throne",
     "slug": "jollof-throne",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "orientation": "portrait",
     "scheme": "jollofthrone",
     "platforms": [
@@ -17,16 +17,17 @@
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.michvista.jollofthrone"
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/android-icon-foreground.png",
-        "backgroundImage": "./assets/android-icon-background.png",
-        "monochromeImage": "./assets/android-icon-monochrome.png"
+        "backgroundColor": "#FF7A1A"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "package": "com.michvista.jollofthrone",
+      "versionCode": 2
     },
     "web": {
       "favicon": "./public/favicon.png",
@@ -37,6 +38,11 @@
       "description": "Cook your way across 16 West African kitchens and claim the Jollof Throne.",
       "output": "single",
       "bundler": "metro"
+    },
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#FF7A1A"
     }
   }
 }

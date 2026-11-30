@@ -4,13 +4,12 @@ import { StatusBar } from 'expo-status-bar';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { StyleSheet, View, ActivityIndicator, Platform } from 'react-native';
 import { useFonts } from 'expo-font';
-import { LilitaOne_400Regular } from '@expo-google-fonts/lilita-one';
-import {
-  Nunito_600SemiBold,
-  Nunito_700Bold,
-  Nunito_800ExtraBold,
-  Nunito_900Black,
-} from '@expo-google-fonts/nunito';
+// Import single weights only: the package index would bundle all 18 Nunito files (~2.3 MB).
+import { LilitaOne_400Regular } from '@expo-google-fonts/lilita-one/400Regular';
+import { Nunito_600SemiBold } from '@expo-google-fonts/nunito/600SemiBold';
+import { Nunito_700Bold } from '@expo-google-fonts/nunito/700Bold';
+import { Nunito_800ExtraBold } from '@expo-google-fonts/nunito/800ExtraBold';
+import { Nunito_900Black } from '@expo-google-fonts/nunito/900Black';
 import { C, MAX_APP_WIDTH } from '../src/theme';
 import { useMusic } from '../src/hooks/audio/useMusic';
 

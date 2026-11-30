@@ -8,7 +8,8 @@ import { join, relative } from 'node:path';
 import { createHash } from 'node:crypto';
 
 const DIST = 'dist';
-const SKIP = new Set(['sw.js', 'metadata.json']);
+// not needed to play offline: link-preview image and install-only icons
+const SKIP = new Set(['sw.js', 'metadata.json', 'og-image.png', 'icon-maskable-512.png', 'apple-touch-icon.png']);
 
 const walk = (dir) =>
   readdirSync(dir).flatMap((name) => {

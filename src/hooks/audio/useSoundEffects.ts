@@ -17,12 +17,11 @@ const SOURCES: Record<string, any> = {
   correct: require('../../../assets/sounds/correct.wav'),
   wrong: require('../../../assets/sounds/wrong.wav'),
   combo: require('../../../assets/sounds/combo.wav'),
-  win: require('../../../assets/sounds/win.wav'),
-  lose: require('../../../assets/sounds/lose.wav'),
-  throne: require('../../../assets/sounds/throne.wav'),
+  win: require('../../../assets/sounds/win.mp3'),
+  lose: require('../../../assets/sounds/lose.mp3'),
 };
 
-const VOLUME: Record<string, number> = { correct: 0.7, wrong: 0.8, combo: 0.75, win: 0.9, lose: 0.9, throne: 0.9 };
+const VOLUME: Record<string, number> = { correct: 0.7, wrong: 0.8, combo: 0.75, win: 0.9, lose: 0.9 };
 
 /**
  * Sound effects.
@@ -85,6 +84,5 @@ export const useSoundEffects = () => {
     playCombo: useCallback(() => playSound('combo'), [playSound]),
     playWin: useCallback(() => playSound('win'), [playSound]),
     playLose: useCallback(() => playSound('lose'), [playSound]),
-    playThrone: useCallback(() => playSound('throne'), [playSound]),
   };
 };
