@@ -43,6 +43,9 @@ Each item is a separate dated commit. Judges can open any commit to see the exac
 | 30 Nov | **40% lighter download.** Only the font weights in use are bundled, sounds are compressed, and the offline cache dropped from 5.4 to 3.3 MB. Playable in ~7 s on Fast 3G. **Android APK config** (`eas.json`). | "Real-world constraints such as poor connectivity" | `2abb9b6` |
 | 30 Nov | **End-to-end test extended** to Daily, Rush and Settings: **35/35 checks pass**, 0 console errors. Accessible switch states. | "No broken flows or console errors" | `a6e1970` |
 | 1 Dec | **Android build readiness.** `expo-doctor` 20/20: added the missing native packages (would have crashed the APK on launch), moved to the SDK 58 splash-screen plugin, applied Expo updates. Quiz answers are now labelled for screen readers. | "Does it run without breaking?" | _see git log_ |
+| 1 Dec | **16 new dishes (32 → 48).** A "local favourite" in every kitchen (Suya, Red Red, Dibi, Alloco, Superkanja, Kansiyé, Caldo de Peixe, Potato Greens, Capitaine Braisé, Mauritanian Couscous, Fura da Nono, Pepper Soup, Ablo, Wagasi, Poulet Bicyclette, Pastel com Diabo Dentro), each with a culture card and plated art. 144 stars. | Content depth; "a reason to play more than once" | `b09a8d6` |
+| 1 Dec | **5-track original soundtrack** that switches by screen with crossfades, a track picker in Settings, and music/sound that **pause when you leave the app, change tabs or lock the phone**. | Polish; user experience | `d58388c` |
+| 1 Dec | **Play a Friend.** Pass & play on one phone, or a WhatsApp **challenge link** carrying the exact same seeded round, with no server needed. End-to-end test: **39/39**. | Gameplay & engagement; public interest (shareable, social) | `b174988` |
 | _date_ | _next improvement (e.g. a fix from playtest feedback)_ | | |
 
 ---
@@ -69,7 +72,7 @@ Each item is a separate dated commit. Judges can open any commit to see the exac
 ```bash
 npm run build:web           # production web build + offline service worker
 npx serve -s dist -l 8099   # serve it
-npm run test:e2e            # 35 end-to-end checks on an emulated iPhone
+npm run test:e2e            # 39 end-to-end checks on an emulated iPhone
 ```
 
-Most recent run (30 Nov 2026): **35/35 passed, 0 console errors.**
+Most recent run (1 Dec 2026): **39/39 passed, 0 console errors.**

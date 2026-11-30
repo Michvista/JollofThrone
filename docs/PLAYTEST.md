@@ -27,6 +27,7 @@ Make a **Google Form** with these questions:
 | 6 | Did you learn something new about West African food? What? | Paragraph |
 | 7 | Anything confusing, broken or annoying? | Paragraph |
 | 8 | Which phone did you play on? | Short answer |
+| 9 | Which mode did you enjoy most? | Campaign / Daily Challenge / Kitchen Rush / Play a Friend |
 
 Then paste the form's link into `src/config.ts`:
 
