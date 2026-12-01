@@ -189,6 +189,7 @@ const styles = StyleSheet.create({
   cardText: { fontFamily: F.heavy, fontSize: 13, color: C.ink, lineHeight: 19 },
   next: { fontFamily: F.black, fontSize: 12, color: C.muted, marginTop: 12, letterSpacing: 0.5 },
   newBest: { fontFamily: F.display, fontSize: 14, color: C.ink },
+  series: { fontFamily: F.display, fontSize: 17, color: C.plum, marginTop: 10 },
   bigScore: { fontFamily: F.display, fontSize: 56, color: C.jollofDark, marginTop: 4 },
   winner: { backgroundColor: tint(C.palm, 0.55), borderColor: C.ink },
 });
@@ -267,6 +268,90 @@ export const VersusResult: React.FC<{
             <ChunkyButton label="Home" size="sm" color={C.paper} icon={<UiIcon name="back" size={14} />} onPress={p.onHome} />
           </View>
           {p.turn === '1' && <Text style={styles.next}>No peeking at the ingredients, {p.opponent}!</Text>}
+        </Chunky>
+      </Animated.View>
+    </View>
+  );
+};
+
+/* ---------- Live Match result ---------- */
+export const LiveResult: React.FC<{
+  me: string;
+  opponent: string;
+  outcome: 'win' | 'lose' | 'draw' | 'waiting' | 'forfeit';
+  myScore: number;
+  myFill: number;
+  oppScore?: number;
+  oppFill?: number;
+  series: { me: number; opp: number };
+  dishName: string;
+  isHost: boolean;
+  meReady: boolean;
+  oppReady: boolean;
+  opponentOnline: boolean;
+  onRematch: () => void;
+  onLeave: () => void;
+  onRecord: () => void;
+}> = (p) => {
+  const pop = usePop();
+  const head =
+    p.outcome === 'waiting'
+      ? `Waiting for ${p.opponent}…`
+      : p.outcome === 'forfeit'
+      ? `${p.opponent} left. You win!`
+      : p.outcome === 'draw'
+      ? 'It’s a draw!'
+      : p.outcome === 'win'
+      ? 'You win!'
+      : `${p.opponent} wins!`;
+  return (
+    <View style={styles.overlay}>
+      <Animated.View style={{ width: '100%', maxWidth: 380, transform: [{ scale: pop }] }}>
+        <View style={styles.tag}>
+          <Chunky color={C.chili} depth={4} radius={R.pill} innerStyle={styles.tagInner}>
+            <Text style={styles.tagText}>LIVE MATCH</Text>
+          </Chunky>
+        </View>
+        <Chunky color={C.paper} depth={7} radius={R.xl} innerStyle={{ padding: 18, paddingTop: 26, alignItems: 'center' }}>
+          <UiIcon name={p.outcome === 'win' || p.outcome === 'forfeit' ? 'crown' : p.outcome === 'waiting' ? 'timer' : 'trophy'} size={60} />
+          <Text style={[styles.title, { color: C.ink, textAlign: 'center', fontSize: 28 }]}>{head}</Text>
+          <View style={[styles.stats, { marginTop: 12 }]}>
+            <View style={[styles.stat, (p.outcome === 'win' || p.outcome === 'forfeit') && styles.winner]}>
+              <Text style={styles.statLbl}>{p.me.toUpperCase()}</Text>
+              <Text style={styles.statNum}>{p.myScore.toLocaleString()}</Text>
+              <Text style={styles.statLbl}>POT {Math.round(p.myFill)}%</Text>
+            </View>
+            <View style={[styles.stat, p.outcome === 'lose' && styles.winner]}>
+              <Text style={styles.statLbl}>{p.opponent.toUpperCase()}</Text>
+              <Text style={styles.statNum}>{p.oppScore !== undefined ? p.oppScore.toLocaleString() : '…'}</Text>
+              <Text style={styles.statLbl}>{p.oppFill !== undefined ? `POT ${Math.round(p.oppFill)}%` : 'STILL COOKING'}</Text>
+            </View>
+          </View>
+          <Text style={styles.series}>
+            Series: {p.me} {p.series.me} – {p.series.opp} {p.opponent}
+          </Text>
+          <Text style={styles.note}>{p.dishName}</Text>
+          {p.outcome !== 'waiting' && (
+            <View style={{ width: '100%', gap: 10, marginTop: 12 }}>
+              {p.opponentOnline ? (
+                <ChunkyButton
+                  label={p.meReady ? (p.oppReady ? 'STARTING…' : `WAITING FOR ${p.opponent.toUpperCase()}`) : 'REMATCH'}
+                  sublabel={p.meReady ? undefined : p.oppReady ? `${p.opponent} is ready!` : 'New dish, same friend'}
+                  color={C.jollof}
+                  size="lg"
+                  disabled={p.meReady}
+                  icon={<UiIcon name="repeat" size={22} />}
+                  onPress={p.onRematch}
+                />
+              ) : (
+                <Text style={styles.note}>{p.opponent} is offline.</Text>
+              )}
+              <View style={{ flexDirection: 'row', gap: 10 }}>
+                <ChunkyButton label="Record" size="sm" color={C.palm} style={{ flex: 1 }} icon={<UiIcon name="trophy" size={16} />} onPress={p.onRecord} />
+                <ChunkyButton label="Leave" size="sm" color={C.paper} style={{ flex: 1 }} icon={<UiIcon name="back" size={14} />} onPress={p.onLeave} />
+              </View>
+            </View>
+          )}
         </Chunky>
       </Animated.View>
     </View>

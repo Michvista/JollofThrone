@@ -609,3 +609,39 @@ const styles = StyleSheet.create({
   verdict: { fontFamily: F.display, fontSize: 19, textAlign: 'center' },
   explain: { fontFamily: F.bold, fontSize: 14, color: C.inkSoft, textAlign: 'center', lineHeight: 19 },
 });
+
+/* ---------- Live Match: your friend's pot, live ---------- */
+export const LiveOpponentCard: React.FC<{
+  name: string;
+  fill: number;
+  score: number;
+  combo: number;
+  online: boolean;
+  color: string;
+}> = ({ name, fill, score, combo, online, color }) => (
+  <View style={{ alignItems: 'center', width: 104 }}>
+    {combo >= 3 && (
+      <View style={styles.rushTag}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2 }}>
+          <UiIcon name="flame" size={11} color={C.palm} />
+          <Text style={styles.rushTagText}>x{combo}</Text>
+        </View>
+      </View>
+    )}
+    <Pot size={84} fill={fill} color={color} fire steam={fill > 5} metal="enamel" enamelColor={C.chili} />
+    <Chunky color={C.paper} depth={3} radius={R.s} style={{ marginTop: -4 }} innerStyle={styles.rival}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+        <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: online ? C.leaf : C.muted, borderWidth: 1, borderColor: C.ink }} />
+        <Text style={styles.rivalName} numberOfLines={1}>
+          {name}
+        </Text>
+      </View>
+      <View style={styles.bar}>
+        <View style={[styles.barFill, { width: `${Math.round(fill)}%`, backgroundColor: C.chili }]} />
+      </View>
+      <Text style={styles.rivalPct}>
+        {Math.round(fill)}% · {score}
+      </Text>
+    </Chunky>
+  </View>
+);

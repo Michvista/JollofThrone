@@ -116,9 +116,11 @@ export default function RootLayout() {
         {/* a new screen per round (e.g. Player 1 -> Player 2), never a reused one */}
         <Stack.Screen
           name="game"
-          getId={({ params }) => JSON.stringify([params?.mode, params?.turn, params?.seed, params?.c, params?.countryId, params?.dishIndex])}
+          getId={({ params }) => JSON.stringify([params?.mode, params?.turn, params?.seed, params?.c, params?.countryId, params?.dishIndex, params?.round])}
         />
         <Stack.Screen name="versus" />
+        <Stack.Screen name="live" />
+        <Stack.Screen name="friends" />
         <Stack.Screen name="culture-card" />
         <Stack.Screen name="cookbook" />
         <Stack.Screen name="leaderboard" />

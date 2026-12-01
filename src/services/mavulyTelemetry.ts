@@ -11,8 +11,7 @@
  * keeps working offline.
  */
 import { AppState, Platform } from 'react-native';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import { STORAGE_KEYS } from '../utils/storage/storageKeys';
+import { getDeviceId as deviceId } from '../utils/deviceId';
 
 const API = 'https://api.mavuly.com/api/v1/hackathon/sdk';
 const APP_KEY = 'pk_live_75c2ca2b7038c0ec45a89588ea17adc3'; // public SDK key (safe in app code)
@@ -41,24 +40,6 @@ const post = async (path: string, body: object) => {
   });
   if (!res.ok) throw new Error(String(res.status));
   return res.json().catch(() => ({}));
-};
-
-const newId = () =>
-  'jt-' +
-  Date.now().toString(36) +
-  '-' +
-  Array.from({ length: 16 }, () => Math.floor(Math.random() * 36).toString(36)).join('');
-
-const deviceId = async () => {
-  try {
-    const saved = await AsyncStorage.getItem(STORAGE_KEYS.DEVICE_ID);
-    if (saved) return saved;
-    const id = newId();
-    await AsyncStorage.setItem(STORAGE_KEYS.DEVICE_ID, id);
-    return id;
-  } catch {
-    return newId();
-  }
 };
 
 const startSession = async () => {

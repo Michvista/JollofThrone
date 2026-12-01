@@ -3,7 +3,7 @@ import { View, Text, StyleSheet, ScrollView } from 'react-native';
 import { useRouter } from 'expo-router';
 import { SafeScreen } from '../src/components/layout/SafeScreen';
 import { Sunburst } from '../src/components/kit/Backdrops';
-import { Chunky, IconBubble } from '../src/components/kit/Chunky';
+import { Chunky, ChunkyButton, IconBubble } from '../src/components/kit/Chunky';
 import { Flag } from '../src/components/kit/Flag';
 import { useBestScores } from '../src/hooks/storage/useBestScores';
 import { useStars, useDaily, useRushBest } from '../src/hooks/storage/useProgress';
@@ -85,6 +85,8 @@ export default function LeaderboardScreen() {
             </Chunky>
           ))}
         </View>
+
+        <ChunkyButton label="FRIENDS RECORD" sublabel="Your head-to-head wins" color={C.sky} icon={<UiIcon name="trophy" size={20} />} style={{ marginTop: 16 }} onPress={() => router.push('/friends')} />
 
         <Chunky color={C.paper} depth={6} radius={R.xl} style={{ marginTop: 16 }} innerStyle={{ padding: 14 }}>
           <Text style={styles.section}>BEST SCORE BY KITCHEN</Text>

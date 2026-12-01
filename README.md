@@ -62,6 +62,8 @@ The **Jollof Wars** have raged across dinner tables, street markets and social m
 | <img src="docs/screenshots/1-home.png" width="190"/> | <img src="docs/screenshots/2-map.png" width="190"/> | <img src="docs/screenshots/3-game-intro.png" width="190"/> | <img src="docs/screenshots/4-game-fact.png" width="190"/> |
 | **Kitchen Quiz** | **Served!** | **Cookbook** | **Hall of Chefs** |
 | <img src="docs/screenshots/5-game-quiz.png" width="190"/> | <img src="docs/screenshots/6-victory.png" width="190"/> | <img src="docs/screenshots/7-cookbook.png" width="190"/> | <img src="docs/screenshots/8-leaderboard.png" width="190"/> |
+| **Live Match lobby** | **Live race** | **Live result** | **Friends Record** |
+| <img src="docs/screenshots/14-live-lobby.png" width="190"/> | <img src="docs/screenshots/15-live-race.png" width="190"/> | <img src="docs/screenshots/16-live-result.png" width="190"/> | <img src="docs/screenshots/17-friends-record.png" width="190"/> |
 | **Daily Challenge** | **Kitchen Rush** | **Play a Friend** | **Challenge won** |
 | <img src="docs/screenshots/9-daily.png" width="190"/> | <img src="docs/screenshots/10-rush.png" width="190"/> | <img src="docs/screenshots/12-versus.png" width="190"/> | <img src="docs/screenshots/13-challenge.png" width="190"/> |
 
@@ -120,7 +122,15 @@ Travel from Nigeria to Cape Verde. Each kitchen has three dishes (a national sta
 - **Each order has a time limit:** 30 seconds, then 2 seconds less per order, down to 16. Running out of time or tapping an impostor costs a life.
 - **The kitchen gets faster** with every order served. How many can you serve?
 
-### 4. Play a Friend: no server needed
+### 4. Play a Friend: live, same phone, or by link
+**Live Match (real time):** you and a friend race the **same round at the same time**, each on your own phone. You see the game from your own view as usual, but the AI chef's pot is replaced by **your friend's pot filling live** (name, %, score, fire indicator), with banners when they're on fire or nearly done. The first pot full wins; if the bell rings first, the fuller pot wins.
+- **Connect with a 5-character code** (e.g. `Q2DRA`) or a WhatsApp invite link. Both phones count down 3-2-1 together.
+- **Rematch** on a new dish with a running **series score**. Dropped connections are handled: you keep cooking, and win if your friend leaves.
+- **How it works:** a tiny MQTT-over-WebSocket client (`src/services/mqttLite.ts`, no dependencies, so it runs in browsers and React Native) relays small JSON messages through a free public broker on port 443, with two backup brokers. The code's last letter says which broker the room is on. Only names, the dish and scores are sent. Tested with two emulated phones (Android + iPhone) through the real broker: they paired in 1.8 s, raced, agreed on the winner, and started a rematch.
+
+**Friends Record:** every friend match (live, same phone, challenge link) is saved: wins–losses per friend, ranked, plus your recent matches.
+
+The turn-based options need no internet connection between the phones:
 Both players get the **identical round**: same dish, same ingredients in the same order, same quiz. There's no AI rival, and finishing the pot before the bell earns **+15 points per second left**.
 - **Same phone (pass & play):** enter two names and pick or shuffle a dish. Player 1 cooks, then passes the phone. Player 2 sees the score to beat, and the winner screen shows both scores, with a rematch on a new dish.
 - **Challenge link:** cook first, then tap **SEND CHALLENGE** to share a link on WhatsApp. The round and your score travel inside the link itself, so it needs no server and works offline. Your friend plays the same round, sees whether they beat you, and can **challenge back**.
@@ -332,7 +342,9 @@ app/                         Screens (Expo Router)
   cookbook.tsx               Collectible recipe cards
   leaderboard.tsx            Hall of Chefs: ranks, stars, streak, bests, history
   settings.tsx               Music / sound / vibration, track picker, reset, credits
-  versus.tsx                 Play a Friend: pass & play or challenge link
+  versus.tsx                 Play a Friend: live, pass & play or challenge link
+  live.tsx                   Live Match lobby: create / join by code or link
+  friends.tsx                Friends Record: head-to-head leaderboard + history
   _layout.tsx                Fonts, web phone-column, splash handling
 public/                      Web shell: index.html, manifest, icons, share image
 src/
@@ -349,6 +361,10 @@ src/
     lore/                    Ingredient facts, rivals, meal times, quiz generator
     daily.ts                 Daily Challenge: date → dish, streaks, share card
     versus.ts                Play a Friend: seeded duels, challenge links
+  services/
+    liveMatch.ts             Live Match session: rooms, presence, rounds, results
+    mqttLite.ts              Tiny MQTT-over-WebSocket client (web + native)
+    mavulyTelemetry.ts       Mavuly hackathon session tracking
     musicTracks.ts           Generated list of the 5 music tracks
     map/                     Generated country outlines + capital pins
   hooks/

@@ -47,6 +47,7 @@ Each item is a separate dated commit. Judges can open any commit to see the exac
 | 1 Dec | **5-track original soundtrack** that switches by screen with crossfades, a track picker in Settings, and music/sound that **pause when you leave the app, change tabs or lock the phone**. | Polish; user experience | `d58388c` |
 | 1 Dec | **Play a Friend.** Pass & play on one phone, or a WhatsApp **challenge link** carrying the exact same seeded round, with no server needed. End-to-end test: **39/39**. | Gameplay & engagement; public interest (shareable, social) | `b174988` |
 | 1 Dec | **Mavuly session tracking** (SDK key, session-start + 45 s heartbeats, a device id that stays the same, paused while the app is hidden; disabled for localhost and automated browsers so tests never send traffic). **Live feedback form** in the game. **Auto-update** after each deploy. | Mavuly user-activity tracking; real users | _see git log_ |
+| 2 Dec | **Live Match:** real-time 2-player races on two phones (code or WhatsApp link, synced countdown, your friend's pot filling live, first pot full wins, rematch + series, dropped-connection handling) over a dependency-free MQTT-over-WebSocket client. **Friends Record:** head-to-head W–L leaderboard across live, same-phone and link matches. Tested with two emulated phones through the real relay. | Gameplay & engagement; social play drives real users | _see git log_ |
 | _date_ | _next improvement (e.g. a fix from playtest feedback)_ | | |
 
 ---

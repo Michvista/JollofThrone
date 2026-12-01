@@ -228,7 +228,7 @@ export default function HomeScreen() {
                     </View>
                   </View>
                   <Text style={[styles.modeTitle, { color: C.white }]}>Play a Friend</Text>
-                  <Text style={[styles.modeSub, { color: 'rgba(255,255,255,0.92)' }]}>Same phone, or send a WhatsApp challenge</Text>
+                  <Text style={[styles.modeSub, { color: 'rgba(255,255,255,0.92)' }]}>Live head-to-head, same phone, or a WhatsApp challenge</Text>
                 </View>
                 <View style={[styles.modeGo, { backgroundColor: C.palm }]}>
                   <UiIcon name="play" size={18} />

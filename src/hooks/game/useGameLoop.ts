@@ -14,7 +14,7 @@ import { makeRng, Rng } from '../../utils/game/rng';
 
 export type GameStatus = 'intro' | 'playing' | 'quiz' | 'won' | 'lost' | 'paused';
 /** campaign: beat the rival · daily: seeded dish of the day · rush: endless, 3 lives, rotating orders · versus: seeded round vs a friend's score */
-export type GameMode = 'campaign' | 'daily' | 'rush' | 'versus';
+export type GameMode = 'campaign' | 'daily' | 'rush' | 'versus' | 'live';
 export const RUSH_LIVES = 3;
 /** seconds to serve an order in Kitchen Rush: 30s, then 2s less per order, never under 16s */
 export const orderLimit = (served: number) => Math.max(16, 30 - served * 2);
@@ -115,7 +115,7 @@ export const useGameLoop = ({
   const haptics = useHaptics();
   const scaled = useDifficultyScaler(
     isRush ? Math.min(64, timeElapsedSeconds + ordersDone * 6) : timeElapsedSeconds,
-    isRush ? Math.min(5, 1 + Math.floor(ordersDone / 3)) : mode === 'daily' || mode === 'versus' ? Math.min(3, country.difficulty) : country.difficulty
+    isRush ? Math.min(5, 1 + Math.floor(ordersDone / 3)) : mode === 'daily' || mode === 'versus' || mode === 'live' ? Math.min(3, country.difficulty) : country.difficulty
   );
   const difficultyParams = useMemo(
     () =>
@@ -173,7 +173,7 @@ export const useGameLoop = ({
 
   const { opponentFill, rushing: rivalRushing, resetOpponent, bumpOpponent } = useOpponentBot({
     fillPerSecond: difficultyParams.opponentFillPerSecond,
-    isPlaying: isPlaying && !isRush && mode !== 'versus',
+    isPlaying: isPlaying && !isRush && mode !== 'versus' && mode !== 'live',
     rng: streams.rival,
     playerFillRef: fillRef,
     timeLeftRef: timeRef,
@@ -337,13 +337,13 @@ export const useGameLoop = ({
 
   // halfway "Kitchen Quiz" break
   useEffect(() => {
-    if (!isRush && status === 'playing' && !triviaDone && (timeLeft <= 32 || playerFill >= 45)) {
+    if (!isRush && mode !== 'live' && status === 'playing' && !triviaDone && (timeLeft <= 32 || playerFill >= 45)) {
       setTriviaDone(true);
       clearAllIngredients();
       setTrivia(makeTrivia(country, activeDish, streams.quiz));
       setStatus('quiz');
     }
-  }, [status, triviaDone, timeLeft, playerFill, clearAllIngredients, country, activeDish, isRush, streams.quiz]);
+  }, [status, triviaDone, timeLeft, playerFill, clearAllIngredients, country, activeDish, isRush, streams.quiz, mode]);
 
   const answerTrivia = useCallback(
     (index: number) => {
@@ -428,6 +428,8 @@ export const useGameLoop = ({
     trivia,
     rushActive,
     bonusBanner,
+    /** end the round from outside (e.g. the live opponent finished first) */
+    forceEnd: (won: boolean) => endGameRef.current(won),
     handleIngredientTap,
     handleMiss,
     rivalRushing,

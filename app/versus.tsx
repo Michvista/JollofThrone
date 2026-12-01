@@ -69,6 +69,30 @@ export default function VersusScreen() {
           </View>
         </View>
 
+        {/* Live Match: the headline mode */}
+        <Pressable onPress={() => router.push('/live')} accessibilityRole="button" accessibilityLabel="Live Match">
+          {({ pressed }) => (
+            <Chunky color={C.chili} depth={6} radius={R.xl} pressed={pressed} innerStyle={styles.liveCard}>
+              <View style={{ flexDirection: 'row' }}>
+                <ChefAvatar look={{ skin: '#8D5A3B', wrap: C.leaf }} size={48} />
+                <View style={{ marginLeft: -12 }}>
+                  <ChefAvatar look={{ skin: '#6B4128', wrap: C.palm }} size={48} />
+                </View>
+              </View>
+              <View style={{ flex: 1 }}>
+                <View style={styles.liveTag}>
+                  <View style={styles.liveDot} />
+                  <Text style={styles.liveTagText}>LIVE · NEW</Text>
+                </View>
+                <Text style={styles.liveTitle}>Live Match</Text>
+                <Text style={styles.liveSub}>Race a friend in real time, each on your own phone. Join with a code or link.</Text>
+              </View>
+              <UiIcon name="play" size={22} />
+            </Chunky>
+          )}
+        </Pressable>
+        <Text style={styles.orLine}>or play turn by turn</Text>
+
         {/* how */}
         <View style={styles.tabs}>
           {(
@@ -118,6 +142,10 @@ export default function VersusScreen() {
 
         <ChunkyButton label={how === 'local' ? `START: ${p1.toUpperCase()} FIRST` : 'COOK, THEN SEND'} color={C.leaf} size="lg" icon={<UiIcon name="flame" size={26} />} style={{ marginTop: 18 }} onPress={start} />
         <Text style={styles.foot}>Pot full before the bell? You earn 15 bonus points for every second left.</Text>
+        <Pressable onPress={() => router.push('/friends')} style={styles.lbLink} accessibilityRole="link">
+          <UiIcon name="trophy" size={18} />
+          <Text style={styles.lbText}>Your record against friends</Text>
+        </Pressable>
       </ScrollView>
     </SafeScreen>
   );
@@ -129,6 +157,15 @@ const styles = StyleSheet.create({
   title: { fontFamily: F.display, fontSize: 30, color: C.ink, lineHeight: 34 },
   sub: { fontFamily: F.bold, fontSize: 13, color: C.inkSoft },
   tabs: { flexDirection: 'row', gap: 10 },
+  liveCard: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 14 },
+  liveTag: { flexDirection: 'row', alignItems: 'center', gap: 5, alignSelf: 'flex-start', backgroundColor: C.ink, borderRadius: 6, paddingHorizontal: 6, paddingVertical: 1 },
+  liveDot: { width: 7, height: 7, borderRadius: 4, backgroundColor: '#FF6B5A' },
+  liveTagText: { fontFamily: F.black, fontSize: 10, color: C.white, letterSpacing: 0.8 },
+  liveTitle: { fontFamily: F.display, fontSize: 24, color: C.white, textShadowColor: C.ink, textShadowOffset: { width: 0, height: 2 }, textShadowRadius: 0 },
+  liveSub: { fontFamily: F.bold, fontSize: 12.5, color: 'rgba(255,255,255,0.95)', lineHeight: 17 },
+  orLine: { fontFamily: F.black, fontSize: 12, color: C.muted, textAlign: 'center', marginVertical: 10, letterSpacing: 0.5 },
+  lbLink: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, marginTop: 16 },
+  lbText: { fontFamily: F.black, fontSize: 14, color: C.ink, textDecorationLine: 'underline' },
   tab: { alignItems: 'center', paddingVertical: 12, gap: 2 },
   tabTitle: { fontFamily: F.display, fontSize: 17, color: C.ink },
   tabSub: { fontFamily: F.bold, fontSize: 12, color: C.inkSoft },

@@ -11,4 +11,5 @@ export const STORAGE_KEYS = {
   SETTINGS: '@jollof_throne:settings',
   PLAYER_NAMES: '@jollof_throne:player_names',
   DEVICE_ID: '@jollof_throne:device_id',
+  FRIEND_MATCHES: '@jollof_throne:friend_matches',
 };
