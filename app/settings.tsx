@@ -38,7 +38,8 @@ export default function SettingsScreen() {
       setConfirm(true);
       return;
     }
-    const keys = Object.values(STORAGE_KEYS).filter((k) => k !== STORAGE_KEYS.SETTINGS);
+    // keep settings and the device id (Mavuly asks for an id that stays the same)
+    const keys = Object.values(STORAGE_KEYS).filter((k) => k !== STORAGE_KEYS.SETTINGS && k !== STORAGE_KEYS.DEVICE_ID);
     await AsyncStorage.multiRemove(keys).catch(() => {});
     if (Platform.OS === 'web' && typeof window !== 'undefined') window.location.replace('/');
     else router.replace('/');

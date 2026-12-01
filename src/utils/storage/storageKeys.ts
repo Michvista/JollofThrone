@@ -10,4 +10,5 @@ export const STORAGE_KEYS = {
   RUSH_BEST: '@jollof_throne:rush_best',
   SETTINGS: '@jollof_throne:settings',
   PLAYER_NAMES: '@jollof_throne:player_names',
+  DEVICE_ID: '@jollof_throne:device_id',
 };

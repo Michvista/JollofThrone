@@ -46,6 +46,7 @@ Each item is a separate dated commit. Judges can open any commit to see the exac
 | 1 Dec | **16 new dishes (32 → 48).** A "local favourite" in every kitchen (Suya, Red Red, Dibi, Alloco, Superkanja, Kansiyé, Caldo de Peixe, Potato Greens, Capitaine Braisé, Mauritanian Couscous, Fura da Nono, Pepper Soup, Ablo, Wagasi, Poulet Bicyclette, Pastel com Diabo Dentro), each with a culture card and plated art. 144 stars. | Content depth; "a reason to play more than once" | `b09a8d6` |
 | 1 Dec | **5-track original soundtrack** that switches by screen with crossfades, a track picker in Settings, and music/sound that **pause when you leave the app, change tabs or lock the phone**. | Polish; user experience | `d58388c` |
 | 1 Dec | **Play a Friend.** Pass & play on one phone, or a WhatsApp **challenge link** carrying the exact same seeded round, with no server needed. End-to-end test: **39/39**. | Gameplay & engagement; public interest (shareable, social) | `b174988` |
+| 1 Dec | **Mavuly session tracking** (SDK key, session-start + 45 s heartbeats, a device id that stays the same, paused while the app is hidden; disabled for localhost and automated browsers so tests never send traffic). **Live feedback form** in the game. **Auto-update** after each deploy. | Mavuly user-activity tracking; real users | _see git log_ |
 | _date_ | _next improvement (e.g. a fix from playtest feedback)_ | | |
 
 ---

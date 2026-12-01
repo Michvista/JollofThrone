@@ -276,6 +276,8 @@ The same codebase builds a **mobile-first web app**:
 - **Installable (PWA):** a web manifest, app icons, theme colour, standalone display and a "Lighting the fire…" boot splash.
 - **Desktop & tablets:** the game is centred in a phone-sized column.
 - **Link previews:** Open Graph and Twitter tags with the custom share card.
+- **Mavuly Hackathon tracking:** `src/services/mavulyTelemetry.ts` reports real play sessions (session start plus a heartbeat every 45 s while the game is on screen). It's disabled for localhost and automated browsers, so development and tests never send traffic.
+- **Self-updating:** after each deploy, open copies of the game switch to the new version on their own, waiting until the player leaves a round.
 - **Works offline:** a generated service worker caches the whole game after the first visit, so it loads and plays with no data.
 - **Light on data:** about 0.9 MB compressed to first paint and 1.3 MB for everything. It was playable in about 7 s on simulated Fast 3G with a 4× slowed CPU, and loads instantly on later visits.
 

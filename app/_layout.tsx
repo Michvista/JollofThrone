@@ -12,6 +12,7 @@ import { Nunito_800ExtraBold } from '@expo-google-fonts/nunito/800ExtraBold';
 import { Nunito_900Black } from '@expo-google-fonts/nunito/900Black';
 import { C, MAX_APP_WIDTH } from '../src/theme';
 import { useMusic, trackForRoute } from '../src/hooks/audio/useMusic';
+import { startMavulyTelemetry } from '../src/services/mavulyTelemetry';
 import { usePathname, useGlobalSearchParams } from 'expo-router';
 
 export default function RootLayout() {
@@ -32,6 +33,11 @@ export default function RootLayout() {
       window.location.reload();
     }
   }, [pathname]);
+
+  // Mavuly Hackathon session tracking (real players only; see src/services/mavulyTelemetry.ts)
+  useEffect(() => {
+    startMavulyTelemetry();
+  }, []);
 
   // web: register the offline service worker (production builds only)
   useEffect(() => {
