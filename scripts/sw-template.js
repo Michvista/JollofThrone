@@ -12,12 +12,21 @@ self.addEventListener('install', (event) => {
   );
 });
 
+// Keep the previous version's cache too: a phone still running the old version
+// can then load its screens (code split per screen) even after an update.
+const META = 'jollof-throne-meta';
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches
-      .keys()
-      .then((keys) => Promise.all(keys.filter((k) => k.startsWith('jollof-throne-') && k !== CACHE).map((k) => caches.delete(k))))
-      .then(() => self.clients.claim())
+    (async () => {
+      const meta = await caches.open(META);
+      const res = await meta.match('/__versions');
+      const prev = res ? await res.json() : [];
+      const keep = [CACHE, ...prev.filter((v) => v !== CACHE)].slice(0, 2);
+      await meta.put('/__versions', new Response(JSON.stringify(keep)));
+      const keys = await caches.keys();
+      await Promise.all(keys.filter((k) => k.startsWith('jollof-throne-') && k !== META && !keep.includes(k)).map((k) => caches.delete(k)));
+      await self.clients.claim();
+    })()
   );
 });
 
@@ -33,7 +42,7 @@ self.addEventListener('fetch', (event) => {
   // Pages (any route, e.g. /world-map): try the network briefly, fall back to the cached app shell.
   if (req.mode === 'navigate') {
     event.respondWith(
-      Promise.race([fetch(req), timeout(3000)])
+      Promise.race([fetch(req), timeout(5000)])
         .then((res) => {
           if (res && res.ok) caches.open(CACHE).then((c) => c.put('/', res.clone()));
           return res;

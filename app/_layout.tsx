@@ -1,8 +1,9 @@
+import '../src/polyfills';
 import React, { useEffect } from 'react';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
-import { StyleSheet, View, ActivityIndicator, Platform } from 'react-native';
+import { StyleSheet, View, ActivityIndicator, Platform, Text, Pressable } from 'react-native';
 import { useFonts } from 'expo-font';
 // Import single weights only: the package index would bundle all 18 Nunito files (~2.3 MB).
 import { LilitaOne_400Regular } from '@expo-google-fonts/lilita-one/400Regular';
@@ -14,6 +15,45 @@ import { C, MAX_APP_WIDTH } from '../src/theme';
 import { useMusic, trackForRoute } from '../src/hooks/audio/useMusic';
 import { startMavulyTelemetry } from '../src/services/mavulyTelemetry';
 import { usePathname, useGlobalSearchParams } from 'expo-router';
+
+/**
+ * Never a black screen: if any screen crashes or fails to load, show a friendly
+ * card with a Reload button and the error text (so players can screenshot it).
+ * A failed code download (e.g. right after an update) reloads itself once.
+ */
+export function ErrorBoundary({ error, retry }: { error: Error; retry: () => Promise<void> }) {
+  const msg = String(error?.message || error);
+  useEffect(() => {
+    if (Platform.OS !== 'web' || typeof window === 'undefined') return;
+    const chunk = /chunk|dynamically imported|Unexpected token '<'|Requiring unknown module|Failed to fetch|Loading/i.test(msg);
+    try {
+      if (chunk && !sessionStorage.getItem('jt-auto-reloaded')) {
+        sessionStorage.setItem('jt-auto-reloaded', '1');
+        window.location.reload();
+      }
+    } catch {
+      // storage blocked: show the card
+    }
+  }, [msg]);
+  const reload = () => {
+    if (Platform.OS === 'web' && typeof window !== 'undefined') window.location.replace('/');
+    else retry();
+  };
+  return (
+    <View style={styles.errWrap}>
+      <View style={styles.errCard}>
+        <Text style={styles.errTitle}>Oops, the kitchen tripped</Text>
+        <Text style={styles.errBody}>Something went wrong loading this screen. Tap reload to get back in.</Text>
+        <Pressable onPress={reload} style={styles.errBtn} accessibilityRole="button">
+          <Text style={styles.errBtnText}>RELOAD GAME</Text>
+        </Pressable>
+        <Text style={styles.errDetail} selectable>
+          {msg.slice(0, 200)}
+        </Text>
+      </View>
+    </View>
+  );
+}
 
 export default function RootLayout() {
   const [fontsLoaded] = useFonts({
@@ -132,6 +172,13 @@ export default function RootLayout() {
 }
 
 const styles = StyleSheet.create({
+  errWrap: { flex: 1, backgroundColor: C.jollof, alignItems: 'center', justifyContent: 'center', padding: 20 },
+  errCard: { width: '100%', maxWidth: 380, backgroundColor: C.paper, borderRadius: 22, borderWidth: 3, borderColor: C.ink, padding: 20, alignItems: 'center', gap: 10 },
+  errTitle: { fontFamily: 'LilitaOne_400Regular', fontSize: 26, color: C.ink, textAlign: 'center' },
+  errBody: { fontFamily: 'Nunito_700Bold', fontSize: 15, color: C.inkSoft, textAlign: 'center' },
+  errBtn: { backgroundColor: C.leaf, borderWidth: 3, borderColor: C.ink, borderRadius: 999, paddingVertical: 12, paddingHorizontal: 26, marginTop: 4 },
+  errBtnText: { fontFamily: 'LilitaOne_400Regular', fontSize: 20, color: C.white },
+  errDetail: { fontSize: 11, color: C.muted, textAlign: 'center', marginTop: 6 },
   root: {
     flex: 1,
     backgroundColor: Platform.OS === 'web' ? 'transparent' : C.cream,

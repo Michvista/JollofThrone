@@ -20,6 +20,19 @@
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <script>
+      /* Polyfills for older Android browsers (Chrome < 97, old WebViews): see src/polyfills.ts */
+      (function () {
+        function def(o, n, f) { if (!o[n]) Object.defineProperty(o, n, { value: f, writable: true, configurable: true }); }
+        def(Array.prototype, 'findLastIndex', function (cb, t) { for (var i = this.length - 1; i >= 0; i--) if (cb.call(t, this[i], i, this)) return i; return -1; });
+        def(Array.prototype, 'findLast', function (cb, t) { for (var i = this.length - 1; i >= 0; i--) if (cb.call(t, this[i], i, this)) return this[i]; return undefined; });
+        def(Array.prototype, 'at', function (n) { n = Math.trunc(n) || 0; if (n < 0) n += this.length; return n < 0 || n >= this.length ? undefined : this[n]; });
+        def(String.prototype, 'at', function (n) { n = Math.trunc(n) || 0; if (n < 0) n += this.length; return n < 0 || n >= this.length ? undefined : this.charAt(n); });
+        def(String.prototype, 'replaceAll', function (s, r) { return s instanceof RegExp ? this.replace(s, r) : this.split(s).join(r); });
+        def(Object, 'hasOwn', function (o, k) { return Object.prototype.hasOwnProperty.call(o, k); });
+        if (!window.structuredClone) window.structuredClone = function (v) { return v === undefined ? v : JSON.parse(JSON.stringify(v)); };
+      })();
+    </script>
     <style id="expo-reset">
       html, body { height: 100%; }
       body { overflow: hidden; }
