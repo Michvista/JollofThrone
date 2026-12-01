@@ -9,6 +9,7 @@ import { Chunky, ChunkyButton, IconBubble } from '../src/components/kit/Chunky';
 import { OutlineTitle } from '../src/components/kit/OutlineTitle';
 import { Pot } from '../src/components/kit/Pot';
 import { HowToPlay } from '../src/components/game/HowToPlay';
+import { InstallCard } from '../src/components/game/InstallCard';
 import { FinishedDish } from '../src/components/kit/FinishedDish';
 import { useStars, useDaily, useRushBest } from '../src/hooks/storage/useProgress';
 import { today, timeToNext } from '../src/data/daily';
@@ -256,6 +257,8 @@ export default function HomeScreen() {
             />
           </View>
         </View>
+
+        <InstallCard />
 
         <Chunky color={C.paper} depth={5} radius={R.xl} style={{ marginTop: 18 }} innerStyle={styles.factCard}>
           <View style={styles.factHead}>

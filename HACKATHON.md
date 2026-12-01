@@ -49,6 +49,8 @@ Each item is a separate dated commit. Judges can open any commit to see the exac
 | 1 Dec | **Mavuly session tracking** (SDK key, session-start + 45 s heartbeats, a device id that stays the same, paused while the app is hidden; disabled for localhost and automated browsers so tests never send traffic). **Live feedback form** in the game. **Auto-update** after each deploy. | Mavuly user-activity tracking; real users | _see git log_ |
 | 2 Dec | **Live Match:** real-time 2-player races on two phones (code or WhatsApp link, synced countdown, your friend's pot filling live, first pot full wins, rematch + series, dropped-connection handling) over a dependency-free MQTT-over-WebSocket client. **Friends Record:** head-to-head W–L leaderboard across live, same-phone and link matches. Tested with two emulated phones through the real relay. | Gameplay & engagement; social play drives real users | _see git log_ |
 | 2 Dec | **Playtest fix: Android players stuck after tapping PLAY.** Older Android browsers (Chrome < 97, older WebViews, WhatsApp's in-app browser) lacked features the navigation code needs. Added polyfills and down-levelled newer syntax for the web build, plus a friendly error screen instead of a black screen, auto-recovery from failed loads, and keeping the previous version cached after updates. Also fixed deep links (invite/challenge links) returning 404 for first-time visitors. | "Does it run without breaking?"; real-user feedback | _see git log_ |
+| 2 Dec | **Playtest fix: Live Match failing on iPhone.** iOS Safari cuts the connection the moment you switch to WhatsApp to send the invite. Live Match now reconnects automatically (immediately when you come back to the app), talks through three relay servers at once so one blocked server can't break a match, and shows a "Reconnecting…" badge. Tested: iPhone host backgrounded during invite, Android guest joins, both paired and played. | "Does it run without breaking?"; real-user feedback | `bf54103` |
+| 2 Dec | **Install it on your phone.** A "Get the app" card on the home screen: **Download the app (APK)** for Android with install steps, one-tap Add to Home Screen where Chrome supports it, and Add to Home Screen steps on iPhone. The APK is a real native build of the same code. | Public interest / real users; works on Android and iOS | _see git log_ |
 | _date_ | _next improvement (e.g. a fix from playtest feedback)_ | | |
 
 ---
@@ -75,7 +77,7 @@ Each item is a separate dated commit. Judges can open any commit to see the exac
 ```bash
 npm run build:web           # production web build + offline service worker
 npx serve -s dist -l 8099   # serve it
-npm run test:e2e            # 39 end-to-end checks on an emulated iPhone
+npm run test:e2e            # 41 end-to-end checks on an emulated iPhone
 ```
 
-Most recent run (1 Dec 2026): **39/39 passed, 0 console errors.**
+Most recent run (2 Dec 2026): **41/41 passed, 0 console errors.**

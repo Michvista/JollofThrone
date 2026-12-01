@@ -19,7 +19,7 @@ const walk = (dir) =>
 
 const files = walk(DIST)
   .map((p) => relative(DIST, p).split('\\').join('/'))
-  .filter((f) => !SKIP.has(f))
+  .filter((f) => !SKIP.has(f) && !f.startsWith('download/')) // app downloads are fetched on demand
   .sort();
 
 const hash = createHash('sha256');

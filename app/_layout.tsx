@@ -1,4 +1,5 @@
 import '../src/polyfills';
+import '../src/services/installPrompt';
 import React, { useEffect } from 'react';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';

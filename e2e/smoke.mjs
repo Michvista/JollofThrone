@@ -111,6 +111,12 @@ try {
   check('Fact of the day shown', await visible('FACT OF THE DAY'));
   check('Daily Challenge card on home', await visible('DAILY #'));
   check('Kitchen Rush card on home', await visible('Kitchen Rush'));
+  check('Install card shows iPhone Add to Home Screen steps', await visible('Add to Home Screen'));
+  {
+    const r = await page.request.get(`${BASE}/download/jollof-throne.apk`).catch(() => null);
+    const ok = !!r && r.ok() && (await r.body()).subarray(0, 2).toString() === 'PK';
+    check('Android APK download is served', ok, r ? `HTTP ${r.status()}` : 'no response');
+  }
   await tapText('How to play');
   check('How to play opens', await visible('Skip the impostors'));
   await tapText('GOT IT');

@@ -13,7 +13,7 @@
   <img src="docs/art/og-image.png" alt="Jollof Throne" width="720"/>
 </p>
 
-<p align="center"><b>▶ Play now: <a href="https://jollofthroneplay.vercel.app">jollofthroneplay.vercel.app</a></b> (any phone browser, works offline after the first visit)</p>
+<p align="center"><b>▶ Play now: <a href="https://jollofthroneplay.vercel.app">jollofthroneplay.vercel.app</a></b> (any phone browser, works offline after the first visit)<br/><b>Android app:</b> <a href="https://jollofthroneplay.vercel.app/download/jollof-throne.apk">download the APK</a> · <b>iPhone:</b> Safari → Share → Add to Home Screen</p>
 
 > 🏁 **Mavuly Hackathon 2026:** entered as an existing game with documented improvements. See **[HACKATHON.md](HACKATHON.md)** for what was built before and during the hackathon, the playtest results, and the end-to-end test report.
 
@@ -393,7 +393,7 @@ npx expo start
 
 - Scan the QR code with Expo Go (Android) or the Camera app (iOS).
 - Or press `a` for Android, `i` for iOS, or `w` for web.
-- To build an Android APK: `npx eas build -p android --profile preview`
+- To build an Android APK: `npx eas build -p android --profile preview`, or locally with the Android SDK: `npx expo prebuild -p android && cd android && ./gradlew assembleRelease`. Copy `app/build/outputs/apk/release/app-release.apk` to `public/download/jollof-throne.apk` and the home screen's **Download the app** button serves it (`APK_URL` in `src/config.ts`).
 
 ### Tests
 ```bash
