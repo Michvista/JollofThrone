@@ -58,7 +58,14 @@ const touch = async (x, y, hold = 150) => {
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
 };
 const tapText = async (text) => {
-  const el = page.getByText(text, { exact: false }).first();
+  // first *visible* match (the same word can also appear in hidden/animating text)
+  let el = page.getByText(text, { exact: false }).first();
+  for (const cand of await page.getByText(text, { exact: false }).all()) {
+    if (await cand.isVisible().catch(() => false)) {
+      el = cand;
+      break;
+    }
+  }
   await el.scrollIntoViewIfNeeded();
   const box = await el.boundingBox();
   await touch(box.x + box.width / 2, box.y + box.height / 2, 80);
