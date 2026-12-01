@@ -1,10 +1,11 @@
 /**
  * Live Match: two phones race the same seeded round in real time.
  *
- * Transport: a public MQTT broker over secure WebSocket (no account, no server
- * of our own). Both players join the topic for a short room code; the last
- * character of the code says which broker the room lives on, so both phones
- * always meet on the same one. Messages are tiny JSON objects.
+ * Transport: public MQTT brokers over secure WebSocket (no account, no server
+ * of our own). Each phone connects to ALL brokers it can reach and sends every
+ * message through each (duplicates are dropped), so one blocked or flaky broker
+ * never breaks a match. Connections that drop (iOS cuts them when you switch to
+ * WhatsApp to send the invite) reconnect automatically.
  *
  * The session is a module-level singleton so the connection survives moving
  * from the lobby to the game screen and back for rematches.
@@ -48,6 +49,8 @@ export interface LiveRound extends Duel {
 export interface LiveSnapshot {
   status: 'idle' | 'connecting' | 'waiting' | 'paired' | 'in-round' | 'error';
   error?: string;
+  /** no broker connected right now; reconnecting in the background */
+  reconnecting?: boolean;
   code?: string;
   role?: Role;
   me?: PlayerInfo;
@@ -63,7 +66,10 @@ export interface LiveSnapshot {
 
 const blankOpp = (): OppState => ({ fill: 0, score: 0, combo: 0, rush: false, status: 'waiting' });
 
-let client: MqttLite | null = null;
+let clients: (MqttLite | null)[] = [];
+let active = false; // a room is open
+const seen: string[] = []; // recent message ids (dedupe across brokers)
+const reconnectTimers: (ReturnType<typeof setTimeout> | null)[] = [];
 let snap: LiveSnapshot = { status: 'idle', opponentOnline: false, lastSeen: 0, opp: blankOpp(), oppReady: 0, series: { me: 0, opp: 0 } };
 const listeners = new Set<(s: LiveSnapshot) => void>();
 let helloTimer: ReturnType<typeof setInterval> | null = null;
@@ -82,10 +88,13 @@ export const subscribeLive = (fn: (s: LiveSnapshot) => void) => {
   };
 };
 
+const uid = () => Math.random().toString(36).slice(2, 10);
 const send = (msg: object, repeat = 1) => {
-  if (!client || !snap.code || !snap.me) return;
-  const body = JSON.stringify({ ...msg, id: snap.me.id, n: snap.me.name });
-  for (let i = 0; i < repeat; i++) setTimeout(() => client?.publish(TOPIC(snap.code!), body), i * 350);
+  if (!snap.code || !snap.me) return;
+  for (let i = 0; i < repeat; i++) {
+    const body = JSON.stringify({ ...msg, id: snap.me.id, n: snap.me.name, u: uid() });
+    setTimeout(() => clients.forEach((c) => c?.connected && c.publish(TOPIC(snap.code!), body)), i * 350);
+  }
 };
 
 export const makeCode = (brokerIndex: number) => {
@@ -95,7 +104,7 @@ export const makeCode = (brokerIndex: number) => {
 };
 
 export const normalizeCode = (raw: string) => raw.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 5);
-export const isValidCode = (c: string) => c.length === 5 && BROKER_TAGS.includes(c[4]);
+export const isValidCode = (c: string) => c.length === 5 && /^[A-Z0-9]{5}$/.test(c);
 
 const onMessage = (_topic: string, payload: string) => {
   let m: any;
@@ -105,6 +114,11 @@ const onMessage = (_topic: string, payload: string) => {
     return;
   }
   if (!m || !snap.me || m.id === snap.me.id) return; // ignore our own echoes
+  if (m.u) {
+    if (seen.includes(m.u)) return; // same message via another broker
+    seen.push(m.u);
+    if (seen.length > 300) seen.splice(0, 100);
+  }
   // a room is for two: the first other device we hear from is the opponent
   if (snap.opponent && m.id !== snap.opponent.id) return;
   const opponent = { id: String(m.id), name: String(m.n || 'Friend').slice(0, 16) };
@@ -145,6 +159,9 @@ const onMessage = (_topic: string, payload: string) => {
   }
 };
 
+// test hook (web only): simulate iOS dropping the connections when the app is backgrounded
+if (typeof window !== 'undefined') (window as any).__jtLiveDrop = () => clients.forEach((c) => c?.simulateDrop());
+
 const startPresence = () => {
   if (helloTimer) clearInterval(helloTimer);
   if (watchTimer) clearInterval(watchTimer);
@@ -155,34 +172,119 @@ const startPresence = () => {
   }, 1000);
 };
 
-const connectTo = async (brokerIndex: number) => {
+const connectTo = async (brokerIndex: number, timeoutMs = 9000) => {
   const b = BROKERS[brokerIndex];
-  const c = new MqttLite({ url: b.url, username: b.username, password: b.password, keepalive: 30 });
-  await c.connect(7000);
+  const c = new MqttLite({ url: b.url, username: b.username, password: b.password, keepalive: 20 });
+  await c.connect(timeoutMs);
   return c;
 };
 
-/** Create a room: tries each broker in turn and returns the code to share. */
+const connectedCount = () => clients.filter((c) => c?.connected).length;
+const updateLink = () => {
+  if (!active) return;
+  const n = connectedCount();
+  if (n === 0 && !snap.reconnecting) set({ reconnecting: true });
+  if (n > 0 && snap.reconnecting) {
+    set({ reconnecting: false });
+    send({ k: 'hello' }); // we're back: tell the other phone straight away
+  }
+};
+
+/** (Re)connect one broker for the open room; keeps retrying with backoff while the room is open. */
+const attach = async (i: number, attempt = 0): Promise<boolean> => {
+  if (!active || !snap.code) return false;
+  if (reconnectTimers[i]) {
+    clearTimeout(reconnectTimers[i]!);
+    reconnectTimers[i] = null;
+  }
+  try {
+    const c = await connectTo(i);
+    if (!active) {
+      c.close();
+      return false;
+    }
+    clients[i]?.close();
+    clients[i] = c;
+    c.onMessage(onMessage);
+    c.onClose = () => {
+      clients[i] = null;
+      updateLink();
+      scheduleReconnect(i, 0);
+    };
+    c.subscribe(TOPIC(snap.code));
+    updateLink();
+    return true;
+  } catch (e) {
+    lastErrors[i] = (e as Error)?.message || 'failed';
+    scheduleReconnect(i, attempt + 1);
+    return false;
+  }
+};
+const lastErrors: string[] = [];
+const scheduleReconnect = (i: number, attempt: number) => {
+  if (!active || reconnectTimers[i]) return;
+  const delay = Math.min(15000, [1000, 2000, 4000, 8000][attempt] ?? 15000);
+  reconnectTimers[i] = setTimeout(() => {
+    reconnectTimers[i] = null;
+    if (active && !clients[i]?.connected) attach(i, attempt);
+  }, delay);
+};
+
+/** Connect every broker in parallel; resolves once at least one is up (or all failed). */
+const attachAll = () =>
+  new Promise<boolean>((resolve) => {
+    let pending = BROKERS.length;
+    let done = false;
+    BROKERS.forEach((_, i) =>
+      attach(i).then((ok) => {
+        pending--;
+        if (ok && !done) {
+          done = true;
+          resolve(true);
+        } else if (pending === 0 && !done) resolve(false);
+      })
+    );
+  });
+
+const failText = () =>
+  'Couldn’t reach the live servers. Check your internet and try again. (' +
+  BROKERS.map((_, i) => `${BROKER_TAGS[i]}: ${lastErrors[i] || 'no reply'}`).join(', ') +
+  ')';
+
+// back in the app (e.g. after sending the invite on WhatsApp): reconnect right away
+if (typeof document !== 'undefined') {
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden || !active) return;
+    BROKERS.forEach((_, i) => {
+      if (!clients[i]?.connected) attach(i);
+    });
+    setTimeout(() => send({ k: 'hello' }), 600);
+  });
+}
+
+const openRoom = async (code: string) => {
+  active = true;
+  clients = [];
+  lastErrors.length = 0;
+  set({ code });
+  const ok = await attachAll();
+  if (!ok) {
+    closeAll();
+    set({ status: 'error', error: failText() });
+    return false;
+  }
+  set({ status: 'waiting', reconnecting: false });
+  setTimeout(startPresence, 300);
+  return true;
+};
+
+/** Create a room and return the code to share. */
 export const hostMatch = async (name: string) => {
   leaveMatch();
   const me = { id: await getDeviceId(), name: name.trim() || 'Player 1' };
   set({ status: 'connecting', me, role: 'host', error: undefined, opponent: undefined, series: { me: 0, opp: 0 }, round: undefined });
-  for (let i = 0; i < BROKERS.length; i++) {
-    try {
-      client = await connectTo(i);
-      const code = makeCode(i);
-      client.onMessage(onMessage);
-      client.onClose = () => set({ status: 'error', error: 'Connection lost. Check your internet and try again.' });
-      client.subscribe(TOPIC(code));
-      set({ status: 'waiting', code });
-      setTimeout(startPresence, 400);
-      return code;
-    } catch {
-      /* try the next broker */
-    }
-  }
-  set({ status: 'error', error: 'Couldn’t reach the live server. Check your internet and try again.' });
-  return null;
+  const code = makeCode(0);
+  return (await openRoom(code)) ? code : null;
 };
 
 /** Join a friend's room by its 5-character code. */
@@ -194,19 +296,8 @@ export const joinMatch = async (rawCode: string, name: string) => {
   }
   leaveMatch();
   const me = { id: await getDeviceId(), name: name.trim() || 'Player 2' };
-  set({ status: 'connecting', me, role: 'guest', code, error: undefined, opponent: undefined, series: { me: 0, opp: 0 }, round: undefined });
-  try {
-    client = await connectTo(BROKER_TAGS.indexOf(code[4]));
-    client.onMessage(onMessage);
-    client.onClose = () => set({ status: 'error', error: 'Connection lost. Check your internet and try again.' });
-    client.subscribe(TOPIC(code));
-    set({ status: 'waiting' });
-    setTimeout(startPresence, 400);
-    return true;
-  } catch {
-    set({ status: 'error', error: 'Couldn’t connect. Check your internet and try again.' });
-    return false;
-  }
+  set({ status: 'connecting', me, role: 'guest', error: undefined, opponent: undefined, series: { me: 0, opp: 0 }, round: undefined });
+  return openRoom(code);
 };
 
 /** Host only: start the next round (new dish + seed) for both phones. */
@@ -247,15 +338,22 @@ export const decide = (me: RoundResult, opp: RoundResult): 'win' | 'lose' | 'dra
 export const addToSeries = (r: 'win' | 'lose' | 'draw') =>
   set({ series: { me: snap.series.me + (r === 'win' ? 1 : 0), opp: snap.series.opp + (r === 'lose' ? 1 : 0) } });
 
+const closeAll = () => {
+  active = false;
+  reconnectTimers.forEach((t, i) => {
+    if (t) clearTimeout(t);
+    reconnectTimers[i] = null;
+  });
+  const old = clients;
+  clients = [];
+  setTimeout(() => old.forEach((c) => c?.close()), 300);
+};
+
 export const leaveMatch = () => {
-  if (client) {
-    send({ k: 'bye' });
-    const c = client;
-    setTimeout(() => c.close(), 300);
-  }
-  client = null;
+  if (active) send({ k: 'bye' });
+  closeAll();
   if (helloTimer) clearInterval(helloTimer);
   if (watchTimer) clearInterval(watchTimer);
   helloTimer = watchTimer = null;
-  set({ status: 'idle', code: undefined, opponent: undefined, opponentOnline: false, round: undefined, opp: blankOpp(), oppResult: undefined, oppReady: 0 });
+  set({ status: 'idle', code: undefined, opponent: undefined, opponentOnline: false, round: undefined, opp: blankOpp(), oppResult: undefined, oppReady: 0, reconnecting: false });
 };

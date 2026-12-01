@@ -58,6 +58,7 @@ export default function LiveLobby() {
   }, [live.status, live.round, router]);
 
   const share = () => {
+    // tip for iPhone: switching to WhatsApp pauses the connection; it reconnects when you come back
     const link = `${gameUrl()}/live?join=${live.code}`;
     shareText(`🍲 ${myName || 'Your friend'} wants a LIVE cook-off on Jollof Throne! Same dish, same time, who fills their pot first?\n\nTap to join: ${link}\nor open the game → Play a Friend → Live Match → code ${live.code}`, { includeUrl: false });
   };
@@ -148,6 +149,12 @@ export default function LiveLobby() {
         {inRoom && (
           <Chunky color={C.paper} depth={6} radius={R.xl} style={{ marginTop: 16 }} innerStyle={{ padding: 16, alignItems: 'center' }}>
             <Text style={styles.label}>MATCH CODE</Text>
+            {live.reconnecting && (
+              <View style={styles.reconnect}>
+                <UiIcon name="repeat" size={14} />
+                <Text style={styles.reconnectText}>Reconnecting…</Text>
+              </View>
+            )}
             <Text style={styles.code} accessibilityLabel={`Match code ${live.code?.split('').join(' ')}`}>
               {live.code}
             </Text>
@@ -244,6 +251,8 @@ const styles = StyleSheet.create({
   },
   codeInput: { fontFamily: F.display, fontSize: 30, letterSpacing: 8, textAlign: 'center' },
   or: { fontFamily: F.black, fontSize: 13, color: C.muted, textAlign: 'center', marginVertical: 12 },
+  reconnect: { flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: C.palm, borderRadius: 999, borderWidth: 2, borderColor: C.ink, paddingHorizontal: 10, paddingVertical: 2, marginTop: 4 },
+  reconnectText: { fontFamily: F.black, fontSize: 12, color: C.ink },
   error: { fontFamily: F.black, fontSize: 13, color: C.chiliDark, textAlign: 'center', marginTop: 12 },
   code: { fontFamily: F.display, fontSize: 52, color: C.ink, letterSpacing: 10, marginVertical: 2 },
   waiting: { fontFamily: F.bold, fontSize: 14, color: C.inkSoft, textAlign: 'center', marginTop: 10, marginBottom: 6 },

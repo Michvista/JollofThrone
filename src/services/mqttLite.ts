@@ -176,6 +176,15 @@ export class MqttLite {
     return () => this.handlers.delete(h);
   }
 
+  /** Tests: drop the socket like a lost network would (fires onClose). */
+  simulateDrop() {
+    try {
+      this.ws?.close();
+    } catch {
+      /* ignore */
+    }
+  }
+
   close() {
     if (this.ping) clearInterval(this.ping);
     this.connected = false;
