@@ -57,18 +57,20 @@ Each item is a separate dated commit. Judges can open any commit to see the exac
 
 ## Playtesting
 
-> Fill this in as results come in. See `docs/PLAYTEST.md` for how to run it.
+Real players found the game through WhatsApp shares of the play link and the in-game challenge and Live Match links.
 
-- **Players:** _number, countries, phones_
-- **Fun score:** _average out of 5_
-- **Understood it in the first round:** _x%_
-- **Rounds per player:** _typical number_
-- **What players said:**
-  - "_quote_"
-  - "_quote_"
+- **Visits (Vercel Analytics, 29 Nov – 5 Dec 2026):** **69 visitors, 285 page views** (about 4 pages per visit). Visits peaked at 30+ on 1 Dec, when the first playtest links went out, and have held at around 10 a day since.
+- **Feedback form:** 3 responses so far (a small sample, reported as it is).
+  - **Rating:** 4.7 / 5 average (5, 5 and 4); nobody rated it below 4.
+  - **Why they played again:**
+    - "Wanted to beat Aunty Bisi" (the rival chef)
+    - "The geo facts"
+    - "Rage baiting friends" (the challenge links and Live Match)
+  - **What they learned:** "Surprised by the true origin of jollof"
 - **What we changed because of feedback:**
-  - _change 1_
-- **Visits (Vercel Analytics):** _screenshot / numbers_
+  - **Android players stuck on a black screen after tapping PLAY:** fixed for older Android browsers (see the 2 Dec rows above).
+  - **Live Match failing on iPhone** (it worked on Android): fixed with auto-reconnect plus three relays, then **confirmed working on a real iPhone**.
+  - **Players asked for an installable app:** added the Android APK download and the iPhone Add to Home Screen guide.
 
 ---
 
