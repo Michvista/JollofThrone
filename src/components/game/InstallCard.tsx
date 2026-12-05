@@ -83,7 +83,7 @@ export const InstallCard: React.FC = () => {
               <Text style={styles.step}>3. Tap Install, then Open. Enjoy!</Text>
             </View>
           ) : (
-            <Text style={styles.note}>Free, about 30 MB, works offline. Your phone may warn that the app isn't from the Play Store; that's expected.</Text>
+            <Text style={styles.note}>Free, about 50 MB, works offline. Your phone may warn that the app isn't from the Play Store; that's expected.</Text>
           )}
         </>
       )}

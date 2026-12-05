@@ -13,4 +13,4 @@ export const PUBLIC_URL = '';
  * Android app download (APK), served from the web build's public/download folder.
  * Set to '' to hide the "Download the app" button.
  */
-export const APK_URL = ''; // set once the APK is in public/download
+export const APK_URL = '/download/jollof-throne.apk';
