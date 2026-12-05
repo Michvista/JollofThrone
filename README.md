@@ -7,6 +7,7 @@
 [![React Native](https://img.shields.io/badge/React%20Native-0.88-61DAFB.svg)](https://reactnative.dev/)
 [![Expo](https://img.shields.io/badge/Expo-SDK%2058-000020.svg)](https://expo.dev/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-Strict-3178C6.svg)](https://www.typescriptlang.org/)
+[![Mavuly Hackathon 2026](https://img.shields.io/badge/Mavuly%20Hackathon%202026-read%20the%20entry-E5432D.svg)](HACKATHON.md)
 [![Web](https://img.shields.io/badge/Web-Vercel%20ready-000000.svg)](#-play-on-the-web--deploy-to-vercel)
 
 <p align="center">
@@ -412,7 +413,7 @@ npm run test:e2e                                 # terminal 2: 39 end-to-end che
 | **Harder & smarter** | Rival AI with chasing, frenzies, a closing push and punishment for mistakes. Tougher tuning checked with simulated players. Plated finished dish at the end of each round. |
 | **Custom art set** | Every emoji replaced with hand-built vector art: 48 ingredient shapes, 31 UI icons (36 today), 16 chef portraits, 16 vector flags and 5 plating styles. Unused legacy components and libraries removed. |
 | **Mobile web** | Vercel-ready PWA with a touch-tuned viewport, Web Audio sound engine, instant touch-down taps, Android vibration, app icons, share card and a desktop phone-column. |
-| **Hackathon week (from 30 Nov)** | Plays fully offline, first-round coaching and a "How to play" guide, playtesting tools, **Daily Challenge** with streaks and share cards, **Kitchen Rush** endless mode, **Play a Friend** (pass & play and challenge links), **16 new dishes** (48 total, 144 stars), a **5-track original soundtrack** that pauses when you leave, a settings screen, a 40% lighter download, Android build readiness, and a 39-check end-to-end test. Details in [HACKATHON.md](HACKATHON.md). |
+| **Hackathon week (from 30 Nov)** | Plays fully offline, first-round coaching and a "How to play" guide, playtesting tools, **Daily Challenge** with streaks and share cards, **Kitchen Rush** endless mode, **Play a Friend** (pass & play and challenge links), **16 new dishes** (48 total, 144 stars), a **5-track original soundtrack** that pauses when you leave, a settings screen, a 40% lighter download, Android build readiness, Live Match (real-time 2 players), a Friends Record, an Android APK download, and a 41-check end-to-end test. Details in [HACKATHON.md](HACKATHON.md). |
 
 ---
 

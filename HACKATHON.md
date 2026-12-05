@@ -67,6 +67,16 @@ Real players found the game through WhatsApp shares of the play link and the in-
     - "The geo facts"
     - "Rage baiting friends" (the challenge links and Live Match)
   - **What they learned:** "Surprised by the true origin of jollof"
+- **Evidence** (screenshots, 5 Dec 2026):
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/playtest/vercel-analytics.png" width="250" alt="Vercel Analytics: 69 visitors, 285 page views in the last 7 days"/><br/><sub>Vercel Analytics: 69 visitors, 285 page views</sub></td>
+    <td align="center"><img src="docs/playtest/feedback-rating.png" width="250" alt="Feedback form: two players rated 5 out of 5 and one rated 4"/><br/><sub>Rating: two 5s and one 4</sub></td>
+    <td align="center"><img src="docs/playtest/feedback-answers.png" width="250" alt="Feedback form answers: why players came back"/><br/><sub>Why players came back</sub></td>
+  </tr>
+</table>
+
 - **What we changed because of feedback:**
   - **Android players stuck on a black screen after tapping PLAY:** fixed for older Android browsers (see the 2 Dec rows above).
   - **Live Match failing on iPhone** (it worked on Android): fixed with auto-reconnect plus three relays, then **confirmed working on a real iPhone**.
